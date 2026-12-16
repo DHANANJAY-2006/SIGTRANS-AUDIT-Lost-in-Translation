@@ -1,0 +1,16 @@
+\section{Reference Operational Semantics}
+\label{sec:semantics}
+
+We formalize a deterministic, backend-independent reference oracle (\texttt{v1.0.0}) over canonical JSON events $E$ and parsed single-event Sigma ASTs. Each event field resolves to one of five explicit states: \textsc{Missing} (key absent), \textsc{Null} (JSON \texttt{null}), \textsc{EmptyStr} (\texttt{""}), \textsc{EmptyArr} (\texttt{[]}), or a typed scalar/array/object value.
+
+\subsection{Core Evaluation Rules}
+\begin{itemize}
+    \item \textbf{Classical Two-Valued Boolean Connectives:} \texttt{AND}, \texttt{OR}, and \texttt{NOT} evaluate over strict Boolean verdicts $\{\top, \bot\}$. Evaluating \texttt{NOT} classically ensures that when an engine drops a negated filter under three-valued \textsc{Unknown} logic, the discrepancy is flagged explicitly.
+    \item \textbf{Strings and Wildcards:} Unmodified \texttt{SigmaString} predicates match case-insensitively using Unicode \texttt{casefold()} across the full value; \texttt{*} and \texttt{?} compile to \texttt{re.DOTALL} wildcards matching across newlines (\texttt{\textbackslash n}). \texttt{SigmaCasedString} (\texttt{|cased}) enforces exact case sensitivity.
+    \item \textbf{Null, Missing, and Existence:} \texttt{Field: null} returns $\top$ iff the field is \textsc{Missing}, \textsc{Null}, or an array containing \texttt{null}; it rejects \texttt{""} and \texttt{[]}. \texttt{Field|exists: true} returns $\top$ iff the field is present and non-null.
+    \item \textbf{Arrays and Nested Objects:} Dotted names resolve recursively. Array fields use existential semantics: a predicate matches iff at least one non-null element matches.
+    \item \textbf{Regex, CIDR, and Coercion:} \texttt{|re} executes unanchored regex search (case-sensitive unless \texttt{|i} is set; \texttt{.} excludes \texttt{\textbackslash n} unless \texttt{|s} is set). \texttt{|cidr} checks strict IPv4/IPv6 network membership. Because 43 \sigmahq{} network rules author \texttt{Initiated: 'true'} against boolean telemetry, our oracle documents an explicit \texttt{BOOL\_STRING\_COERCION} decision matching JSON booleans against \texttt{'true'}/\texttt{'false'} string literals while rejecting booleans in numeric comparisons.
+\end{itemize}
+
+\subsection{Conformance, Property, and Mutation Validation}
+Before running differential prevalence experiments, we validated the oracle against 41 hand-checked conformance tests, Hypothesis property-based tests (verifying Boolean complement laws $\text{eval}(\neg P) = \neg\text{eval}(P)$ and \texttt{|all} vs.\ default \texttt{OR} linking), and mutation tests. The oracle achieved 46/46 passing checks (100\% conformance, exceeding our $\ge 95\%$ gate).

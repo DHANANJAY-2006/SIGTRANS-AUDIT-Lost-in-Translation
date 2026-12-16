@@ -1,0 +1,68 @@
+{
+  "sigma_commit": "f4a212d3de9f708b25982eac20488578be00dc20",
+  "versions": {
+    "pysigma": "2.5.0",
+    "pysigma-backend-opensearch": "2.1.0",
+    "pysigma-backend-elasticsearch": "2.2.1",
+    "pysigma-backend-splunk": "3.2.0",
+    "pysigma-backend-sqlite": "2.3.0"
+  },
+  "total_yaml_files": 3163,
+  "single_event_rules": 3163,
+  "correlation_rules_excluded": 0,
+  "parse_errors": 0,
+  "backend_summary": {
+    "opensearch": {
+      "OK": 3152,
+      "UNSUPPORTED_FEATURE": 11
+    },
+    "splunk": {
+      "OK": 3159,
+      "UNSUPPORTED_FEATURE": 4
+    },
+    "sqlite": {
+      "OK": 3077,
+      "UNSUPPORTED_FEATURE": 86
+    }
+  },
+  "top_unsupported_messages": {
+    "opensearch": [
+      [
+        "ES Lucene backend can't handle field references.",
+        5
+      ],
+      [
+        "Regular expression escape \\b can't be translated for Lucene: https?://(?:(?:25[0-5]|(?:2[0-4]|1\\d|[1-9])?\\d)(?:\\.|\\b)){4}",
+        2
+      ],
+      [
+        "Regular expression escape \\b can't be translated for Lucene: \\s(?:--listen\\b|-[46DdknrtuUvz]{0,10}l[46DdknrtuUvz]{0,10})",
+        1
+      ],
+      [
+        "Regular expression template is not supported by the backend.",
+        1
+      ],
+      [
+        "Regular expression escape \\b can't be translated for Lucene: \\b(?:get-childitem|gci|ls|dir)\\b",
+        1
+      ],
+      [
+        "Regular expression escape \\n can't be translated for Lucene: \\n\\n\\n\\n\\n\\n",
+        1
+      ]
+    ],
+    "splunk": [
+      [
+        "ORing FieldRef matching is not yet supported by Splunk backend",
+        4
+      ]
+    ],
+    "sqlite": [
+      [
+        "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events.",
+        86
+      ]
+    ]
+  }
+}

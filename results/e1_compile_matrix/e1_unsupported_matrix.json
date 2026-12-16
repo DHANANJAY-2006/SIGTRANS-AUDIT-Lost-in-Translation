@@ -1,0 +1,709 @@
+[
+  {
+    "path": "rules/application/django/appframework_django_exceptions.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/application/jvm/java_jndi_injection_exploitation_attempt.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/application/jvm/java_local_file_read.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/application/jvm/java_ognl_injection_exploitation_attempt.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/application/jvm/java_rce_exploitation_attempt.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/application/jvm/java_xxe_exploitation_attempt.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/application/nodejs/nodejs_rce_exploitation_attempt.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/application/python/app_python_sql_exceptions.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/application/ruby/appframework_ruby_on_rails_exceptions.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/application/spring/spring_application_exceptions.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/application/spring/spring_spel_injection.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/application/sql/app_sqlinjection_errors.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/application/velocity/velocity_ssti_injection.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/category/database/db_anomalous_query.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/cloud/aws/cloudtrail/aws_iam_backdoor_users_keys.yml",
+    "backend": "opensearch",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "documented_limitation_fieldref",
+    "error": "ES Lucene backend can't handle field references."
+  },
+  {
+    "path": "rules/cloud/aws/cloudtrail/aws_iam_backdoor_users_keys.yml",
+    "backend": "splunk",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "documented_limitation_fieldref",
+    "error": "ORing FieldRef matching is not yet supported by Splunk backend"
+  },
+  {
+    "path": "rules/cloud/aws/cloudtrail/aws_update_login_profile.yml",
+    "backend": "opensearch",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "documented_limitation_fieldref",
+    "error": "ES Lucene backend can't handle field references."
+  },
+  {
+    "path": "rules/cloud/aws/cloudtrail/aws_update_login_profile.yml",
+    "backend": "splunk",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "documented_limitation_fieldref",
+    "error": "ORing FieldRef matching is not yet supported by Splunk backend"
+  },
+  {
+    "path": "rules/cloud/azure/activity_logs/azure_creating_number_of_resources_detection.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/cloud/azure/activity_logs/azure_granting_permission_detection.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/cloud/azure/activity_logs/azure_rare_operations.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/cloud/gcp/audit/gcp_breakglass_container_workload_deployed.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/auditd/execve/lnx_auditd_binary_padding.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/auditd/execve/lnx_auditd_bpfdoor_port_redirect.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/auditd/execve/lnx_auditd_change_file_time_attr.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/auditd/execve/lnx_auditd_find_cred_in_files.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/auditd/execve/lnx_auditd_susp_histfile_operations.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/auditd/execve/lnx_auditd_system_shutdown_reboot.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/clamav/lnx_clamav_relevant_message.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/cron/lnx_cron_crontab_file_modification.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/guacamole/lnx_guacamole_susp_guacamole.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/lnx_apt_equationgroup_lnx.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/lnx_buffer_overflows.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/lnx_clear_syslog.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/lnx_file_copy.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/lnx_ldso_preload_injection.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/lnx_potential_susp_ebpf_activity.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/lnx_privileged_user_creation.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/lnx_shell_clear_cmd_history.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/lnx_shell_susp_commands.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/lnx_shell_susp_log_entries.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/lnx_shell_susp_rev_shells.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/lnx_shellshock.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/lnx_susp_dev_tcp.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/lnx_susp_jexboss.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/lnx_symlink_etc_passwd.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/sshd/lnx_sshd_susp_ssh.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/syslog/lnx_syslog_security_tools_disabling_syslog.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/syslog/lnx_syslog_susp_named.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/linux/builtin/vsftpd/lnx_vsftpd_susp_error_messages.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/macos/process_creation/proc_creation_macos_network_service_scanning.yml",
+    "backend": "opensearch",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "engine_limitation_lucene_regex",
+    "error": "Regular expression escape \\b can't be translated for Lucene: \\s(?:--listen\\b|-[46DdknrtuUvz]{0,10}l[46DdknrtuUvz]{0,10})"
+  },
+  {
+    "path": "rules/network/cisco/aaa/cisco_cli_clear_logs.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/cisco/aaa/cisco_cli_collect_data.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/cisco/aaa/cisco_cli_crypto_actions.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/cisco/aaa/cisco_cli_disable_logging.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/cisco/aaa/cisco_cli_discovery.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/cisco/aaa/cisco_cli_dos.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/cisco/aaa/cisco_cli_dot1x_disabled.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/cisco/aaa/cisco_cli_file_deletion.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/cisco/aaa/cisco_cli_input_capture.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/cisco/aaa/cisco_cli_local_accounts.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/cisco/aaa/cisco_cli_modify_config.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/cisco/aaa/cisco_cli_moving_data.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/cisco/aaa/cisco_cli_net_sniff.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/cisco/bgp/cisco_bgp_md5_auth_failed.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/cisco/ldp/cisco_ldp_md5_auth_failed.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/huawei/bgp/huawei_bgp_auth_failed.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/juniper/bgp/juniper_bgp_missing_md5.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/network/zeek/zeek_smb_converted_win_lm_namedpipe.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/web/product/apache/web_apache_segfault.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/web/product/apache/web_apache_threading_error.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/web/product/nginx/web_nginx_core_dump.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/web/webserver_generic/web_java_payload_in_access_logs.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/web/webserver_generic/web_jndi_exploit.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/web/webserver_generic/web_source_code_enumeration.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/web/webserver_generic/web_sql_injection_in_access_logs.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/web/webserver_generic/web_ssti_in_access_logs.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/web/webserver_generic/web_win_webshells_in_access_logs.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/web/webserver_generic/web_xss_in_access_logs.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/windows/builtin/application/Other/win_av_relevant_match.yml",
+    "backend": "opensearch",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "engine_limitation_lucene_regex",
+    "error": "Regular expression template is not supported by the backend."
+  },
+  {
+    "path": "rules/windows/builtin/application/Other/win_av_relevant_match.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/windows/builtin/msexchange/win_exchange_proxylogon_oabvirtualdir.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/windows/builtin/msexchange/win_exchange_proxyshell_certificate_generation.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/windows/builtin/msexchange/win_exchange_proxyshell_mailbox_export.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/windows/builtin/msexchange/win_exchange_proxyshell_remove_mailbox_export.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/windows/builtin/msexchange/win_exchange_set_oabvirtualdirectory_externalurl.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/windows/builtin/msexchange/win_exchange_transportagent.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/windows/builtin/security/win_security_explicit_credential_local_logon.yml",
+    "backend": "opensearch",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "documented_limitation_fieldref",
+    "error": "ES Lucene backend can't handle field references."
+  },
+  {
+    "path": "rules/windows/builtin/security/win_security_explicit_credential_local_logon.yml",
+    "backend": "splunk",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "documented_limitation_fieldref",
+    "error": "ORing FieldRef matching is not yet supported by Splunk backend"
+  },
+  {
+    "path": "rules/windows/builtin/servicebus/win_hybridconnectionmgr_svc_running.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/windows/builtin/system/netlogon/win_system_possible_zerologon_exploitation_using_wellknown_tools.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/windows/builtin/win_alert_mimikatz_keywords.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/windows/builtin/wmi/win_wmi_persistence.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  },
+  {
+    "path": "rules/windows/file/file_delete/file_delete_win_delete_own_image.yml",
+    "backend": "opensearch",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "documented_limitation_fieldref",
+    "error": "ES Lucene backend can't handle field references."
+  },
+  {
+    "path": "rules/windows/powershell/powershell_script/posh_ps_sensitive_file_discovery.yml",
+    "backend": "opensearch",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "engine_limitation_lucene_regex",
+    "error": "Regular expression escape \\b can't be translated for Lucene: \\b(?:get-childitem|gci|ls|dir)\\b"
+  },
+  {
+    "path": "rules/windows/process_creation/proc_creation_win_susp_cross_user_process_spawn.yml",
+    "backend": "opensearch",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "documented_limitation_fieldref",
+    "error": "ES Lucene backend can't handle field references."
+  },
+  {
+    "path": "rules/windows/process_creation/proc_creation_win_susp_cross_user_process_spawn.yml",
+    "backend": "splunk",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "documented_limitation_fieldref",
+    "error": "ORing FieldRef matching is not yet supported by Splunk backend"
+  },
+  {
+    "path": "rules/windows/process_creation/proc_creation_win_susp_lnk_exec_hidden_cmd.yml",
+    "backend": "opensearch",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "engine_limitation_lucene_regex",
+    "error": "Regular expression escape \\n can't be translated for Lucene: \\n\\n\\n\\n\\n\\n"
+  },
+  {
+    "path": "rules/windows/process_creation/proc_creation_win_susp_obfuscated_ip_download.yml",
+    "backend": "opensearch",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "engine_limitation_lucene_regex",
+    "error": "Regular expression escape \\b can't be translated for Lucene: https?://(?:(?:25[0-5]|(?:2[0-4]|1\\d|[1-9])?\\d)(?:\\.|\\b)){4}"
+  },
+  {
+    "path": "rules/windows/process_creation/proc_creation_win_susp_obfuscated_ip_via_cli.yml",
+    "backend": "opensearch",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "engine_limitation_lucene_regex",
+    "error": "Regular expression escape \\b can't be translated for Lucene: https?://(?:(?:25[0-5]|(?:2[0-4]|1\\d|[1-9])?\\d)(?:\\.|\\b)){4}"
+  },
+  {
+    "path": "rules/windows/sysmon/sysmon_config_modification_status.yml",
+    "backend": "sqlite",
+    "status": "UNSUPPORTED_FEATURE",
+    "category": "config_limitation_fulltext_keyword",
+    "error": "Keyword search requires fulltext_field and a populated TEXT column; configure fulltext_field and re-ingest old events."
+  }
+]

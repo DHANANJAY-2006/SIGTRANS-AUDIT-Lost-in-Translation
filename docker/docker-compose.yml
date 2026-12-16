@@ -1,0 +1,51 @@
+services:
+  opensearch:
+    image: opensearchproject/opensearch:2.18.0
+    container_name: sigtrans_opensearch
+    profiles: ["opensearch"]
+    environment:
+      - cluster.name=sigtrans-cluster
+      - node.name=sigtrans-node1
+      - discovery.type=single-node
+      - bootstrap.memory_lock=false
+      - DISABLE_SECURITY_PLUGIN=true
+      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g -Xss2m
+    ports:
+      - "127.0.0.1:9200:9200"
+    mem_limit: 2560m
+    cpus: 2.0
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  splunk:
+    image: splunk/splunk:9.4.1
+    platform: linux/amd64
+    container_name: sigtrans_splunk
+    profiles: ["splunk"]
+    environment:
+      - SPLUNK_START_ARGS=--accept-license
+      - SPLUNK_GENERAL_TERMS=--accept-sgt-current-at-splunk-com
+      - SPLUNK_PASSWORD=SigtransTestbed!2026
+      - SPLUNK_ENABLE_LISTEN=9997
+    ports:
+      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:8089:8089"
+    mem_limit: 3584m
+    cpus: 2.0
+    volumes:
+      - splunk_var:/opt/splunk/var
+      - ./splunk_app:/opt/splunk/etc/apps/sigtrans_app
+    healthcheck:
+      test: ["CMD-SHELL", "curl -ksS -u admin:SigtransTestbed!2026 https://localhost:8089/services/server/info >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 36
+
+volumes:
+  opensearch_data:
+  splunk_var:

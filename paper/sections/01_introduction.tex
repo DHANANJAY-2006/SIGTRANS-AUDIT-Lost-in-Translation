@@ -1,0 +1,18 @@
+\section{Introduction}
+\label{sec:intro}
+
+Security Operations Centers (SOCs) increasingly manage threat detections using \emph{Detection-as-Code} workflows. Rather than maintaining duplicate queries for every Security Information and Event Management (SIEM) engine, analysts author rules once in Sigma~\cite{sigmahq2026rules} and transpile them with \pysigma{} backend plugins into OpenSearch/Elasticsearch Lucene, Splunk Search Processing Language (SPL), or lightweight SQLite/Zircolite evaluators. This workflow rests on an implicit equivalence assumption: \emph{if a Sigma rule parses and compiles without backend errors, the emitted target query preserves the author's intended detection semantics.}
+
+In this work, we demonstrate that compilation success is a misleading proxy for semantic equivalence. On the complete \sigmahq{} repository of 3,163 rules (commit \texttt{f4a212d3}), \pysigma{} compiles 99.65\% of rules for OpenSearch, 99.87\% for Splunk, and 97.28\% for SQLite with zero parse failures. Despite near-universal compilation, production SIEM engines differ fundamentally in string case-folding, tokenization, null/missing/empty-value negation, regular-expression dialects, CIDR network lowering, and boolean coercion. When a compiled query silently mismatches Sigma's intended meaning, defenders suffer \emph{silent false negatives}---attacks go undetected---or sudden false-positive floods that force analysts to disable rules.
+
+Crucially, proving query-transpilation divergence requires strict isolation from schema-mapping mistakes. If one engine indexes a field under a different name or unparsed string while another parses timestamps differently, observed differences reflect configuration noise rather than transpilation semantics. We enforce a strict seven-layer decomposition and a frozen, versioned canonical event schema with verified 100\% ingest count parity across every engine prior to differential execution.
+
+\textbf{Contributions.} This paper makes six concrete contributions:
+\begin{enumerate}
+    \item \textbf{Reference Operational Semantics:} A deterministic, backend-independent executable oracle for single-event Sigma rules covering field access, wildcards, regex dialects, \texttt{null}/\texttt{missing}/empty values, arrays, negation, and modifier composition.
+    \item \textbf{Conformance \& Reproducer Suite:} A 63-test suite covering conformance, property-based Boolean laws, YAML escaping roundtrips, ReDoS isolation, modifier ordering, mutation sensitivity, and six upstream disclosure reproducers.
+    \item \textbf{Differential Testing Framework:} A schema-locked, container-pinned evaluation pipeline across OpenSearch~2.18.0, Splunk~9.4.1, and SQLite~3.54.1 with full query and version provenance, validated over both a 2,393-rule exhaustive corpus and 2,360 authentic OTRF host telemetry events.
+    \item \textbf{Collector-Feasible Witness Minimization:} An AST-guided event synthesizer and delta-minimizer producing 480 minimal, single-sentence explainable witnesses across all three engines on the exhaustive corpus (plus 82 on our stratified stress subset).
+    \item \textbf{Empirical Study \& Root-Cause Accountability:} Quantification across 2,393 schema-covered real \sigmahq{} rules and 38 probes, separating compiler defects (\classA{}), engine limitations (\classB{}), and specification ambiguities (\classC{}), accompanied by six reproducible disclosure packages.
+    \item \textbf{Pre-Deployment Verification \& Bounded Rewrites:} \sysname{}, a CI-integrable static analyzer and bounded query rewriter evaluated with bootstrap confidence intervals for unsafe recall, clean-rule false-block rate, false-negative elimination, and median/tail latency overhead.
+\end{enumerate}

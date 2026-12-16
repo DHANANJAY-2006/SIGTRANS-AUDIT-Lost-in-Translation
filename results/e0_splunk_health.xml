@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--This is to override browser formatting; see server.conf[httpServer] to disable. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .-->
+<?xml-stylesheet type="text/xml" href="/static/atom.xsl"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:s="http://dev.splunk.com/ns/rest" xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">
+  <title>server-info</title>
+  <id>https://127.0.0.1:8089/services/server/info</id>
+  <updated>2026-12-15T19:03:22+00:00</updated>
+  <generator build="e3bdab203ac8" version="9.4.1"/>
+  <author>
+    <name>Splunk</name>
+  </author>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:itemsPerPage>30</opensearch:itemsPerPage>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <s:messages/>
+  <entry>
+    <title>server-info</title>
+    <id>https://127.0.0.1:8089/services/server/info/server-info</id>
+    <updated>1970-01-01T00:00:00+00:00</updated>
+    <link href="/services/server/info/server-info" rel="alternate"/>
+    <author>
+      <name>system</name>
+    </author>
+    <link href="/services/server/info/server-info" rel="list"/>
+    <content type="text/xml">
+      <s:dict>
+        <s:key name="activeLicenseGroup">Trial</s:key>
+        <s:key name="activeLicenseSubgroup">Production</s:key>
+        <s:key name="addOns">
+          <s:dict>
+            <s:key name="hadoop">
+              <s:dict>
+                <s:key name="parameters">
+                  <s:dict>
+                    <s:key name="erp_type">report</s:key>
+                    <s:key name="guid">6F416E61-B40E-461C-A782-CBC186E98133</s:key>
+                    <s:key name="maxNodes">200</s:key>
+                  </s:dict>
+                </s:key>
+                <s:key name="type">external_results_provider</s:key>
+              </s:dict>
+            </s:key>
+          </s:dict>
+        </s:key>
+        <s:key name="build">e3bdab203ac8</s:key>
+        <s:key name="conf_generation">7</s:key>
+        <s:key name="cpu_arch">x86_64</s:key>
+        <s:key name="eai:acl">
+          <s:dict>
+            <s:key name="app"></s:key>
+            <s:key name="can_list">1</s:key>
+            <s:key name="can_write">1</s:key>
+            <s:key name="modifiable">0</s:key>
+            <s:key name="owner">system</s:key>
+            <s:key name="perms">
+              <s:dict>
+                <s:key name="read">
+                  <s:list>
+                    <s:item>*</s:item>
+                  </s:list>
+                </s:key>
+                <s:key name="write">
+                  <s:list/>
+                </s:key>
+              </s:dict>
+            </s:key>
+            <s:key name="removable">0</s:key>
+            <s:key name="sharing">system</s:key>
+          </s:dict>
+        </s:key>
+        <s:key name="federated_search_enabled">1</s:key>
+        <s:key name="fips_mode">0</s:key>
+        <s:key name="guid">66C85FEB-D834-42F3-A08C-0E3A178BFC4C</s:key>
+        <s:key name="health_info">green</s:key>
+        <s:key name="health_version">3555685796</s:key>
+        <s:key name="host">661c9b984065</s:key>
+        <s:key name="host_fqdn">661c9b984065</s:key>
+        <s:key name="host_resolved">661c9b984065</s:key>
+        <s:key name="isConverged">0</s:key>
+        <s:key name="isForwarding">0</s:key>
+        <s:key name="isFree">0</s:key>
+        <s:key name="isTrial">1</s:key>
+        <s:key name="kvStoreStatus">starting</s:key>
+        <s:key name="licenseKeys">
+          <s:list>
+            <s:item>5C52DA5145AD67B8188604C49962D12F2C3B2CF1B82A6878E46F68CA2812807B</s:item>
+          </s:list>
+        </s:key>
+        <s:key name="licenseSignature">f0802d40b5c87d31f695e629e1dbc0fc</s:key>
+        <s:key name="licenseState">OK</s:key>
+        <s:key name="license_labels">
+          <s:list>
+            <s:item>Splunk Enterprise   Splunk Analytics for Hadoop Download Trial</s:item>
+          </s:list>
+        </s:key>
+        <s:key name="manager_guid">66C85FEB-D834-42F3-A08C-0E3A178BFC4C</s:key>
+        <s:key name="manager_uri">self</s:key>
+        <s:key name="master_guid">66C85FEB-D834-42F3-A08C-0E3A178BFC4C</s:key>
+        <s:key name="master_uri">self</s:key>
+        <s:key name="max_users">4294967295</s:key>
+        <s:key name="mode">normal</s:key>
+        <s:key name="numberOfCores">2</s:key>
+        <s:key name="numberOfVirtualCores">2</s:key>
+        <s:key name="os_build">#1 SMP PREEMPT Mon Nov 16 18:31:34 UTC 2026</s:key>
+        <s:key name="os_name">Linux</s:key>
+        <s:key name="os_name_extended">Linux</s:key>
+        <s:key name="os_version">7.0.14-linuxkit</s:key>
+        <s:key name="physicalMemoryMB">3584</s:key>
+        <s:key name="product_type">enterprise</s:key>
+        <s:key name="rtsearch_enabled">1</s:key>
+        <s:key name="serverName">661c9b984065</s:key>
+        <s:key name="server_roles">
+          <s:list>
+            <s:item>indexer</s:item>
+            <s:item>license_master</s:item>
+            <s:item>license_manager</s:item>
+          </s:list>
+        </s:key>
+        <s:key name="shutting_down">0</s:key>
+        <s:key name="startup_time">1797361377</s:key>
+        <s:key name="staticAssetId">F29913552E303299B7D83C4E8843961140D736A59B98CE043368EAA98D5AE8BD</s:key>
+        <s:key name="version">9.4.1</s:key>
+        <s:key name="versionControlEnabled">1</s:key>
+      </s:dict>
+    </content>
+  </entry>
+</feed>

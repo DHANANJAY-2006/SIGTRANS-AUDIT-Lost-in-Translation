@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+
+# Raw / large external data or docker volumes
+data/raw_corpus/sigma/
+docker/volumes/
+*.evtx
+*.log
+!data/real_telemetry/linux/audit_raw.log
+*.tar.gz
+
+# LaTeX build artifacts
+paper/build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.toc
+*.synctex.gz
+
+# OS
+.DS_Store

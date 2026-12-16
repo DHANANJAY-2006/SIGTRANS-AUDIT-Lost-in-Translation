@@ -1,0 +1,12 @@
+\section{Threat Model and Problem Decomposition}
+\label{sec:threat}
+
+\subsection{Threat Model}
+We consider an enterprise SOC authoring or importing \sigmahq{} rules and compiling them with \pysigma{} into production SIEM queries over collector-ingested endpoint and network telemetry (e.g., Windows Sysmon, PowerShell Script Block logs, Linux \texttt{auditd}). We model two operational hazards:
+\begin{enumerate}
+    \item \textbf{Evasive or Edge-Case Telemetry (False Negatives):} An adversary---or benign administrative automation---executes commands whose log representation is valid under Sigma's intended semantics (e.g., lowercase/uppercase executable attributes, multiline PowerShell scripts, missing optional fields like \texttt{ParentImage} or \texttt{OriginalFileName}, or RFC~1918 IPv4 addresses) that trigger the reference oracle and one SIEM engine, yet silently fail to match a compiled query on another SIEM engine.
+    \item \textbf{Filter Inversion Failures (False Positives):} Conversely, when \texttt{not filter} clauses invert poorly over JSON \texttt{null} or empty values, benign telemetry generates alert bursts that induce SOC analysts to suppress or delete the rule altogether.
+\end{enumerate}
+
+\subsection{Seven-Layer Problem Decomposition}
+To prevent configuration errors from masquerading as compiler bugs, we decompose the deployment pipeline into seven independently testable layers: (1)~Rule language (YAML/AST), (2)~Transpiler (\pysigma{} backends), (3)~Target engine query evaluator, (4)~Ingest and schema normalization, (5)~Reference oracle, (6)~Minimal witness synthesizer, and (7)~Pre-deployment verification and bounded rewrite layer. Every experiment locks Layer~4 before measuring Layers~1--3.

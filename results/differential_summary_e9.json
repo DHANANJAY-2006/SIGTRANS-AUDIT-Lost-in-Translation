@@ -1,0 +1,60 @@
+{
+  "gate1_strict_mapping_only": {
+    "affected_real_rules_unique": 4,
+    "affected_real_rule_backend_pairs": 4,
+    "divergence_classes_real": [
+      "case_unicode",
+      "escaping_backslash"
+    ],
+    "divergence_classes_all": [
+      "case_unicode",
+      "escaping_backslash",
+      "null_missing_empty_negation",
+      "other_semantic",
+      "regex_dialect"
+    ],
+    "probe_divergent_pairs": 1
+  },
+  "per_engine": {
+    "sqlite": {
+      "real_rules_activated_in_oracle": 37,
+      "real_rules_divergent": 0,
+      "real_rules_with_fn": 0,
+      "real_rules_with_fp": 0,
+      "real_exec_errors": 0,
+      "probe_divergent": 0
+    },
+    "opensearch_ci": {
+      "real_rules_activated_in_oracle": 41,
+      "real_rules_divergent": 0,
+      "real_rules_with_fn": 0,
+      "real_rules_with_fp": 0,
+      "real_exec_errors": 4,
+      "probe_divergent": 1
+    },
+    "opensearch_strict": {
+      "real_rules_activated_in_oracle": 41,
+      "real_rules_divergent": 10,
+      "real_rules_with_fn": 5,
+      "real_rules_with_fp": 5,
+      "real_exec_errors": 4,
+      "probe_divergent": 1
+    },
+    "opensearch_default": {
+      "real_rules_activated_in_oracle": 41,
+      "real_rules_divergent": 64,
+      "real_rules_with_fn": 32,
+      "real_rules_with_fp": 32,
+      "real_exec_errors": 7,
+      "probe_divergent": 4
+    },
+    "splunk": {
+      "real_rules_activated_in_oracle": 41,
+      "real_rules_divergent": 4,
+      "real_rules_with_fn": 4,
+      "real_rules_with_fp": 0,
+      "real_exec_errors": 0,
+      "probe_divergent": 0
+    }
+  }
+}

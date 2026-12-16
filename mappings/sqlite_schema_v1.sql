@@ -1,0 +1,56 @@
+-- Canonical SQLite schema v1.0.0 for pySigma-backend-sqlite
+-- Notes:
+--   1. Arrays (Tags, CommandArgs) and objects (ProcessMetadata) are stored as canonical JSON text
+--      for inspection, while flat query evaluation uses SQLite columns matching Sigma field names.
+--   2. SQLite does not natively distinguish MISSING vs NULL in a fixed-column table;
+--      we track _raw_json alongside columns to record whether a key was omitted vs explicitly null.
+DROP TABLE IF EXISTS logs;
+CREATE TABLE logs (
+    event_id TEXT PRIMARY KEY,
+    event_ts TEXT NOT NULL,
+    EventID INTEGER,
+    Initiated INTEGER,
+    DestinationPort INTEGER,
+    Image TEXT,
+    ParentImage TEXT,
+    OriginalFileName TEXT,
+    TargetObject TEXT,
+    TargetFilename TEXT,
+    Details TEXT,
+    ImageLoaded TEXT,
+    SourceImage TEXT,
+    TargetImage TEXT,
+    ImagePath TEXT,
+    User TEXT,
+    IntegrityLevel TEXT,
+    Provider_Name TEXT,
+    DestinationIp TEXT,
+    SourceIp TEXT,
+    QueryName TEXT,
+    Hashes TEXT,
+    PipeName TEXT,
+    Product TEXT,
+    ServiceFileName TEXT,
+    Company TEXT,
+    CurrentDirectory TEXT,
+    ParentUser TEXT,
+    GrantedAccess TEXT,
+    CallTrace TEXT,
+    DestinationHostname TEXT,
+    ServiceName TEXT,
+    Signed TEXT,
+    SourcePort INTEGER,
+    a0 TEXT,
+    a1 TEXT,
+    type TEXT,
+    CommandLine TEXT,
+    ParentCommandLine TEXT,
+    ScriptBlockText TEXT,
+    Description TEXT,
+    c_uri TEXT,
+    cs_method TEXT,
+    Tags TEXT,
+    CommandArgs TEXT,
+    ProcessMetadata TEXT,
+    _raw_json TEXT NOT NULL
+);

@@ -1,0 +1,71 @@
+{
+  "gate1_strict_mapping_only": {
+    "affected_real_rules_unique": 69,
+    "affected_real_rule_backend_pairs": 72,
+    "divergence_classes_real": [
+      "bool_string_coercion",
+      "case_sensitivity",
+      "cidr_ip",
+      "null_missing_empty_negation",
+      "regex_dialect",
+      "wildcard_token_boundary"
+    ],
+    "divergence_classes_all": [
+      "array_semantics",
+      "bool_string_coercion",
+      "case_sensitivity",
+      "case_unicode",
+      "cidr_ip",
+      "escaping_backslash",
+      "modifier_composition",
+      "null_missing_empty_negation",
+      "other_semantic",
+      "regex_dialect",
+      "wildcard_newline",
+      "wildcard_token_boundary"
+    ],
+    "probe_divergent_pairs": 21
+  },
+  "per_engine": {
+    "sqlite": {
+      "real_rules_activated_in_oracle": 237,
+      "real_rules_divergent": 58,
+      "real_rules_with_fn": 58,
+      "real_rules_with_fp": 0,
+      "real_exec_errors": 0,
+      "probe_divergent": 4
+    },
+    "opensearch_ci": {
+      "real_rules_activated_in_oracle": 240,
+      "real_rules_divergent": 6,
+      "real_rules_with_fn": 4,
+      "real_rules_with_fp": 2,
+      "real_exec_errors": 2,
+      "probe_divergent": 8
+    },
+    "opensearch_strict": {
+      "real_rules_activated_in_oracle": 240,
+      "real_rules_divergent": 189,
+      "real_rules_with_fn": 188,
+      "real_rules_with_fp": 2,
+      "real_exec_errors": 2,
+      "probe_divergent": 8
+    },
+    "opensearch_default": {
+      "real_rules_activated_in_oracle": 237,
+      "real_rules_divergent": 216,
+      "real_rules_with_fn": 205,
+      "real_rules_with_fp": 15,
+      "real_exec_errors": 5,
+      "probe_divergent": 24
+    },
+    "splunk": {
+      "real_rules_activated_in_oracle": 246,
+      "real_rules_divergent": 8,
+      "real_rules_with_fn": 5,
+      "real_rules_with_fp": 3,
+      "real_exec_errors": 0,
+      "probe_divergent": 9
+    }
+  }
+}

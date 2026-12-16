@@ -1,0 +1,15 @@
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Frozen Canonical Schema and Mapping Controls}
+We define a versioned canonical schema (\texttt{v1.0.0}) covering 44 common Windows Sysmon, PowerShell, registry, network, and Linux \texttt{auditd} fields with explicit types (\texttt{keyword}, \texttt{string}, \texttt{integer}, \texttt{boolean}, \texttt{array<string>}, \texttt{object}). Across all 3,163 \sigmahq{} rules, 2,393 rules (75.7\%) reference only fields inside this canonical schema.
+
+To prevent mapping mistakes from inflating semantic claims, we evaluate OpenSearch~2.18.0 (\texttt{Lucene 9.12.0}) under three distinct index templates: (i)~\texttt{opensearch\_ci}, a strict \texttt{keyword} mapping with a custom \texttt{lowercase} normalizer aligning with Sigma's case-insensitive default; (ii)~\texttt{opensearch\_strict}, raw \texttt{keyword} without normalization; and (iii)~\texttt{opensearch\_default}, OpenSearch's out-of-the-box \texttt{dynamic: true} mapping (\texttt{text} + \texttt{.keyword}). Splunk~9.4.1 uses a pinned JSON sourcetype (\texttt{INDEXED\_EXTRACTIONS=json}, \texttt{KV\_MODE=json}, UTC timestamps), and SQLite~3.54.1 uses a pinned DDL with a Python \texttt{REGEXP} UDF matching Zircolite conventions.
+
+\subsection{Corpus Selection, AST-Guided Synthesis, Real Telemetry, and Parity Gate}
+We evaluate across three complementary event batches under frozen canonical schema \texttt{v1.0.0}, verifying 100\% ingest count parity (\texttt{parity\_ok: true}) before executing queries on every engine:
+\begin{enumerate}
+    \item \textbf{Stratified Stress Corpus (\texttt{v2}):} From the 2,393 schema-covered \sigmahq{} rules, we construct a stratified corpus of 415 high-risk real rules (retaining all covered \texttt{null}, \texttt{empty\_str}, \texttt{re}, \texttt{cidr}, \texttt{windash}, \texttt{fieldref}, and sampled wildcard/negation rules) plus 38 controlled single-axis probes over a 939-event canonical batch.
+    \item \textbf{Exhaustive Schema-Covered Corpus (\texttt{\_full}):} We expand AST-guided synthesis and boundary mutations (omitted fields, JSON \texttt{null}, \texttt{""}, \texttt{[]}, newlines, backslashes, non-ASCII case, and non-octet CIDRs) to cover \textbf{all 2,393 schema-covered real \sigmahq{} rules} alongside all 38 probes (2,431 total rules) over a 2,925-event batch (\texttt{SHA-256: defd00dc...}), achieving 2,925/2,925 ingest parity across all six engine baselines.
+    \item \textbf{Authentic Host Telemetry Replay (\texttt{E9}):} To validate live-collector exposure without synthetic payloads, we replay 2,360 unmodified host events consolidated from seven pinned OTRF \textit{Security-Datasets} archives (\texttt{d9d40ef1}): 2,357 Windows Sysmon, PowerShell 4104, and Windows Security records plus 3 Linux \texttt{auditd} \texttt{SYSCALL}/\texttt{EXECVE} records, verified at 2,360/2,360 ingest parity across all engines.
+\end{enumerate}

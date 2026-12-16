@@ -1,0 +1,61 @@
+{
+  "source_repository": "https://github.com/OTRF/Security-Datasets",
+  "pinned_commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+  "archives": [
+    {
+      "filename": "cmd_bitsadmin_download_psh_script.zip",
+      "sha256": "8fb7bc9f3d82f672dc39a55e50006137aa540c4a9860acdcc5d08a4fd609b594",
+      "platform": "windows"
+    },
+    {
+      "filename": "cmd_mshta_vbscript_execute_psh.zip",
+      "sha256": "f5f700bc986bbe73edcc209754b28a3e0ad38c56877f7fc5ed6fd04bc036d9f4",
+      "platform": "windows"
+    },
+    {
+      "filename": "cmd_netsh_fw_mod_open_ports.zip",
+      "sha256": "3d887b38c6a92892f950029f40114fe4598a798ad20453671dbe3d111b9ce4a2",
+      "platform": "windows"
+    },
+    {
+      "filename": "cmd_seatbelt_group_user.zip",
+      "sha256": "d885d5c331641d24594869c62eaae563d1ff0c18a2d3c2ba71f48b10e663b1bc",
+      "platform": "windows"
+    },
+    {
+      "filename": "cmd_sharpview_pcre_net.zip",
+      "sha256": "314b1d08b9038dd327c8769c82564a44fd26fa1ba17ffa79e52b4683e2821dac",
+      "platform": "windows"
+    },
+    {
+      "filename": "empire_launcher_vbs.zip",
+      "sha256": "812da270cf8cda6f1948fb6275410f15dc1794d0bd6b623c9c25b2518285019c",
+      "platform": "windows"
+    },
+    {
+      "filename": "psh_powershell_httplistener.zip",
+      "sha256": "506ba862fd76e0f8d43396e705ec6eebb7a01a5a2954bd70c9f47802d32f4843",
+      "platform": "windows"
+    },
+    {
+      "filename": "sh_arp_cache.zip",
+      "sha256": "6527c420ed81314c1580542decb6a996e312673434e9fed2389035b06a3430b1",
+      "platform": "linux"
+    },
+    {
+      "filename": "sh_binary_padding_dd.zip",
+      "sha256": "dbba0766a0ea4e0e90f1eef8bbe3e2c819d1349a9f9081b6d54fa86ecb1d39bc",
+      "platform": "linux"
+    }
+  ],
+  "consolidated_files": {
+    "windows/sysmon_raw.json": {
+      "event_count": 2357,
+      "sha256": "3a19d68bc6ed81a57ace71b8aba99c243418e80e2bbe90d54a6793488fef6e28"
+    },
+    "linux/audit_raw.log": {
+      "line_count": 18,
+      "sha256": "900e885c61cbe50d9e71f53b9d7af13205b11cefccfdcf36821e311b6c685aa4"
+    }
+  }
+}

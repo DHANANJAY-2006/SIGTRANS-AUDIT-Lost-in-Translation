@@ -1,0 +1,12 @@
+# E10 Responsible Disclosure & Accountability Log
+
+Status policy (Section 27 & 36): All items below are **prepared, reproducible drafts** awaiting author review and submission to upstream repositories. No issue is marked "confirmed" or "patched" without a recorded maintainer response URL.
+
+| ID | Target Package / Version | Root Cause | Summary | Reproducer & Severity | Submission Status |
+|----|--------------------------|------------|---------|----------------------|-------------------|
+| DISC-01 | `pySigma-backend-sqlite` (`2.3.0`) | Class A | Exact string without backslashes/wildcards emits case-sensitive `=` instead of case-insensitive comparison (`LOWER`/`LIKE`), causing silent false negatives across 46+ SigmaHQ rules | `disclosures/issue_01_sqlite_case_eq.md` (High — silent FN) | Drafted (ready for user submission) |
+| DISC-02 | `pySigma-backend-opensearch` (`2.1.0`) / `elasticsearch` (`2.2.1`) | Class A / B | `|re` passes `\s`, `\d`, `\w` verbatim into Lucene `/.../` automaton regexes where they match literal `s`/`d`/`w` characters silently | `disclosures/issue_02_opensearch_regex_shorthand.md` (High — silent FN on obfuscation rules) | Drafted (ready for user submission) |
+| DISC-03 | `pySigma-backend-opensearch` (`2.1.0`) | Class A / B | `|cidr` compiles to escaped literal `Field:net\/mask` in `query_string` instead of `[lo TO hi]` range / warning, producing 0% recall on `keyword` IP fields | `disclosures/issue_03_opensearch_cidr_keyword.md` (High — silent FN/FP on network rules) | Drafted (ready for user submission) |
+| DISC-04 | `pySigma-backend-splunk` (`3.2.0`) | Class A / C | `Field: null` compiles to `NOT Field=*` (and negated `null` to `NOT NOT Field=*`), which breaks on JSON-indexed `null` values in Splunk (`50` FPs / `3` FNs observed) | `disclosures/issue_04_splunk_null_json.md` (High — silent FN & FP flood) | Drafted (ready for user submission) |
+| DISC-05 | `pySigma-backend-splunk` (`3.2.0`) | Class A | Escaped wildcard keyword `'select \*'` compiles to `| rex field=_raw` with backslash mismatch and raw-JSON dependence | `disclosures/issue_05_splunk_raw_rex.md` (Medium — silent FN) | Drafted (ready for user submission) |
+| DISC-06 | `SigmaHQ/sigma-specification` | Class C | Underspecified interaction of `null`, `missing`, `""`, `[]`, and `exists` + boolean-as-string (`Initiated: 'true'`) across SIEM engines | `disclosures/issue_06_sigma_spec_null_bool.md` (Medium — cross-engine spec gap) | Drafted (ready for user submission) |

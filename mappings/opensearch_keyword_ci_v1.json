@@ -1,0 +1,211 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "index.mapping.ignore_malformed": false,
+    "analysis": {
+      "normalizer": {
+        "lowercase_norm": {
+          "type": "custom",
+          "char_filter": [],
+          "filter": [
+            "lowercase"
+          ]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "dynamic": false,
+    "properties": {
+      "event_id": {
+        "type": "keyword"
+      },
+      "event_ts": {
+        "type": "date"
+      },
+      "EventID": {
+        "type": "long"
+      },
+      "Initiated": {
+        "type": "boolean"
+      },
+      "DestinationPort": {
+        "type": "long"
+      },
+      "Image": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "ParentImage": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "OriginalFileName": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "TargetObject": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "TargetFilename": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "Details": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "ImageLoaded": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "SourceImage": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "TargetImage": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "ImagePath": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "User": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "IntegrityLevel": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "Provider_Name": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "DestinationIp": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "SourceIp": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "QueryName": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "Hashes": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "PipeName": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "Product": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "ServiceFileName": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "Company": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "CurrentDirectory": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "ParentUser": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "GrantedAccess": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "CallTrace": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "DestinationHostname": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "ServiceName": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "Signed": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "SourcePort": {
+        "type": "long"
+      },
+      "a0": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "a1": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "type": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "CommandLine": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "ParentCommandLine": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "ScriptBlockText": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "Description": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "c_uri": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "cs_method": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "Tags": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "CommandArgs": {
+        "type": "keyword",
+        "normalizer": "lowercase_norm"
+      },
+      "ProcessMetadata": {
+        "type": "object",
+        "properties": {
+          "pid": {
+            "type": "long"
+          },
+          "signed": {
+            "type": "boolean"
+          },
+          "signer": {
+            "type": "keyword"
+          }
+        }
+      }
+    }
+  }
+}

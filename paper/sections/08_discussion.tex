@@ -1,0 +1,14 @@
+\section{Discussion, Threats to Validity, and Limitations}
+\label{sec:discussion}
+
+\subsection{Guidance for Sigma, Backends, and SOCs}
+Our results yield concrete recommendations: (1)~Sigma's specification needs a normative conformance suite distinguishing \textsc{Missing}, \textsc{Null}, \texttt{""}, and \texttt{[]}; (2)~backend plugins should forbid or lower PCRE shorthands rather than silently passing \texttt{\textbackslash s}/\texttt{\textbackslash d} to Lucene, and should avoid mixing case-sensitive \texttt{=} with case-insensitive \texttt{LIKE} in SQLite; and (3)~SOC teams deploying OpenSearch should never rely on dynamic \texttt{text} mappings for Sigma rules, and should enforce pre-deployment CI verification using \sysname{}.
+
+\subsection{Threats to Validity and Candid Limitations}
+\begin{itemize}
+    \item \textbf{Construct and Internal Validity:} Schema and mapping noise was isolated by locking a canonical schema (\texttt{v1.0.0}) and enforcing 100\% ingest count parity prior to every engine run (939/939 \texttt{v2}, 2,925/2,925 \texttt{\_full}, 2,360/2,360 \texttt{E9}). All container and package versions are pinned.
+    \item \textbf{Single-Event Scope:} Correlation rules and time-window semantics (\texttt{E8}) were intentionally excluded to preserve depth and precision over single-event detection semantics.
+    \item \textbf{Hardware Environment:} Experiments ran sequentially on Apple Silicon (\texttt{arm64}) with OpenSearch and SQLite executing natively and Splunk~9.4.1 running under Rosetta \texttt{amd64} emulation; therefore, we report per-engine before/after rewrite deltas with bootstrap CIs rather than cross-engine runtime speed comparisons.
+    \item \textbf{Collector Telemetry Provenance (E9 Gate):} Because experiments ran on macOS without a live Windows kernel, \texttt{E9} replays seven pinned OTRF \textit{Security-Datasets} captures (\texttt{d9d40ef1}: 2,357 Windows Sysmon/PowerShell/Security events and 3 Linux \texttt{auditd} \texttt{EXECVE}/\texttt{SYSCALL} records) with preserved SHA-256 hashes rather than bespoke local VM attacks; we also ship host capture scripts (\texttt{win\_sysmon\_capture.ps1}, \texttt{kali\_auditd\_capture.sh}) for independent replication.
+    \item \textbf{Disclosure Status:} Upstream reports (\texttt{DISC-01}--\texttt{DISC-06}) are prepared as reproducible drafts with automated regression tests awaiting maintainer submission.
+\end{itemize}

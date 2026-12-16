@@ -1,0 +1,4 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Compilation success in Detection-as-Code does not guarantee semantic equivalence. Across 3,163 \sigmahq{} rules, over 97\% compile cleanly across OpenSearch, Splunk, and SQLite, yet 460 unique schema-covered real rules (463 rule/backend pairs) diverge silently under strict normalized schemas, 83.5\% fail under OpenSearch's default dynamic mapping, and real OTRF Sysmon/\texttt{auditd} replay reproduces live Splunk false negatives and default OpenSearch alert blowups. By combining a validated Sigma reference oracle, schema-locked differential execution, 480 delta-minimized witnesses, two-pass root-cause accountability, and sub-millisecond CI verification with bounded rewrites, \sysname{} turns silent detection blind spots into auditable, actionable pre-deployment checks.

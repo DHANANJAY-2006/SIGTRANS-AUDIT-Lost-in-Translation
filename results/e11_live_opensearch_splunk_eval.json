@@ -1,0 +1,22 @@
+{
+  "opensearch": {
+    "opensearch_witnesses_minimized": 6,
+    "default_dynamic_dot_keyword_sample_tested": 40,
+    "default_dynamic_dot_keyword_fn_reduced": 34,
+    "cidr_ip_rewrite_tested": 3,
+    "cidr_ip_rewrite_exact_fixed": 3,
+    "orig_median_ms": 6.203,
+    "orig_p95_ms": 30.87,
+    "rew_median_ms": 7.285,
+    "rew_p95_ms": 28.634
+  },
+  "splunk": {
+    "splunk_witnesses_minimized": 9,
+    "splunk_rewritable_real_rules": 7,
+    "splunk_rewrites_error_reduced": 5,
+    "orig_median_ms": 91.52,
+    "orig_p95_ms": 116.61,
+    "rew_median_ms": 88.34,
+    "rew_p95_ms": 148.82
+  }
+}

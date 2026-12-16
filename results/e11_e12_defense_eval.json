@@ -1,0 +1,27 @@
+{
+  "verifier_detection": {
+    "unsafe_real_pairs_checked": 72,
+    "unsafe_flagged": 72,
+    "unsafe_recall_pct": 100.0,
+    "clean_safe_set_pairs_checked": 425,
+    "clean_safe_false_blocks": 21,
+    "clean_safe_false_block_rate_pct": 4.94,
+    "all_non_divergent_activated_pairs": 654,
+    "latent_hazard_blocks_on_non_divergent": 125
+  },
+  "sqlite_bounded_rewrite": {
+    "divergent_real_rules": 58,
+    "rewritable_rules": 58,
+    "fully_eliminated_fn_rules": 58,
+    "fn_elimination_pct_of_rewritable": 100.0
+  },
+  "latency_benchmarks_ms": {
+    "ci_verify_median_ms": 0.0749,
+    "ci_verify_p95_ms": 0.3162,
+    "ci_verify_p99_ms": 0.7432,
+    "sqlite_orig_median_ms": 0.0968,
+    "sqlite_orig_p95_ms": 0.216,
+    "sqlite_rew_median_ms": 0.1182,
+    "sqlite_rew_p95_ms": 0.3218
+  }
+}

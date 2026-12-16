@@ -1,0 +1,65 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "index.mapping.ignore_malformed": false
+  },
+  "mappings": {
+    "dynamic": false,
+    "properties": {
+      "event_id": {"type": "keyword"},
+      "event_ts": {"type": "date"},
+      "EventID": {"type": "long"},
+      "Initiated": {"type": "boolean"},
+      "DestinationPort": {"type": "long"},
+      "Image": {"type": "keyword"},
+      "ParentImage": {"type": "keyword"},
+      "OriginalFileName": {"type": "keyword"},
+      "TargetObject": {"type": "keyword"},
+      "TargetFilename": {"type": "keyword"},
+      "Details": {"type": "keyword"},
+      "ImageLoaded": {"type": "keyword"},
+      "SourceImage": {"type": "keyword"},
+      "TargetImage": {"type": "keyword"},
+      "ImagePath": {"type": "keyword"},
+      "User": {"type": "keyword"},
+      "IntegrityLevel": {"type": "keyword"},
+      "Provider_Name": {"type": "keyword"},
+      "DestinationIp": {"type": "keyword"},
+      "SourceIp": {"type": "keyword"},
+      "QueryName": {"type": "keyword"},
+      "Hashes": {"type": "keyword"},
+      "PipeName": {"type": "keyword"},
+      "Product": {"type": "keyword"},
+      "ServiceFileName": {"type": "keyword"},
+      "Company": {"type": "keyword"},
+      "CurrentDirectory": {"type": "keyword"},
+      "ParentUser": {"type": "keyword"},
+      "GrantedAccess": {"type": "keyword"},
+      "CallTrace": {"type": "keyword"},
+      "DestinationHostname": {"type": "keyword"},
+      "ServiceName": {"type": "keyword"},
+      "Signed": {"type": "keyword"},
+      "SourcePort": {"type": "long"},
+      "a0": {"type": "keyword"},
+      "a1": {"type": "keyword"},
+      "type": {"type": "keyword"},
+      "CommandLine": {"type": "keyword"},
+      "ParentCommandLine": {"type": "keyword"},
+      "ScriptBlockText": {"type": "keyword"},
+      "Description": {"type": "keyword"},
+      "c_uri": {"type": "keyword"},
+      "cs_method": {"type": "keyword"},
+      "Tags": {"type": "keyword"},
+      "CommandArgs": {"type": "keyword"},
+      "ProcessMetadata": {
+        "type": "object",
+        "properties": {
+          "pid": {"type": "long"},
+          "signed": {"type": "boolean"},
+          "signer": {"type": "keyword"}
+        }
+      }
+    }
+  }
+}

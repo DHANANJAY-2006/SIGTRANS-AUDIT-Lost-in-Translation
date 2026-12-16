@@ -1,0 +1,10 @@
+\section{Related Work}
+\label{sec:related}
+
+Recent work has examined complementary threats in SIEM detection pipelines, none of which address Sigma-to-SIEM transpilation semantics.
+
+\textbf{SIEM Rule Evasion and Generation.} Uetz et al.\ introduced AMIDES~\cite{uetz2024amides} to detect adversarial command-line evasions of Sigma rules using adaptive machine learning, while Tran et al.\ proposed EvoSIEM~\cite{tran2025evosiem} to synthesize evasive command behaviors for LLM fine-tuning. Cai et al.\ presented SIGMERGE~\cite{cai2026sigmerge} to synthesize Sigma rules from cyber threat reports, and Shukla et al.\ proposed RuleGenie~\cite{shukla2025rulegenie} to deduplicate and optimize rule sets. These works assume that once a Sigma rule compiles, target SIEM backends execute its intended semantics faithfully---the exact assumption we falsify.
+
+\textbf{Telemetry Loss and Logging Schemas.} Jiang et al.\ (NODROP~\cite{jiang2023nodrop}) addressed kernel audit buffer exhaustion under super-producer attacks, and Holeman et al.\ (SETC~\cite{holeman2026setc}) measured how logging standards (OCSF, CIM, ECS) affect exploit detectability. Both study telemetry availability \emph{prior} to query execution, whereas \sysname{} studies semantic divergence in compiled queries \emph{after} identical normalized events are ingested.
+
+\textbf{Differential Query Testing.} Rigger and Su pioneered logic-bug discovery in relational DBMSs via Pivoted Query Synthesis (SQLancer)~\cite{rigger2020pqs}. We adapt differential testing to the security domain, pairing a Sigma reference oracle with collector-feasible witness minimization and bounded query rewrites across heterogeneous SIEM dialects.
