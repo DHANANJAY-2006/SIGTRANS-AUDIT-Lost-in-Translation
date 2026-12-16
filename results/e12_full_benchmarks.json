@@ -1,83 +1,97 @@
 {
-  "hardware_note": "Apple M1 arm64, 8GB unified RAM; max_rss_kb=84508672",
+  "hardware_note": "Apple M1 arm64, darwin, 8GB unified RAM; max_rss_kb=183904.0 (179.59 MiB)",
+  "runner_max_rss_kb": 183904.0,
+  "runner_max_rss_mb": 179.59,
   "compile_and_verify_benchmarks": {
     "opensearch": {
-      "n_rules": 97,
-      "compile_median_ms": 0.2315,
-      "compile_p95_ms": 1.0594,
+      "n_rules": 2387,
+      "compile_median_ms": 0.1601,
+      "compile_p95_ms": 0.6703,
       "compile_median_95ci_ms": [
-        0.2048,
-        0.2923
+        0.1544,
+        0.1664
       ],
-      "verify_median_ms": 0.0744,
-      "verify_p95_ms": 0.2981,
-      "verify_p99_ms": 0.5605
+      "verify_median_ms": 0.0506,
+      "verify_median_95ci_ms": [
+        0.0487,
+        0.0518
+      ],
+      "verify_p95_ms": 0.173,
+      "verify_p99_ms": 0.3716
     },
     "splunk": {
-      "n_rules": 100,
-      "compile_median_ms": 0.2715,
-      "compile_p95_ms": 1.0212,
+      "n_rules": 2393,
+      "compile_median_ms": 0.1501,
+      "compile_p95_ms": 0.687,
       "compile_median_95ci_ms": [
-        0.235,
-        0.3212
+        0.1453,
+        0.1558
       ],
-      "verify_median_ms": 0.075,
-      "verify_p95_ms": 0.293,
-      "verify_p99_ms": 0.4995
+      "verify_median_ms": 0.0525,
+      "verify_median_95ci_ms": [
+        0.0508,
+        0.0539
+      ],
+      "verify_p95_ms": 0.1813,
+      "verify_p99_ms": 0.3643
     },
     "sqlite": {
-      "n_rules": 93,
-      "compile_median_ms": 0.3087,
-      "compile_p95_ms": 3.7975,
+      "n_rules": 2329,
+      "compile_median_ms": 0.1767,
+      "compile_p95_ms": 0.8108,
       "compile_median_95ci_ms": [
-        0.2575,
-        0.3562
+        0.1712,
+        0.1822
       ],
-      "verify_median_ms": 0.0813,
-      "verify_p95_ms": 0.3704,
-      "verify_p99_ms": 0.8495
+      "verify_median_ms": 0.0562,
+      "verify_median_95ci_ms": [
+        0.054,
+        0.0577
+      ],
+      "verify_p95_ms": 0.2242,
+      "verify_p99_ms": 0.6776
     }
   },
   "sqlite_volume_scaling_and_cache": [
     {
       "event_count": 100,
       "sqlite_db_bytes": 61440,
-      "cold_orig_median_ms": 0.0718,
-      "warm_orig_median_ms": 0.025,
-      "warm_orig_p95_ms": 0.1047,
-      "cold_rew_median_ms": 0.0484,
-      "warm_rew_median_ms": 0.0346,
-      "warm_rew_p95_ms": 0.1045
+      "cold_orig_median_ms": 0.0535,
+      "warm_orig_median_ms": 0.0145,
+      "warm_orig_p95_ms": 0.0155,
+      "cold_rew_median_ms": 0.0544,
+      "warm_rew_median_ms": 0.0158,
+      "warm_rew_p95_ms": 0.0203
     },
     {
       "event_count": 500,
-      "sqlite_db_bytes": 188416,
-      "cold_orig_median_ms": 0.1577,
-      "warm_orig_median_ms": 0.0862,
-      "warm_orig_p95_ms": 0.3859,
-      "cold_rew_median_ms": 0.1771,
-      "warm_rew_median_ms": 0.1171,
-      "warm_rew_p95_ms": 0.3851
+      "sqlite_db_bytes": 180224,
+      "cold_orig_median_ms": 0.0754,
+      "warm_orig_median_ms": 0.0411,
+      "warm_orig_p95_ms": 0.0491,
+      "cold_rew_median_ms": 0.0827,
+      "warm_rew_median_ms": 0.0517,
+      "warm_rew_p95_ms": 0.0831
     },
     {
       "event_count": 1000,
-      "sqlite_db_bytes": 364544,
-      "cold_orig_median_ms": 0.1838,
-      "warm_orig_median_ms": 0.1454,
-      "warm_orig_p95_ms": 0.7438,
-      "cold_rew_median_ms": 0.2479,
-      "warm_rew_median_ms": 0.2293,
-      "warm_rew_p95_ms": 0.7442
+      "sqlite_db_bytes": 335872,
+      "cold_orig_median_ms": 0.1037,
+      "warm_orig_median_ms": 0.0708,
+      "warm_orig_p95_ms": 0.0883,
+      "cold_rew_median_ms": 0.1158,
+      "warm_rew_median_ms": 0.0842,
+      "warm_rew_p95_ms": 0.143
     },
     {
       "event_count": 5000,
-      "sqlite_db_bytes": 1687552,
-      "cold_orig_median_ms": 0.7433,
-      "warm_orig_median_ms": 0.6806,
-      "warm_orig_p95_ms": 3.6378,
-      "cold_rew_median_ms": 1.2017,
-      "warm_rew_median_ms": 1.1011,
-      "warm_rew_p95_ms": 3.6195
+      "sqlite_db_bytes": 1585152,
+      "cold_orig_median_ms": 0.3594,
+      "warm_orig_median_ms": 0.2955,
+      "warm_orig_p95_ms": 0.3705,
+      "cold_rew_median_ms": 0.3817,
+      "warm_rew_median_ms": 0.3502,
+      "warm_rew_p95_ms": 0.5751
     }
   ]
 }

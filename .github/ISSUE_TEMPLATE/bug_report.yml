@@ -1,0 +1,17 @@
+name: Framework / Reproducibility Bug Report
+description: Report a bug in SIGTRANS-AUDIT scripts, reference oracle, or CI verifier.
+title: "[BUG] <short summary>"
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description & Steps to Reproduce
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS, Python, and Docker Versions
+    validations:
+      required: true

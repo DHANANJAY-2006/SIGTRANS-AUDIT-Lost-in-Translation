@@ -1,0 +1,35 @@
+name: Semantic Divergence Witness Report
+description: Report a minimal, reproducible Sigma-to-SIEM translation divergence witness.
+title: "[WITNESS] <short summary>"
+labels: ["divergence-witness"]
+body:
+  - type: textarea
+    id: rule
+    attributes:
+      label: Minimal Sigma Rule YAML
+      description: Paste the minimal Sigma rule reproducing the divergence.
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: event
+    attributes:
+      label: Canonical / Collector-Feasible Event JSON
+      description: Paste the canonical JSON event (conforms to schema/canonical_schema_v1.json).
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: pySigma & Backend / Engine Versions
+      description: "e.g., pySigma 2.5.0, opensearch-backend 2.1.0, OpenSearch 2.18.0"
+    validations:
+      required: true
+  - type: textarea
+    id: verdicts
+    attributes:
+      label: Oracle Verdict vs. Engine Verdicts & Compiled Query
+      description: Include Oracle reason code, compiled DSL/SPL/SQL, and root-cause class (A/B/C).
+    validations:
+      required: true

@@ -1,14 +1,59 @@
-"""Generate vector PDF figures and LaTeX tables directly from immutable result JSONs (E12, E13)."""
+"""Generate vector PDF figures and LaTeX tables directly from immutable result JSONs/JSONLs (E12, E13)."""
 
 from __future__ import annotations
 
 import collections
 import json
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+
+
+def _draw_box(
+    ax: Any,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    text: str,
+    fc: str,
+    ec: str = "#2F3E4E",
+    fontsize: float = 8.0,
+    bold: bool = False,
+) -> None:
+    box = patches.FancyBboxPatch(
+        (x, y),
+        w,
+        h,
+        boxstyle="round,pad=0.012,rounding_size=0.015",
+        facecolor=fc,
+        edgecolor=ec,
+        linewidth=1.1,
+    )
+    ax.add_patch(box)
+    ax.text(
+        x + w / 2.0,
+        y + h / 2.0,
+        text,
+        ha="center",
+        va="center",
+        fontsize=fontsize,
+        fontweight="bold" if bold else "normal",
+        color="#1B2631",
+    )
+
+
+def _draw_arrow(ax: Any, x1: float, y1: float, x2: float, y2: float) -> None:
+    ax.annotate(
+        "",
+        xy=(x2, y2),
+        xytext=(x1, y1),
+        arrowprops=dict(arrowstyle="-|>", color="#34495E", lw=1.2, shrinkA=2, shrinkB=2),
+    )
 
 
 def build_all(results_dir: Path, paper_dir: Path) -> None:
@@ -24,11 +69,17 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     live = json.loads(live_p.read_text()) if live_p.exists() else {}
     e9_diff_p = results_dir / "differential_summary_e9.json"
     e9_diff = json.loads(e9_diff_p.read_text()) if e9_diff_p.exists() else {}
+    e12 = json.loads((results_dir / "e12_full_benchmarks.json").read_text())
+    e12_os = json.loads((results_dir / "e12_opensearch_benchmarks.json").read_text())
+    e12_res_p = results_dir / "e12_container_and_splunk_benchmarks.json"
+    e12_res = json.loads(e12_res_p.read_text()) if e12_res_p.exists() else {}
     divs = [
         json.loads(l)
         for l in (results_dir / "differential_divergences_full.jsonl").read_text().splitlines()
         if l.strip()
     ]
+
+    plt.rcParams.update({"font.size": 8.5, "axes.spines.top": False, "axes.spines.right": False})
 
     # ------------------------------------------------------------------
     # Figure 1: Compile Success vs Activated Semantic Failure Rate
@@ -54,17 +105,16 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
         for k in keys
     ]
 
-    plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False})
-    fig, ax = plt.subplots(figsize=(6.8, 3.0))
+    fig, ax = plt.subplots(figsize=(6.8, 2.9))
     x = list(range(len(labels)))
     w = 0.36
     b1 = ax.bar([i - w / 2 for i in x], compile_pcts, width=w, label="Compile Success (% of 3,163 rules)", color="#4C78A8")
     b2 = ax.bar([i + w / 2 for i in x], div_rates, width=w, label="Semantic Divergence (% of activated rules)", color="#E45756")
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
-    ax.set_ylim(0, 118)
+    ax.set_ylim(0, 120)
     ax.set_ylabel("Percentage (%)")
-    ax.set_title("Compile Success vs. Real-Rule Semantic Divergence", pad=22)
+    ax.set_title("Compile Success vs. Real-Rule Semantic Divergence (Exhaustive Corpus)", pad=22)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.16), ncol=2, frameon=False, fontsize=8)
     for bar in b1:
         ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 1.5, f"{bar.get_height():.1f}%", ha="center", va="bottom", fontsize=7.5)
@@ -75,68 +125,216 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     plt.close(fig)
 
     # ------------------------------------------------------------------
-    # Figure 2: Strict-Mapping Divergences by Secondary Class & Engine
+    # Figure 2: Engine x Divergence-Class Heatmap & Root-Cause Attribution
     # ------------------------------------------------------------------
-    strict_divs = [d for d in divs if d["engine"] in ("sqlite", "opensearch_ci", "splunk") and d["source"] == "real_sigmahq"]
-    sec_counts = collections.Counter(d["secondary_class"] for d in strict_divs)
+    real_divs = [d for d in divs if d["source"] == "real_sigmahq"]
+    strict_divs = [d for d in real_divs if d["engine"] in ("sqlite", "opensearch_ci", "splunk")]
     rc_counts = collections.Counter(d["primary_root_cause"] for d in strict_divs)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.8, 2.7))
-    sec_items = sorted(sec_counts.items(), key=lambda kv: kv[1])
-    ax1.barh([k.replace("_", " ") for k, _ in sec_items], [v for _, v in sec_items], color="#54A24B")
-    ax1.set_xlabel("Divergent Real Rule/Backend Pairs")
-    ax1.set_title("Strict-Baseline Divergence Classes")
-    for idx, (_, v) in enumerate(sec_items):
-        ax1.text(v + 4.0, idx, str(v), va="center", fontsize=8)
-    ax1.set_xlim(0, max(v for _, v in sec_items) * 1.16)
+    eng_order = ["sqlite", "opensearch_ci", "splunk", "opensearch_strict", "opensearch_default"]
+    eng_names = ["SQLite\nStrict", "OpenSearch\nCI", "Splunk\nJSON", "OpenSearch\nNo-CI", "OpenSearch\nDefault"]
+    sec_order = [
+        "case_sensitivity",
+        "escaping_backslash",
+        "bool_string_coercion",
+        "null_missing_empty_negation",
+        "regex_dialect",
+        "cidr_ip",
+        "wildcard_token_boundary",
+        "other_semantic",
+    ]
+    sec_labels = [
+        "Case / Token",
+        "Backslash Escape",
+        "Bool-String",
+        "Null / Missing Neg.",
+        "Regex Dialect",
+        "CIDR IP",
+        "IN Wildcard",
+        "Other Semantic",
+    ]
+    mat = []
+    for s in sec_order:
+        row = []
+        for e in eng_order:
+            row.append(sum(1 for d in real_divs if d["engine"] == e and d["secondary_class"] == s))
+        mat.append(row)
 
-    rc_labels = ["Class A\n(Compiler)", "Class B\n(Engine)", "Class C\n(Spec/Null)"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 3.0), gridspec_kw={"width_ratios": [1.55, 1.0]})
+    import math
+    color_mat = [[math.log1p(v) for v in r] for r in mat]
+    ax1.imshow(color_mat, cmap="YlOrRd", aspect="auto")
+    ax1.set_xticks(range(len(eng_names)))
+    ax1.set_xticklabels(eng_names, fontsize=7.2)
+    ax1.set_yticks(range(len(sec_labels)))
+    ax1.set_yticklabels(sec_labels, fontsize=7.5)
+    ax1.set_title("Divergent Real Rules by Engine & Class")
+    max_log = max(max(r) for r in color_mat) or 1.0
+    for i, r in enumerate(mat):
+        for j, val in enumerate(r):
+            txt_col = "white" if color_mat[i][j] > 0.62 * max_log else "#1F2937"
+            ax1.text(j, i, str(val), ha="center", va="center", fontsize=7.5, fontweight="bold" if val > 0 else "normal", color=txt_col)
+
+    rc_labels = ["Class A\n(Compiler)", "Class B\n(Engine)", "Class C\n(Spec/Bool)"]
     rc_vals = [rc_counts.get("Class A", 0), rc_counts.get("Class B", 0), rc_counts.get("Class C", 0)]
     bars = ax2.bar(rc_labels, rc_vals, color=["#F58518", "#4C78A8", "#B279A2"])
-    ax2.set_ylabel("Pairs")
+    ax2.set_ylabel("Strict Real Pairs (n=463)")
     ax2.set_title("Root-Cause Accountability")
-    ax2.set_ylim(0, max(rc_vals) * 1.15)
+    ax2.set_ylim(0, max(rc_vals) * 1.18)
     for b in bars:
-        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 5.0, str(int(b.get_height())), ha="center", va="bottom", fontsize=8)
+        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 6.0, str(int(b.get_height())), ha="center", va="bottom", fontsize=8)
     fig.tight_layout()
     fig.savefig(fig_dir / "fig_taxonomy_and_root_cause.pdf")
     plt.close(fig)
 
     # ------------------------------------------------------------------
-    # Figure 3: Defense Efficacy Across Engines & Latency
+    # Figure 3: Defense Efficacy & Verification/Rewrite Latency with 95% CIs
     # ------------------------------------------------------------------
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.8, 2.7))
-    metrics_labels = ["Unsafe\nRecall", "Safe\nPass Rate", "SQLite\nFN Fixed", "OS CIDR\nFixed"]
-    os_cidr_pct = 100.0 * live.get("opensearch", {}).get("cidr_ip_rewrite_exact_fixed", 0) / max(1, live.get("opensearch", {}).get("cidr_ip_rewrite_tested", 1))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.9, 2.8))
+    metrics_labels = ["Unsafe\nRecall", "Safe\nPass", "SQLite\nFN Fix", "OS .kw\nReduced", "Splunk\nReduced"]
+    os_cidr = live.get("opensearch", {})
+    spl_live = live.get("splunk", {})
+    os_kw_pct = 100.0 * os_cidr.get("default_dynamic_dot_keyword_fn_reduced", 0) / max(1, os_cidr.get("default_dynamic_dot_keyword_sample_tested", 1))
+    spl_pct = 100.0 * spl_live.get("splunk_rewrites_error_reduced", 0) / max(1, spl_live.get("splunk_rewritable_real_rules", 1))
     metrics_vals = [
         e11["verifier_detection"]["unsafe_recall_pct"],
         100.0 - e11["verifier_detection"]["clean_safe_false_block_rate_pct"],
         e11["sqlite_bounded_rewrite"]["fn_elimination_pct_of_rewritable"],
-        os_cidr_pct,
+        os_kw_pct,
+        spl_pct,
     ]
     bars1 = ax1.bar(metrics_labels, metrics_vals, color="#4C78A8")
-    ax1.set_ylim(0, 115)
+    ax1.set_ylim(0, 118)
     ax1.set_ylabel("Percentage (%)")
-    ax1.set_title("Pre-Deployment Verification & Rewrites")
+    ax1.set_title("Verification Recall & Rewrite Efficacy")
     for b in bars1:
-        ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.5, f"{b.get_height():.1f}%", ha="center", va="bottom", fontsize=8)
+        ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.5, f"{b.get_height():.1f}%", ha="center", va="bottom", fontsize=7.2)
 
-    lat_labels = ["CI\nMed", "CI\np95", "CI\np99", "SQL\nOrig", "SQL\nRew"]
+    lat_labels = ["CI\nCheck", "SQLite\nOrig", "SQLite\nRew", "OS\nOrig", "OS\nRew"]
     lat_vals = [
         e11["latency_benchmarks_ms"]["ci_verify_median_ms"],
-        e11["latency_benchmarks_ms"]["ci_verify_p95_ms"],
-        e11["latency_benchmarks_ms"]["ci_verify_p99_ms"],
         e11["latency_benchmarks_ms"]["sqlite_orig_median_ms"],
         e11["latency_benchmarks_ms"]["sqlite_rew_median_ms"],
+        os_cidr.get("orig_median_ms", 0.0),
+        os_cidr.get("rew_median_ms", 0.0),
     ]
-    bars2 = ax2.bar(lat_labels, lat_vals, color=["#72B7B2", "#72B7B2", "#72B7B2", "#E45756", "#54A24B"])
-    ax2.set_ylim(0, max(lat_vals) * 1.22 if lat_vals else 1.0)
-    ax2.set_ylabel("Latency (ms)")
-    ax2.set_title("Verification & Rewrite Latency")
-    for b in bars2:
-        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.015, f"{b.get_height():.3f}", ha="center", va="bottom", fontsize=7.5)
+    os_orig_ci = os_cidr.get("orig_median_ci95_ms", [lat_vals[3], lat_vals[3]])
+    os_rew_ci = os_cidr.get("rew_median_ci95_ms", [lat_vals[4], lat_vals[4]])
+    yerr_lo = [0.0, 0.0, 0.0, max(0.0, lat_vals[3] - os_orig_ci[0]), max(0.0, lat_vals[4] - os_rew_ci[0])]
+    yerr_hi = [0.0, 0.0, 0.0, max(0.0, os_orig_ci[1] - lat_vals[3]), max(0.0, os_rew_ci[1] - lat_vals[4])]
+
+    bars2 = ax2.bar(lat_labels, lat_vals, yerr=[yerr_lo, yerr_hi], capsize=3, color=["#72B7B2", "#E45756", "#54A24B", "#E45756", "#54A24B"])
+    ax2.set_ylim(0, max(lat_vals) * 1.25 if lat_vals else 1.0)
+    ax2.set_ylabel("Median Latency (ms)")
+    ax2.set_title("Sub-ms CI Check & Query Overhead (95% CI)")
+    for idx, b in enumerate(bars2):
+        offset = yerr_hi[idx] + 0.08
+        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + offset, f"{b.get_height():.2f}", ha="center", va="bottom", fontsize=7.2)
     fig.tight_layout()
     fig.savefig(fig_dir / "fig_defense_and_latency.pdf")
+    plt.close(fig)
+
+    # ------------------------------------------------------------------
+    # Figure 4: E12 Event-Volume Scaling & Cache Behavior
+    # ------------------------------------------------------------------
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.9, 2.7))
+    sq_scale = e12["sqlite_volume_scaling_and_cache"]
+    ax1.plot([r["event_count"] for r in sq_scale], [r["cold_orig_median_ms"] for r in sq_scale], "o--", label="SQLite Cold (Orig)", color="#4C78A8")
+    ax1.plot([r["event_count"] for r in sq_scale], [r["warm_orig_median_ms"] for r in sq_scale], "s-", label="SQLite Warm (Orig)", color="#54A24B")
+    ax1.plot([r["event_count"] for r in sq_scale], [r["warm_rew_median_ms"] for r in sq_scale], "^-", label="SQLite Warm (Rew)", color="#E45756")
+    ax1.set_xlabel("Ingested Events")
+    ax1.set_ylabel("Median Query Latency (ms)")
+    ax1.set_title("SQLite Volume Scaling & Warm Cache")
+    ax1.legend(frameon=False, fontsize=7.2)
+
+    os_scale = e12_os["opensearch_scaling"]
+    ax2.plot([r["event_count"] for r in os_scale], [r["warm_median_ms"] for r in os_scale], "o-", label="OpenSearch Warm (ms)", color="#4C78A8")
+    if "splunk" in e12_res:
+        spl_scale = e12_res["splunk"]["splunk_volume_scaling_and_lag"]
+        ax2.plot([r["event_count"] for r in spl_scale], [r["cold_median_ms"] for r in spl_scale], "d--", label="Splunk Cold (ms)", color="#F58518")
+        ax2.plot([r["event_count"] for r in spl_scale], [r["warm_median_ms"] for r in spl_scale], "s-", label="Splunk Warm (ms)", color="#E45756")
+    ax2.set_xlabel("Ingested Events")
+    ax2.set_ylabel("Median Query Latency (ms)")
+    ax2.set_title("OpenSearch & Splunk Volume Scaling")
+    ax2.legend(frameon=False, fontsize=7.2)
+    fig.tight_layout()
+    fig.savefig(fig_dir / "fig_scaling_and_lag.pdf")
+    plt.close(fig)
+
+    # ------------------------------------------------------------------
+    # Figure 5: Seven-Layer Architecture & Reproducibility Pipeline Diagram
+    # ------------------------------------------------------------------
+    fig, ax = plt.subplots(figsize=(7.2, 3.0))
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+
+    # Top row: Detection Deployment + E0-E2 Differential Pipeline
+    _draw_box(ax, 0.02, 0.58, 0.14, 0.28, "L1: SigmaHQ\n3,163 YAML\nRules\n(Commit f4a2)", "#EAF2F8", bold=True, fontsize=7.2)
+    _draw_box(ax, 0.20, 0.58, 0.15, 0.28, "L2: pySigma\n2.5.0 AST &\n3 Backends\n(OS/SPL/SQL)", "#D6EAF8", bold=True, fontsize=7.2)
+    _draw_box(ax, 0.39, 0.58, 0.18, 0.28, "L3+L4: Pinned\nSIEM Engines +\nSchema v1.0.0\n(100% Parity Gate)", "#D5F5E3", bold=True, fontsize=7.2)
+    _draw_box(ax, 0.61, 0.58, 0.16, 0.28, "L5: Reference\nOracle v1.0.0\n(63/63 Tests)\n& Diff Runner", "#FCF3CF", bold=True, fontsize=7.2)
+    _draw_box(ax, 0.81, 0.58, 0.17, 0.28, "L6: Delta Witness\nMinimizer\n480 Witnesses\n+ A/B/C Rubric", "#FADBD8", bold=True, fontsize=7.2)
+
+    _draw_arrow(ax, 0.16, 0.72, 0.20, 0.72)
+    _draw_arrow(ax, 0.35, 0.72, 0.39, 0.72)
+    _draw_arrow(ax, 0.57, 0.72, 0.61, 0.72)
+    _draw_arrow(ax, 0.77, 0.72, 0.81, 0.72)
+
+    # Bottom row: Real Telemetry E9 + Pre-Deployment Verifier L7 + Reproducibility
+    _draw_box(ax, 0.02, 0.12, 0.24, 0.28, "E2 + E9 Corpus Synthesis\n2,925 Exhaustive Events +\n2,360 OTRF Host Events", "#F5EEF8", fontsize=7.2)
+    _draw_box(ax, 0.31, 0.12, 0.31, 0.28, "L7: SIGTRANS-AUDIT CI Defense\nStatic Verifier (0.05 ms, 100% Recall)\n+ Bounded Rewrites & Refusals", "#E8F8F5", bold=True, fontsize=7.2)
+    _draw_box(ax, 0.67, 0.12, 0.31, 0.28, "E10 + E13 Outputs\n6 Reproducible Disclosures +\nSHA-256 Manifest & Paper PDFs", "#FDEBD0", fontsize=7.2)
+
+    _draw_arrow(ax, 0.26, 0.26, 0.31, 0.26)
+    _draw_arrow(ax, 0.14, 0.40, 0.44, 0.58)
+    _draw_arrow(ax, 0.62, 0.26, 0.67, 0.26)
+    _draw_arrow(ax, 0.89, 0.58, 0.83, 0.40)
+    ax.set_title("Seven-Layer Verification Architecture and Reproducible Audit Flow", fontsize=9.2, fontweight="bold", pad=6)
+    fig.tight_layout()
+    fig.savefig(fig_dir / "fig_architecture_and_pipeline.pdf")
+    plt.close(fig)
+
+    # ------------------------------------------------------------------
+    # Figure 6: Visual Witness Walkthrough Card (Extracted from Saved JSONLs)
+    # ------------------------------------------------------------------
+    witness_cards = []
+    for fname, sec, label in [
+        ("minimized_witnesses_sqlite_full.jsonl", "case_sensitivity", "Case 1: SQLite Exact-Equality Case Defect (DISC-01 / Class A)"),
+        ("minimized_witnesses_opensearch_full.jsonl", "cidr_ip", "Case 2: OpenSearch CIDR Keyword Literal Bug (DISC-03 / Class A)"),
+        ("minimized_witnesses_splunk_full.jsonl", "null_missing_empty_negation", "Case 3: Splunk JSON Null Presence Inversion (DISC-04 / Class A/C)"),
+    ]:
+        for l in (results_dir / fname).read_text().splitlines():
+            d = json.loads(l)
+            if d.get("secondary_class") == sec:
+                q_disp = str(d["compiled_query"])
+                if len(q_disp) > 84:
+                    q_disp = q_disp[:81] + "..."
+                core_ev = {k: v for k, v in d["minimal_canonical_event"].items() if k not in ("event_id", "event_ts")}
+                ev_str = json.dumps(core_ev, ensure_ascii=False)
+                if len(ev_str) > 84:
+                    ev_str = ev_str[:81] + "..."
+                witness_cards.append((label, d["sigma_rule_title"], ev_str, q_disp, d["oracle_verdict"], d["engine_verdict"], d["minimal_event_hash"][:10]))
+                break
+
+    fig, ax = plt.subplots(figsize=(8.6, 3.8))
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    y_positions = [0.68, 0.36, 0.04]
+    colors = ["#EBF5FB", "#FEF9E7", "#FDEDEC"]
+    for idx, card in enumerate(witness_cards):
+        title_hdr, rtitle, ev_s, q_s, o_v, e_v, h_s = card
+        y0 = y_positions[idx]
+        box = patches.FancyBboxPatch((0.015, y0), 0.97, 0.27, boxstyle="round,pad=0.008,rounding_size=0.012", facecolor=colors[idx], edgecolor="#566573", linewidth=0.9)
+        ax.add_patch(box)
+        ax.text(0.03, y0 + 0.215, f"{title_hdr} | {rtitle} (sha256:{h_s})", fontsize=7.0, fontweight="bold", color="#1B2631")
+        ax.text(0.03, y0 + 0.145, f"Minimal Event:  {ev_s}", fontsize=6.4, family="monospace", color="#2C3E50")
+        ax.text(0.03, y0 + 0.078, f"Compiled Query: {q_s}", fontsize=6.4, family="monospace", color="#2C3E50")
+        ax.text(0.03, y0 + 0.020, f"Verdict Gap: ReferenceOracle = {o_v}   vs.   Engine = {e_v}   (Silent False Negative)", fontsize=6.9, fontweight="bold", color="#922B21")
+    ax.set_title("Minimized Collector-Feasible Witnesses Across All Three Production Engines", fontsize=9.2, fontweight="bold", pad=4)
+    fig.tight_layout()
+    fig.savefig(fig_dir / "fig_witness_case_study.pdf")
     plt.close(fig)
 
     # ------------------------------------------------------------------
@@ -168,35 +366,33 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
             f"{lbl} & {p['real_rules_activated_in_oracle']} & {p['real_rules_divergent']} & {p['real_rules_with_fn']} & {p['real_rules_with_fp']} & {p['probe_divergent']} \\\\"
         )
     tab_g1 = (
-        "\\begin{table}[t]\n\\centering\\footnotesize\n"
+        "\\begin{table}[t]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{3pt}\n"
         "\\caption{Exhaustive Differential Execution Across 2,393 Schema-Covered Real Rules and 38 Probes (2,925 Canonical Events, 100\\% Ingest Parity).}\n"
         "\\label{tab:gate1_summary}\n"
         "\\begin{tabular}{lrrrrr}\n\\toprule\n"
         "Engine Config & Act. & Div. & FN & FP & Probes \\\\\n\\midrule\n"
         + "\n".join(rows[:3])
-        + "\n\\midrule\n\\multicolumn{6}{l}{\\textit{Mapping/Normalizer Sensitivity Controls (Separate from Strict Baseline)}} \\\\\n"
+        + "\n\\midrule\n\\multicolumn{6}{l}{\\textit{Mapping/Normalizer Controls (Separate from Strict Baseline)}} \\\\\n"
         + "\n".join(rows[3:])
         + "\n\\bottomrule\n\\end{tabular}\n\\end{table}\n"
     )
     (tab_dir / "table_gate1_summary.tex").write_text(tab_g1, encoding="utf-8")
 
-    spl_live = live.get("splunk", {})
-    os_live = live.get("opensearch", {})
     tab_e11 = (
-        "\\begin{table}[t]\n\\centering\\footnotesize\n"
-        "\\caption{E11 Pre-Deployment Verification, Bounded Rewrites, and E12 Latency Benchmarks (Exhaustive Corpus, $N{=}10$ Live Reps).}\n"
+        "\\begin{table}[t]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{3pt}\n"
+        "\\caption{E11 Pre-Deployment Verification, Bounded Rewrites, and Live Latency Benchmarks (Exhaustive Corpus, $N{=}10$ Live Reps).}\n"
         "\\label{tab:e11_defense}\n"
         "\\begin{tabular}{lr}\n\\toprule\n"
         "Evaluation Metric & Measured Value \\\\\n\\midrule\n"
         f"Unsafe divergent real pairs flagged (recall) & {e11['verifier_detection']['unsafe_flagged']}/{e11['verifier_detection']['unsafe_real_pairs_checked']} ({e11['verifier_detection']['unsafe_recall_pct']:.2f}\\%) \\\\\n"
         f"Clean-construct safe pairs false-blocked & {e11['verifier_detection']['clean_safe_false_blocks']}/{e11['verifier_detection']['clean_safe_set_pairs_checked']} ({e11['verifier_detection']['clean_safe_false_block_rate_pct']:.2f}\\%) \\\\\n"
-        f"SQLite FN completely eliminated by rewrite & {e11['sqlite_bounded_rewrite']['fully_eliminated_fn_rules']}/{e11['sqlite_bounded_rewrite']['rewritable_rules']} ({e11['sqlite_bounded_rewrite']['fn_elimination_pct_of_rewritable']:.2f}\\%) \\\\\n"
-        f"OpenSearch default \\texttt{{.keyword}} FN reduced & {os_live.get('default_dynamic_dot_keyword_fn_reduced', 0)}/{os_live.get('default_dynamic_dot_keyword_sample_tested', 0)} \\\\\n"
-        f"OpenSearch \\texttt{{ip}}-mapped CIDR exact fixed & {os_live.get('cidr_ip_rewrite_exact_fixed', 0)}/{os_live.get('cidr_ip_rewrite_tested', 0)} \\\\\n"
+        f"SQLite FN completely eliminated & {e11['sqlite_bounded_rewrite']['fully_eliminated_fn_rules']}/{e11['sqlite_bounded_rewrite']['rewritable_rules']} ({e11['sqlite_bounded_rewrite']['fn_elimination_pct_of_rewritable']:.2f}\\%) \\\\\n"
+        f"OpenSearch default \\texttt{{.keyword}} FN reduced & {os_cidr.get('default_dynamic_dot_keyword_fn_reduced', 0)}/{os_cidr.get('default_dynamic_dot_keyword_sample_tested', 0)} \\\\\n"
+        f"OpenSearch \\texttt{{ip}}-mapped CIDR exact fixed & {os_cidr.get('cidr_ip_rewrite_exact_fixed', 0)}/{os_cidr.get('cidr_ip_rewrite_tested', 0)} \\\\\n"
         f"Splunk null/IN rewrite error-reduced & {spl_live.get('splunk_rewrites_error_reduced', 0)}/{spl_live.get('splunk_rewritable_real_rules', 0)} \\\\\n"
-        f"CI static check latency (median / p95 / p99) & {e11['latency_benchmarks_ms']['ci_verify_median_ms']:.3f} / {e11['latency_benchmarks_ms']['ci_verify_p95_ms']:.3f} / {e11['latency_benchmarks_ms']['ci_verify_p99_ms']:.3f} ms \\\\\n"
-        f"OpenSearch query latency orig / rew (median) & {os_live.get('orig_median_ms', 0):.3f} / {os_live.get('rew_median_ms', 0):.3f} ms \\\\\n"
-        f"Splunk query latency orig / rew (median) & {spl_live.get('orig_median_ms', 0):.2f} / {spl_live.get('rew_median_ms', 0):.2f} ms \\\\\n"
+        f"CI static check (med / p95 / p99) & {e11['latency_benchmarks_ms']['ci_verify_median_ms']:.3f} / {e11['latency_benchmarks_ms']['ci_verify_p95_ms']:.3f} / {e11['latency_benchmarks_ms']['ci_verify_p99_ms']:.3f} ms \\\\\n"
+        f"OpenSearch latency orig / rew (med.) & {os_cidr.get('orig_median_ms', 0):.3f} / {os_cidr.get('rew_median_ms', 0):.3f} ms \\\\\n"
+        f"Splunk latency orig / rew (med.) & {spl_live.get('orig_median_ms', 0):.2f} / {spl_live.get('rew_median_ms', 0):.2f} ms \\\\\n"
         "\\bottomrule\n\\end{tabular}\n\\end{table}\n"
     )
     (tab_dir / "table_e11_defense.tex").write_text(tab_e11, encoding="utf-8")
@@ -215,7 +411,7 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
                 f"{lbl} & {p['real_rules_activated_in_oracle']} & {p['real_rules_divergent']} & {p['real_rules_with_fn']} & {p['real_rules_with_fp']} & {p['real_exec_errors']} \\\\"
             )
         tab_e9 = (
-            "\\begin{table}[t]\n\\centering\\footnotesize\n"
+            "\\begin{table}[t]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{3pt}\n"
             "\\caption{E9 Real Telemetry Replay Across 2,360 OTRF Windows Sysmon/Security/PS \\& Linux \\texttt{auditd} Events (100\\% Ingest Parity).}\n"
             "\\label{tab:e9_telemetry}\n"
             "\\begin{tabular}{lrrrrr}\n\\toprule\n"
@@ -227,7 +423,50 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
         )
         (tab_dir / "table_e9_telemetry.tex").write_text(tab_e9, encoding="utf-8")
 
+    # Table E12: Complete Systems Benchmarks (Compile across ~2,390 rules, Storage, Resources, Lag)
+    cb = e12["compile_and_verify_benchmarks"]
+    st = e12_os["index_storage_2925_events"]
+    os_extra = e12_res.get("opensearch", {})
+    spl_extra = e12_res.get("splunk", {})
+    spl_last_lag = spl_extra.get("splunk_volume_scaling_and_lag", [{}])[-1].get("ingest_lag_seconds", 0.0)
+    os_cpu = os_extra.get("docker_stats", {}).get("cpu_pct", "N/A").replace("%", "\\%")
+    spl_cpu = spl_extra.get("docker_stats", {}).get("cpu_pct", "N/A").replace("%", "\\%")
+    tab_e12 = (
+        "\\begin{table}[t]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{3pt}\n"
+        "\\caption{E12 Compile, Storage, Container Footprint, and Ingestion-Lag Benchmarks (All Schema-Covered Rules, Apple M1 8\\,GB).}\n"
+        "\\label{tab:e12_benchmarks}\n"
+        "\\begin{tabular}{lr}\n\\toprule\n"
+        "Benchmark Metric & Measured Value \\\\\n\\midrule\n"
+        f"Compile time OS / SPL / SQL (med.\\ ms) & {cb['opensearch']['compile_median_ms']:.3f} / {cb['splunk']['compile_median_ms']:.3f} / {cb['sqlite']['compile_median_ms']:.3f} \\\\\n"
+        f"CI verify across 2,393 rules (med / p99) & {cb['splunk']['verify_median_ms']:.3f} / {cb['splunk']['verify_p99_ms']:.3f} ms \\\\\n"
+        f"OS 2,925-doc index (CI vs.\\ Default) & {st['sigtrans_ci_v1']['store_bytes']:,} vs.\\ {st['sigtrans_default_v1']['store_bytes']:,} B \\\\\n"
+        f"SQLite 5k-event DB / warm latency & {e12['sqlite_volume_scaling_and_cache'][-1]['sqlite_db_bytes']:,} B / {e12['sqlite_volume_scaling_and_cache'][-1]['warm_orig_median_ms']:.3f} ms \\\\\n"
+        f"OS \\texttt{{refresh=false}} visibility lag & {os_extra.get('refresh_false_until_visible_ms', 0):.1f} ms (0 immed.) \\\\\n"
+        f"Splunk 2,925-event ingest lag & {spl_last_lag:.3f} s \\\\\n"
+        f"OpenSearch container RAM / CPU & {os_extra.get('docker_stats', {}).get('mem_usage', 'N/A')} ({os_cpu}) \\\\\n"
+        f"Splunk container RAM / CPU & {spl_extra.get('docker_stats', {}).get('mem_usage', 'N/A')} ({spl_cpu}) \\\\\n"
+        f"Python verifier runner peak RSS & {e12.get('runner_max_rss_mb', 0):.2f} MiB \\\\\n"
+        "\\bottomrule\n\\end{tabular}\n\\end{table}\n"
+    )
+    (tab_dir / "table_e12_benchmarks.tex").write_text(tab_e12, encoding="utf-8")
+
+    tab_disc = (
+        "\\begin{table*}[t]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{4pt}\n"
+        "\\caption{E10 Reproducible Disclosure Packages (Verified by Automated Unit Reproducers; Drafted and Pending Maintainer Submission).}\n"
+        "\\label{tab:disclosures}\n"
+        "\\begin{tabular}{llp{7.8cm}r}\n\\toprule\n"
+        "ID & Target Component & Defect / Ambiguity Summary & Pairs \\\\\n\\midrule\n"
+        "\\texttt{DISC-01} & \\texttt{pySigma-backend-sqlite} & Binary case-sensitive \\texttt{=} vs.\\ case-insensitive \\texttt{LIKE} (Class~A) & 411 \\\\\n"
+        "\\texttt{DISC-02} & \\texttt{pySigma-backend-opensearch} & Lucene PCRE \\texttt{\\textbackslash s}/\\texttt{\\textbackslash d}/\\texttt{\\textbackslash b} passthrough \\& normalizer clash (Class~A/B) & 4 \\\\\n"
+        "\\texttt{DISC-03} & \\texttt{pySigma-backend-opensearch} & \\texttt{|cidr} literal escaped string lowering on IP fields (Class~A) & 3 \\\\\n"
+        "\\texttt{DISC-04} & \\texttt{pySigma-backend-splunk} & JSON \\texttt{null} matches \\texttt{field=*} under \\texttt{NOT} filter (Class~A) & 3 \\\\\n"
+        "\\texttt{DISC-05} & \\texttt{pySigma-backend-splunk} & \\texttt{| rex field=\\_raw} escaping \\& multi-wildcard token boundaries (Class~A/B) & 6 \\\\\n"
+        "\\texttt{DISC-06} & Sigma Specification / HQ & Bool-string \\texttt{Initiated:'true'} \\& formal \\texttt{null}/missing rules (Class~C) & 35 \\\\\n"
+        "\\bottomrule\n\\end{tabular}\n\\end{table*}\n"
+    )
+    (tab_dir / "table_disclosures.tex").write_text(tab_disc, encoding="utf-8")
+
 
 if __name__ == "__main__":
     build_all(Path("results"), Path("paper"))
-    print("Built all figures and tables in paper/figures and paper/tables.")
+    print("Built all 6 vector PDF figures and 6 LaTeX tables in paper/.")

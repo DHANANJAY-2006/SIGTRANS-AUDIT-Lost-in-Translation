@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{E10 Reproducible Disclosure Packages (Verified by Automated Unit Reproducers; Drafted and Pending Maintainer Submission).}
+\label{tab:disclosures}
+\begin{tabular}{llp{7.8cm}r}
+\toprule
+ID & Target Component & Defect / Ambiguity Summary & Pairs \\
+\midrule
+\texttt{DISC-01} & \texttt{pySigma-backend-sqlite} & Binary case-sensitive \texttt{=} vs.\ case-insensitive \texttt{LIKE} (Class~A) & 411 \\
+\texttt{DISC-02} & \texttt{pySigma-backend-opensearch} & Lucene PCRE \texttt{\textbackslash s}/\texttt{\textbackslash d}/\texttt{\textbackslash b} passthrough \& normalizer clash (Class~A/B) & 4 \\
+\texttt{DISC-03} & \texttt{pySigma-backend-opensearch} & \texttt{|cidr} literal escaped string lowering on IP fields (Class~A) & 3 \\
+\texttt{DISC-04} & \texttt{pySigma-backend-splunk} & JSON \texttt{null} matches \texttt{field=*} under \texttt{NOT} filter (Class~A) & 3 \\
+\texttt{DISC-05} & \texttt{pySigma-backend-splunk} & \texttt{| rex field=\_raw} escaping \& multi-wildcard token boundaries (Class~A/B) & 6 \\
+\texttt{DISC-06} & Sigma Specification / HQ & Bool-string \texttt{Initiated:'true'} \& formal \texttt{null}/missing rules (Class~C) & 35 \\
+\bottomrule
+\end{tabular}
+\end{table*}

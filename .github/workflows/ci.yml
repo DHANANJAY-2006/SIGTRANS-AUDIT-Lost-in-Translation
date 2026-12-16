@@ -16,5 +16,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
+      - name: Static syntax & bytecode compile check
+        run: python -m compileall -q src tests scripts
       - name: Run E3 Oracle, E11 Defense, E6 Roundtrip/Timeout & Integration Tests
         run: pytest -v
+      - name: Verify SHA-256 artifact manifest integrity
+        run: python -c "import hashlib, pathlib; bad = [p for h, p in (l.split(None, 1) for l in pathlib.Path('results/manifest_hashes.sha256').read_text().splitlines() if l.strip()) if h != hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()]; assert not bad, bad; print('Manifest OK')"

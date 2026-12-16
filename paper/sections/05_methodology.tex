@@ -1,6 +1,15 @@
 \section{Methodology}
 \label{sec:methodology}
 
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/fig_architecture_and_pipeline.pdf}
+    \caption{End-to-end seven-layer verification architecture linking corpus compilation, canonical schema normalization, sequential pinned SIEM differential execution, minimal witness extraction, pre-deployment CI verification, and SHA-256 artifact manifests.}
+    \label{fig:architecture}
+\end{figure*}
+
+Figure~\ref{fig:architecture} summarizes our differential verification pipeline. Every stage locks schema, engine, and plugin versions and persists raw compiled queries, reason codes, and ingest counts prior to evaluation.
+
 \subsection{Frozen Canonical Schema and Mapping Controls}
 We define a versioned canonical schema (\texttt{v1.0.0}) covering 44 common Windows Sysmon, PowerShell, registry, network, and Linux \texttt{auditd} fields with explicit types (\texttt{keyword}, \texttt{string}, \texttt{integer}, \texttt{boolean}, \texttt{array<string>}, \texttt{object}). Across all 3,163 \sigmahq{} rules, 2,393 rules (75.7\%) reference only fields inside this canonical schema.
 

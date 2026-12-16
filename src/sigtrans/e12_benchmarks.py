@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import platform
 import random
 import resource
 import statistics
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -32,11 +34,20 @@ def bootstrap_ci_median(vals: list[float], n_boot: int = 400, seed: int = 42) ->
     return [round(lo, 4), round(hi, 4)]
 
 
-def run_e12(results_dir: Path, batch_path: Path) -> dict[str, Any]:
+def run_e12(
+    results_dir: Path,
+    batch_path: Path,
+    corpus_path: Path | None = None,
+) -> dict[str, Any]:
+    c_path = corpus_path or (
+        results_dir / "e2_corpus_full.jsonl"
+        if (results_dir / "e2_corpus_full.jsonl").exists()
+        else results_dir / "e2_corpus_selected.jsonl"
+    )
     rules_meta = [
-        r for r in load_rules(results_dir / "e2_corpus_selected.jsonl", Path("data/raw_corpus/sigma"))
+        r for r in load_rules(c_path, Path("data/raw_corpus/sigma"))
         if r["source"] == "real_sigmahq"
-    ][:100]
+    ]
     sigma_rules = [SigmaRule.from_yaml(r["yaml_text"]) for r in rules_meta]
 
     # 1. Compile time + CI verify time across backends
@@ -68,6 +79,7 @@ def run_e12(results_dir: Path, batch_path: Path) -> dict[str, Any]:
             "compile_p95_ms": round(percentile(s_lats, 95), 4),
             "compile_median_95ci_ms": bootstrap_ci_median(s_lats),
             "verify_median_ms": round(statistics.median(s_ver), 4),
+            "verify_median_95ci_ms": bootstrap_ci_median(s_ver),
             "verify_p95_ms": round(percentile(s_ver, 95), 4),
             "verify_p99_ms": round(percentile(s_ver, 99), 4),
         }
@@ -121,9 +133,16 @@ def run_e12(results_dir: Path, batch_path: Path) -> dict[str, Any]:
             }
         )
 
+    raw_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    # macOS ru_maxrss is in bytes; Linux ru_maxrss is in KiB
+    rss_kb = round(raw_rss / 1024.0, 1) if sys.platform == "darwin" else float(raw_rss)
     out = {
-        "hardware_note": "Apple M1 arm64, 8GB unified RAM; max_rss_kb="
-        + str(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss),
+        "hardware_note": (
+            f"Apple M1 {platform.machine()}, {sys.platform}, 8GB unified RAM; "
+            f"max_rss_kb={rss_kb:.1f} ({rss_kb / 1024.0:.2f} MiB)"
+        ),
+        "runner_max_rss_kb": rss_kb,
+        "runner_max_rss_mb": round(rss_kb / 1024.0, 2),
         "compile_and_verify_benchmarks": compile_stats,
         "sqlite_volume_scaling_and_cache": scaling_stats,
     }
@@ -132,4 +151,5 @@ def run_e12(results_dir: Path, batch_path: Path) -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    print(json.dumps(run_e12(Path("results"), Path("data/canonical_batch_v2.jsonl")), indent=2))
+    b = Path("data/canonical_batch_full.jsonl") if Path("data/canonical_batch_full.jsonl").exists() else Path("data/canonical_batch_v2.jsonl")
+    print(json.dumps(run_e12(Path("results"), b), indent=2))

@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{E12 Compile, Storage, Container Footprint, and Ingestion-Lag Benchmarks (All Schema-Covered Rules, Apple M1 8\,GB).}
+\label{tab:e12_benchmarks}
+\begin{tabular}{lr}
+\toprule
+Benchmark Metric & Measured Value \\
+\midrule
+Compile time OS / SPL / SQL (med.\ ms) & 0.160 / 0.150 / 0.177 \\
+CI verify across 2,393 rules (med / p99) & 0.052 / 0.364 ms \\
+OS 2,925-doc index (CI vs.\ Default) & 334,982 vs.\ 491,819 B \\
+SQLite 5k-event DB / warm latency & 1,585,152 B / 0.295 ms \\
+OS \texttt{refresh=false} visibility lag & 1052.3 ms (0 immed.) \\
+Splunk 2,925-event ingest lag & 1.682 s \\
+OpenSearch container RAM / CPU & 1.502GiB / 2.5GiB (5.21\%) \\
+Splunk container RAM / CPU & 1.947GiB / 3.5GiB (82.91\%) \\
+Python verifier runner peak RSS & 179.59 MiB \\
+\bottomrule
+\end{tabular}
+\end{table}

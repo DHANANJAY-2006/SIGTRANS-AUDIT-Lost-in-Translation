@@ -35,7 +35,18 @@ Measuring mapping sensitivity separately exposes massive configuration fragility
 
 \input{tables/table_e9_telemetry}
 
-\subsection{E9 Real Host Telemetry Replay, Witness Minimization, and Root-Cause Accountability}
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/fig_witness_case_study.pdf}
+    \caption{Representative collector-feasible witnesses minimized from exhaustive execution across SQLite (\texttt{DISC-01}), OpenSearch (\texttt{DISC-03}), and Splunk (\texttt{DISC-04}), alongside SHA-256 hashes and oracle-vs.-engine verdict gaps.}
+    \label{fig:witness_cases}
+\end{figure*}
+
+\subsection{Witness Minimization, Worked Case Studies, and E9 Host Telemetry Replay}
 Replaying 2,360 authentic OTRF host events (Table~\ref{tab:e9_telemetry}) confirms real-world collector exposure without synthetic constructs: \textbf{41} real \sigmahq{} rules fire in the reference oracle (37 in SQLite), with \textbf{4/41} strict Splunk rules suffering silent false negatives on Windows Sysmon records (e.g., fieldless Cisco CLI keyword tokens colliding with Sysmon JSON paths/strings) and OpenSearch divergence expanding from 0 semantic mismatches under \texttt{keyword+CI} (aside from 4 query clause/size execution failures) to 10 under unnormalized \texttt{keyword} and \textbf{64 rules} (32~FN, 32~FP, 7~exec errors)---more divergent rules than oracle activations---under default dynamic \texttt{text} tokenization, including missed Linux \texttt{auditd} \texttt{dd if=/dev/zero} and Windows \texttt{bitsadmin} / PowerShell detections.
 
-Delta-minimization produced \textbf{480 minimal witnesses} across the exhaustive corpus (446 SQLite, 15 OpenSearch, 19 Splunk), complementing 82 witnesses on the stratified subset. Figure~\ref{fig:taxonomy} summarizes two independent audit passes over all 463 strict real pairs (100.0\% inter-pass agreement): \textbf{424} stem from \classA{} compiler/lowering defects, \textbf{4} from \classB{} engine constraints, and \textbf{35} from \classC{} specification ambiguities (boolean-as-string). Six reproducible disclosure packages (\texttt{DISC-01}--\texttt{DISC-06}) are ready for upstream submission.
+Delta-minimization produced \textbf{480 minimal witnesses} across the exhaustive corpus (446 SQLite, 15 OpenSearch, 19 Splunk), complementing 82 witnesses on the stratified subset. Figure~\ref{fig:witness_cases} illustrates three representative witnesses: (i)~SQLite compiles \texttt{type: EXECVE} to exact case-sensitive \texttt{type='EXECVE'} while emitting \texttt{LIKE} for wildcard arguments; (ii)~OpenSearch lowers \texttt{|cidr} to literal string \texttt{DestinationIp:127.0.0.0\textbackslash/8}; and (iii)~Splunk JSON ingestion matches \texttt{OriginalFileName=*} on explicit JSON \texttt{null}, inverting \texttt{NOT OriginalFileName=*}. Figure~\ref{fig:taxonomy} summarizes two independent audit passes over all 463 strict real pairs (100.0\% inter-pass agreement): \textbf{424} stem from \classA{} compiler/lowering defects, \textbf{4} from \classB{} engine constraints, and \textbf{35} from \classC{} specification ambiguities (boolean-as-string).
+
+\input{tables/table_disclosures}
+
+Table~\ref{tab:disclosures} catalogs six reproducible disclosure packages (\texttt{DISC-01}--\texttt{DISC-06}) verified by automated reproducer tests in \texttt{tests/test\_e10\_disclosure\_reproducers.py}; these drafts are packaged under \texttt{disclosures/} and are pending maintainer submission.
