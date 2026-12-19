@@ -4,7 +4,7 @@
 \label{tab:e11_ablation}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
 \toprule
-Detector Rule ID & Unsafe & High(Clean) & Warn/Rew(Clean) & Dormant Blk \\
+Detector Rule ID & Unsafe & High(Clean) & Warn/Rew(Clean) & Dormant High \\
 \midrule
 \texttt{W\_\allowbreak SQLITE\_\allowbreak EXACT\_\allowbreak CASE\_\allowbreak SENSITIVE} & 446 & 120 & 0 & 291 \\
 \texttt{W\_\allowbreak CIDR\_\allowbreak PREFIX\_\allowbreak APPROX} & 10 & 0 & 0 & 0 \\
@@ -18,8 +18,8 @@ Detector Rule ID & Unsafe & High(Clean) & Warn/Rew(Clean) & Dormant Blk \\
 \texttt{W\_\allowbreak SPLUNK\_\allowbreak KEYWORD\_\allowbreak RAW\_\allowbreak REX} & 1 & 0 & 0 & 0 \\
 \texttt{W\_\allowbreak SPLUNK\_\allowbreak NEGATED\_\allowbreak NULL\_\allowbreak MATCH} & 1 & 0 & 0 & 0 \\
 \midrule
-Combined (\texttt{block} / \texttt{warn}) & 463/463 & 0 blk / 0 blk & 120 rew + 121 warn / 241 warn & 69 / 0 \\
+Combined (\texttt{block} / \texttt{warn}) & 463/463 & 0 blk / 0 blk & 120 rew + 121 warn / 241 warn & 69 blk / 0 blk \\
 \bottomrule
-\multicolumn{5}{@{}p{\textwidth}@{}}{\scriptsize \textit{Note:} Individual detector \textit{Unsafe} counts sum above 463 due to multi-detector co-occurrence on the same failing rule (e.g., 10 SQLite CIDR rules and all 36 boolean-literal rules also contain an exact string \texttt{=} predicate flagged by \texttt{W\_SQLITE\_EXACT\_CASE\_SENSITIVE}). All 120 activated clean \texttt{High(Clean)} SQLite triggers transition cleanly to \texttt{REWRITTEN} in \texttt{block} mode (yielding 0 false blocks); likewise, 291 dormant SQLite rules become \texttt{REWRITTEN} while 69 non-rewritable latent HIGH rules remain blocked.} \\
+\multicolumn{5}{@{}p{\textwidth}@{}}{\scriptsize \textit{Note:} Individual detector \textit{Unsafe} counts sum above 463 due to multi-detector co-occurrence on the same failing rule (e.g., 10 SQLite CIDR rules and all 36 boolean-literal rules also contain an exact string \texttt{=} predicate flagged by \texttt{W\_SQLITE\_EXACT\_CASE\_SENSITIVE}). All 120 activated clean \texttt{High(Clean)} SQLite triggers transition cleanly to \texttt{REWRITTEN} in \texttt{block} mode (yielding 0 false blocks). Column \textit{Dormant High} reports raw high-severity triggers on clean dormant pairs (all 291 SQLite triggers transition to \texttt{REWRITTEN}), whereas \textit{Combined} reports remaining blocked dormant pairs across all non-rewritable latent HIGH rules (69 in \texttt{block} vs.\ 0 in \texttt{warn} mode).} \\
 \end{tabularx}
 \end{table}

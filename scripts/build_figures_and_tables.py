@@ -378,25 +378,31 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 2.9))
     sev_order = ["critical", "high", "medium", "low", "informational"]
     sev_lbls = ["Critical", "High", "Medium", "Low", "Info"]
-    sev_rates = [e2_meta["by_severity"][s]["divergent_pct_of_activated"] for s in sev_order]
+    sev_rates = [
+        100.0 * e2_meta["by_severity"][s]["strict_divergent"] / max(1, e2_meta["by_severity"][s]["activated"])
+        for s in sev_order
+    ]
     sev_counts = [e2_meta["by_severity"][s]["strict_divergent"] for s in sev_order]
     b_sev = ax1.bar(sev_lbls, sev_rates, color=["#922B21", "#E45756", "#F58518", "#4C78A8", "#72B7B2"])
     ax1.set_ylim(0, 44)
     ax1.set_ylabel("Silent Divergence Rate (% of Act.)")
     ax1.set_title("Divergence Rate by Sigma Severity")
     for b, cnt in zip(b_sev, sev_counts):
-        ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.0, f"{b.get_height():.1f}%\n(n={cnt})", ha="center", va="bottom", fontsize=6.6)
+        ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.0, f"{b.get_height():.2f}%\n(n={cnt})", ha="center", va="bottom", fontsize=6.4)
 
     cats = e2_meta["top_categories_divergent"][:6]
     cat_lbls = [c["category"].replace("_", "\n") for c in cats][::-1]
-    cat_pcts = [c["divergent_pct_of_activated"] for c in cats][::-1]
+    cat_pcts = [
+        100.0 * c["strict_divergent"] / max(1, c["activated"])
+        for c in cats
+    ][::-1]
     cat_cnts = [c["strict_divergent"] for c in cats][::-1]
     b_cat = ax2.barh(cat_lbls, cat_pcts, color="#4C78A8")
-    ax2.set_xlim(0, 96)
+    ax2.set_xlim(0, 102)
     ax2.set_xlabel("Divergent Rate (% of Activated)")
     ax2.set_title("Top Affected Telemetry Categories")
     for b, cnt in zip(b_cat, cat_cnts):
-        ax2.text(b.get_width() + 1.5, b.get_y() + b.get_height() / 2, f"{b.get_width():.1f}% ({cnt})", va="center", fontsize=6.8)
+        ax2.text(b.get_width() + 1.5, b.get_y() + b.get_height() / 2, f"{b.get_width():.2f}% ({cnt})", va="center", fontsize=6.6)
     fig.tight_layout()
     fig.savefig(fig_dir / "fig_severity_and_category.pdf")
     plt.close(fig)
@@ -612,7 +618,7 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
             f"{d.get('sqlite_divergent', 0)}/{d.get('sqlite_activated', 0)} ({d.get('sqlite_pct', 0):.1f}\\%) & "
             f"{d.get('opensearch_ci_divergent', 0)}/{d.get('opensearch_ci_activated', 0)} ({d.get('opensearch_ci_pct', 0):.1f}\\%) & "
             f"{d.get('splunk_divergent', 0)}/{d.get('splunk_activated', 0)} ({d.get('splunk_pct', 0):.1f}\\%) & "
-            f"{d['strict_divergent']} ({d['divergent_pct_of_activated']:.1f}\\%) \\\\"
+            f"{d['strict_divergent']} ({100.0 * d['strict_divergent'] / max(1, d['activated']):.2f}\\%) \\\\"
         )
     tot_sql_div = sum(e2_meta["by_severity"][s].get("sqlite_divergent", 0) for s in ["critical", "high", "medium", "low", "informational"])
     tot_sql_act = sum(e2_meta["by_severity"][s].get("sqlite_activated", 0) for s in ["critical", "high", "medium", "low", "informational"])
@@ -670,12 +676,12 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
         "\\caption{Per-Detector Ablation Across 463 Unsafe Pairs, 3,920 Activated Clean Pairs, and 2,534 Dormant Pairs.}\n"
         "\\label{tab:e11_ablation}\n"
         "\\begin{tabularx}{\\textwidth}{@{}>{\\raggedright\\arraybackslash}Xrrrr@{}}\n\\toprule\n"
-        "Detector Rule ID & Unsafe & High(Clean) & Warn/Rew(Clean) & Dormant Blk \\\\\n\\midrule\n"
+        "Detector Rule ID & Unsafe & High(Clean) & Warn/Rew(Clean) & Dormant High \\\\\n\\midrule\n"
         + "\n".join(ab_tex_rows)
         + "\n\\midrule\n"
-        f"Combined (\\texttt{{block}} / \\texttt{{warn}}) & {pm['block']['unsafe_flagged']}/{pm['block']['unsafe_total']} & {pm['block']['activated_clean_blocked']} blk / {pm['warn']['activated_clean_blocked']} blk & {pm['block'].get('activated_clean_rewritten', 0)} rew + {pm['block']['activated_clean_warned']} warn / {pm['warn']['activated_clean_warned']} warn & {pm['block']['dormant_latent_blocked']} / {pm['warn']['dormant_latent_blocked']} \\\\\n"
+        f"Combined (\\texttt{{block}} / \\texttt{{warn}}) & {pm['block']['unsafe_flagged']}/{pm['block']['unsafe_total']} & {pm['block']['activated_clean_blocked']} blk / {pm['warn']['activated_clean_blocked']} blk & {pm['block'].get('activated_clean_rewritten', 0)} rew + {pm['block']['activated_clean_warned']} warn / {pm['warn']['activated_clean_warned']} warn & {pm['block']['dormant_latent_blocked']} blk / {pm['warn']['dormant_latent_blocked']} blk \\\\\n"
         "\\bottomrule\n"
-        "\\multicolumn{5}{@{}p{\\textwidth}@{}}{\\scriptsize \\textit{Note:} Individual detector \\textit{Unsafe} counts sum above 463 due to multi-detector co-occurrence on the same failing rule (e.g., 10 SQLite CIDR rules and all 36 boolean-literal rules also contain an exact string \\texttt{=} predicate flagged by \\texttt{W\\_SQLITE\\_EXACT\\_CASE\\_SENSITIVE}). All 120 activated clean \\texttt{High(Clean)} SQLite triggers transition cleanly to \\texttt{REWRITTEN} in \\texttt{block} mode (yielding 0 false blocks); likewise, 291 dormant SQLite rules become \\texttt{REWRITTEN} while 69 non-rewritable latent HIGH rules remain blocked.} \\\\\n"
+        "\\multicolumn{5}{@{}p{\\textwidth}@{}}{\\scriptsize \\textit{Note:} Individual detector \\textit{Unsafe} counts sum above 463 due to multi-detector co-occurrence on the same failing rule (e.g., 10 SQLite CIDR rules and all 36 boolean-literal rules also contain an exact string \\texttt{=} predicate flagged by \\texttt{W\\_SQLITE\\_EXACT\\_CASE\\_SENSITIVE}). All 120 activated clean \\texttt{High(Clean)} SQLite triggers transition cleanly to \\texttt{REWRITTEN} in \\texttt{block} mode (yielding 0 false blocks). Column \\textit{Dormant High} reports raw high-severity triggers on clean dormant pairs (all 291 SQLite triggers transition to \\texttt{REWRITTEN}), whereas \\textit{Combined} reports remaining blocked dormant pairs across all non-rewritable latent HIGH rules (69 in \\texttt{block} vs.\\ 0 in \\texttt{warn} mode).} \\\\\n"
         "\\end{tabularx}\n\\end{table}\n"
     )
     (tab_dir / "table_e11_ablation.tex").write_text(tab_ab, encoding="utf-8")
