@@ -17,9 +17,12 @@
 \usepackage{tabularx}%
 \usepackage{array}%
 \usepackage{microtype}%
+\usepackage{placeins}%
+\usepackage{fancyvrb}%
 \usepackage{algorithm}%
 \usepackage{algorithmic}%
-\usepackage{listings}%
+\newfloat{listing}{tbp}{lol}%
+\floatname{listing}{Listing}%
 
 \theoremstyle{thmstyleone}%
 \newtheorem{theorem}{Theorem}%
@@ -29,24 +32,6 @@
 \newtheorem{remark}{Remark}%
 \theoremstyle{thmstylethree}%
 \newtheorem{definition}{Definition}%
-
-\lstset{
-  basicstyle=\ttfamily\footnotesize,
-  breaklines=true,
-  breakatwhitespace=true,
-  columns=flexible,
-  basewidth=0.5em,
-  keepspaces=true,
-  literate={`|`}{{\textbar}}1,
-  frame=single,
-  rulecolor=\color{black!30},
-  backgroundcolor=\color{black!2},
-  aboveskip=6pt,
-  belowskip=6pt,
-  xleftmargin=4pt,
-  xrightmargin=4pt,
-  float=tbp
-}
 
 \newcommand{\sigaudit}{\textsc{SigTrans-Audit}}
 \newcommand{\oracle}{\textsc{ReferenceOracle}}
@@ -311,23 +296,23 @@ Complex/multi-clause regex inversion mismatch & 25 & 3.0\% & 1.0\% \\
 \begin{algorithm}[tbp]
 \caption{Collector-Feasible Schema-Preserving Delta Witness Minimization}\label{alg:minimize}
 \begin{algorithmic}[1]
-\REQUIRE Sigma rule $R$, compiled query $Q_E$, failing event $e_0$, schema $\Sigma_{\mathrm{schema}}$
-\ENSURE 1-minimal collector-feasible witness $e^*$ with $\llbracket R \rrbracket_{\mathcal{D}}(e^*) \neq \mathrm{Exec}_E(Q_E, e^*)$
-\STATE $e \gets \mathtt{Copy}(e_0)$; assert $\llbracket R \rrbracket_{\mathcal{D}}(e_0) \neq \mathrm{Exec}_E(Q_E, e_0)$
-\STATE $K \gets \mathtt{keys}(e) \setminus \{\mathtt{event\_id}, \mathtt{event\_ts}\}$; $\mathrm{changed} \gets \mathbf{true}$
+\REQUIRE Rule $R$, compiled query $Q_E$, failing event $e_0$, schema $\Sigma$
+\ENSURE 1-minimal witness $e^*$ with $\llbracket R \rrbracket_{\mathcal{D}}(e^*) \neq \mathrm{Exec}_E(Q_E, e^*)$
+\STATE $e \gets \mathrm{Copy}(e_0)$; assert $\llbracket R \rrbracket_{\mathcal{D}}(e_0) \neq \mathrm{Exec}_E(Q_E, e_0)$
+\STATE $K \gets \mathrm{keys}(e) \setminus \{\mathrm{id}, \mathrm{ts}\}$; $\mathrm{changed} \gets \mathbf{true}$
 \WHILE{$\mathrm{changed}$}
   \STATE $\mathrm{changed} \gets \mathbf{false}$; $n \gets 2$
   \WHILE{$n \le |K|$}
     \FORALL{disjoint chunk $C \subseteq K$ of size $\lceil |K| / n \rceil$}
       \STATE $e' \gets e \setminus C$
-      \IF{$\mathtt{SchemaValid}(e', \Sigma_{\mathrm{schema}}) \land (\llbracket R \rrbracket_{\mathcal{D}}(e') \neq \mathrm{Exec}_E(Q_E, e'))$}
+      \IF{$\mathrm{Valid}(e', \Sigma) \land (\llbracket R \rrbracket_{\mathcal{D}}(e') \neq \mathrm{Exec}_E(Q_E, e'))$}
         \STATE $e \gets e'$; $K \gets K \setminus C$; $\mathrm{changed} \gets \mathbf{true}$; \textbf{break}
       \ENDIF
     \ENDFOR
     \STATE $n \gets \min(2n, |K| + 1)$ \textbf{if} $n < |K|$ \textbf{else} \textbf{break}
   \ENDWHILE
 \ENDWHILE
-\RETURN $\mathtt{ShrinkValues}(e, R, Q_E, \mathcal{D}, \Sigma_{\mathrm{schema}})$
+\RETURN $\mathrm{Shrink}(e, R, Q_E, \mathcal{D}, \Sigma)$
 \end{algorithmic}
 \end{algorithm}
 
@@ -397,13 +382,13 @@ Table~\ref{tab:e2_severity} and Fig.~\ref{fig:severity_cat} decompose silent div
 \toprule
 Sev. & All & Cov. & Act. & SQLite & OS~CI & Splunk & Comb. \\
 \midrule
-Critical & 71 & 51 & 41 & 9/40 (22.5) & 0/41 (0.0) & 0/41 (0.0) & 9 (21.95) \\
-High & 1,426 & 1,116 & 707 & 182/676 (26.9) & 4/702 (0.6) & 3/707 (0.4) & 187 (26.45) \\
-Medium & 1,365 & 1,025 & 638 & 210/613 (34.3) & 1/636 (0.2) & 6/638 (0.9) & 216 (33.86) \\
-Low & 275 & 182 & 143 & 43/138 (31.2) & 1/142 (0.7) & 2/143 (1.4) & 46 (32.17) \\
-Info. & 26 & 19 & 18 & 2/17 (11.8) & 0/18 (0.0) & 0/18 (0.0) & 2 (11.11) \\
+Critical & 71 & 51 & 41 & 9/40 (22.50) & 0/41 (0.00) & 0/41 (0.00) & 9 (21.95) \\
+High & 1,426 & 1,116 & 707 & 182/676 (26.92) & 4/702 (0.57) & 3/707 (0.42) & 187 (26.45) \\
+Medium & 1,365 & 1,025 & 638 & 210/613 (34.26) & 1/636 (0.16) & 6/638 (0.94) & 216 (33.86) \\
+Low & 275 & 182 & 143 & 43/138 (31.16) & 1/142 (0.70) & 2/143 (1.40) & 46 (32.17) \\
+Info. & 26 & 19 & 18 & 2/17 (11.76) & 0/18 (0.00) & 0/18 (0.00) & 2 (11.11) \\
 \midrule
-Total & 3,163 & 2,393 & 1,547 & 446/1,484 (30.1) & 6/1,539 (0.4) & 11/1,547 (0.7) & 460 (29.73\%) \\
+Total & 3,163 & 2,393 & 1,547 & 446/1,484 (30.05) & 6/1,539 (0.39) & 11/1,547 (0.71) & 460 (29.73) \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -418,7 +403,7 @@ Total & 3,163 & 2,393 & 1,547 & 446/1,484 (30.1) & 6/1,539 (0.4) & 11/1,547 (0.7
 
 \subsection{Forensic Witness Case Studies and Runtime Execution Exclusions}\label{subsec:witness_cases}
 
-Figure~\ref{fig:witness} shows three realistic 1-minimal collector-feasible witnesses produced by Algorithm~\ref{alg:minimize}, alongside verbatim compiled excerpts in Listing~\ref{lst:forensic}. In Case~1 (\emph{Data Compressed}, SQLite), \texttt{type: 'execve'} and \texttt{a0: 'gzip'} lower to binary \texttt{=} predicates that miss uppercase \texttt{\{"type": "EXECVE", "a0": "GZIP", "a1": "-K"\}} while \texttt{a1|contains: '-k'} lowers to case-insensitive \texttt{LIKE} inside the same SQL statement. In Case~2 (\emph{RDP Over Reverse SSH Tunnel}, OpenSearch CI), \texttt{DestinationIp|cidr} compiles into an escaped literal query string that misses \texttt{"DestinationIp": "127.0.0.1"}. In Case~3 (\emph{Whoami.EXE Execution Anomaly}, Splunk JSON HEC), explicit JSON \texttt{"ParentImage": null} triggers a false positive because \texttt{NOT ParentImage=*} evaluates false against JSON \texttt{null}.
+Figure~\ref{fig:witness} shows three realistic 1-minimal collector-feasible witnesses produced by Algorithm~\ref{alg:minimize}, alongside verbatim compiled excerpts in Listing~\ref{lst:forensic}. In Case~1 (\emph{TeamViewer Domain Query}, SQLite), \texttt{QueryName: 'udp.ping.teamviewer.com'} lowers to binary \texttt{=} that misses RFC-1035 uppercase DNS queries \texttt{\{"QueryName": "UDP.PING.TEAMVIEWER.COM"\}} while the exclusion filter \texttt{NOT Image LIKE '\%TeamViewer\%'} lowers to case-insensitive \texttt{LIKE} inside the same SQL statement (complementing our live Windows Sysmon process-access miss on \texttt{GrantedAccess='0x1FFFFF'} in \S\ref{sec:e9}). In Case~2 (\emph{RDP Over Reverse SSH Tunnel}, OpenSearch CI), \texttt{DestinationIp|cidr} compiles into an escaped literal query string that misses \texttt{"DestinationIp": "127.0.0.1"}. In Case~3 (\emph{Whoami.EXE Execution Anomaly}, Splunk JSON HEC), explicit JSON \texttt{"ParentImage": null} triggers a false positive because \texttt{NOT ParentImage=*} evaluates false against JSON \texttt{null}.
 
 Beyond silent mismatches, OpenSearch CI logged 10 non-executing schema-covered rules: 3 complex Linux rules exceeded Lucene's \texttt{maxClauseCount=1024} with HTTP 500 errors, \texttt{driver\_load\_win\_vuln\_drivers} expanded to 254,716 query bytes and tripped our 100\,KB safety limit (4 runtime errors total in Table~\ref{tab:gate1_summary}), and 6 rules failed backend compilation due to Lucene \texttt{\textbackslash b}/\texttt{\textbackslash n} or \texttt{|fieldref} rejections.
 
@@ -429,18 +414,27 @@ Beyond silent mismatches, OpenSearch CI logged 10 non-executing schema-covered r
 \label{fig:witness}
 \end{figure}
 
-\begin{lstlisting}[caption={Verbatim Compiled Queries Causing Silent Divergence Across SQLite, OpenSearch, and Splunk.},label={lst:forensic}]
-/* Case 1 -- SQLite (DISC-01, Class A): Binary '=' alongside case-insensitive LIKE */
-SELECT * FROM logs WHERE (type='execve' AND a0='gzip' AND a1='-k') OR (type='execve' AND a0='tar' AND a1 LIKE '%-c%' ESCAPE '\')
+\begin{listing}[tbp]
+\caption{Verbatim Compiled Queries Causing Silent Divergence Across SQLite, OpenSearch, and Splunk.}\label{lst:forensic}
+\begin{Verbatim}[frame=single,framerule=0.4pt,framesep=5pt,fontsize=\scriptsize]
+/* Case 1 -- SQLite (DISC-01, Class A): Binary '=' with LIKE */
+SELECT * FROM logs
+  WHERE (QueryName='taf.teamviewer.com'
+      OR QueryName='udp.ping.teamviewer.com')
+  AND (NOT COALESCE((Image LIKE '%TeamViewer%' ESCAPE '\'), 0))
 
-/* Case 2 -- OpenSearch (DISC-02 & DISC-03, Class A/B): Literal \s and escaped CIDR */
+/* Case 2 -- OpenSearch (DISC-02 & DISC-03, Class A/B): Literal \s and CIDR */
 "query_string": { "query": "CommandLine:/.*(foo\s+bar).*/" }
-"query_string": { "query": "(DestinationIp:127.0.0.0\/8 OR DestinationIp:\:\:1\/128)" }
+"query_string": { "query":
+  "(DestinationIp:127.0.0.0\/8 OR DestinationIp:\:\:1\/128)" }
 
-/* Case 3 -- Splunk JSON HEC (DISC-04 & DISC-05, Class A): JSON null & _raw regex */
-search index=sigtrans sourcetype="sigtrans:canonical" ((Image="*\\whoami.exe") NOT (ParentImage IN (...) OR NOT ParentImage=*))
-search index=sigtrans sourcetype="sigtrans:canonical" (*) | rex field=_raw "(?<_rawMatch>(?i)select \\*)"
-\end{lstlisting}
+/* Case 3 -- Splunk JSON HEC (DISC-04 & DISC-05, Class A): null & _raw regex */
+search index=sigtrans sourcetype="sigtrans:canonical"
+  ((Image="*\\whoami.exe") NOT (ParentImage IN (...) OR NOT ParentImage=*))
+search index=sigtrans sourcetype="sigtrans:canonical" (*)
+  | rex field=_raw "(?<_rawMatch>(?i)select \\*)"
+\end{Verbatim}
+\end{listing}
 
 \subsection{Cross-Backend Migration and Zircolite-Style \texttt{TEXT} DDL Ablation}\label{subsec:cross_backend}
 
@@ -505,7 +499,7 @@ OpenSearch (default dynamic) & 46 & 73 & 35 & 38 & 6 \\
 % END_AUTO_TABLE:table_e9_telemetry.tex
 
 \medskip
-\noindent\textbf{Answer to RQ3:} Properly logsource-routed replay over 9,143 host events confirms 1 live Windows FN in strict SQLite (eliminated by our rewriter), zero silent failures on normalized OpenSearch CI and Splunk JSON, and 9--73 live misses/false positives when OpenSearch normalization or mapping governance degrades.
+\noindent\textbf{Answer to RQ3:} Properly logsource-routed replay over 9,143 host events demonstrates that normalized enterprise SIEM configurations resist live attack replay (0 silent misses/FPs on OpenSearch CI and Splunk JSON), whereas SQLite suffers 1 live Windows FN on hex access-mask casing (eliminated by our rewriter) and degrading OpenSearch normalization or mapping governance triggers 9--73 live misses and false positives.
 
 \section{Root-Cause Accountability, Persistence, and Disclosures (RQ4)}\label{sec:disclosures}
 
@@ -564,23 +558,23 @@ In \texttt{block} mode (Algorithm~\ref{alg:defense}), precondition-guarded rewri
 \begin{algorithm}[tbp]
 \caption{Pre-Deployment Bounded Verification and Precondition-Guarded Rewriter}\label{alg:defense}
 \begin{algorithmic}[1]
-\REQUIRE Sigma rule $R$, engine $E$, query $Q_E$, schema $\Sigma_{\mathrm{schema}}$, policy $\pi \in \{\mathtt{report}, \mathtt{warn}, \mathtt{block}\}$
+\REQUIRE Rule $R$, engine $E$, query $Q_E$, schema $\Sigma$, policy $\pi \in \{\mathtt{report}, \mathtt{warn}, \mathtt{block}\}$
 \ENSURE $(\mathrm{status}, \mathcal{W}, Q'_E, \mathcal{T})$, $\mathrm{status} \in \{\mathtt{SAFE},\mathtt{WARN},\mathtt{REWRITTEN},\mathtt{BLOCK}\}$
 \STATE $\mathcal{W} \gets \emptyset$; \; $\mathcal{T} \gets \emptyset$; \; $Q'_E \gets Q_E$; \; $\mathcal{M} \gets \emptyset$
 \FORALL{detector $d \in \mathcal{D}_{16}$}
-  \IF{$d.\mathtt{matches}(R.\mathtt{ast}, Q_E, \Sigma_{\mathrm{schema}})$}
-    \STATE $\mathcal{W} \gets \mathcal{W} \cup \{(d.\mathrm{code}, d.\mathrm{severity}, d.\mathrm{field})\}$
+  \IF{$\mathrm{match}(d, R.\mathrm{ast}, Q_E, \Sigma)$}
+    \STATE $\mathcal{W} \gets \mathcal{W} \cup \{(d.\mathrm{code}, d.\mathrm{sev}, d.\mathrm{field})\}$
   \ENDIF
 \ENDFOR
 \IF{$\pi = \mathtt{block} \land \exists\, (c, \mathtt{HIGH}, f) \in \mathcal{W}$}
-  \FORALL{applicable transform $r$ on $(R.\mathtt{ast}, E, \Sigma_{\mathrm{schema}})$}
-    \IF{$r.\mathtt{preconditions\_hold}(\Sigma_{\mathrm{schema}})$}
-      \STATE $Q'_E \gets r.\mathtt{rewrite}(Q'_E)$; \; $\mathcal{M} \gets \mathcal{M} \cup \{(c, f)\}$; \; $\mathcal{T} \gets \mathcal{T} \cup \{\mathtt{REWRITTEN}\}$
+  \FORALL{applicable transform $r$ on $(R.\mathrm{ast}, E, \Sigma)$}
+    \IF{$\mathrm{precond}(r, \Sigma)$}
+      \STATE $Q'_E \gets \mathrm{rewrite}(r, Q'_E)$; \; $\mathcal{M} \gets \mathcal{M} \cup \{(c, f)\}$; \; $\mathcal{T} \gets \mathcal{T} \cup \{\mathtt{REWRITTEN}\}$
     \ELSE
-      \STATE $\mathcal{T} \gets \mathcal{T} \cup \{\mathtt{REFUSED\_UNFAITHFUL}\}$
+      \STATE $\mathcal{T} \gets \mathcal{T} \cup \{\mathtt{REFUSED}\}$
     \ENDIF
   \ENDFOR
-  \IF{$\mathtt{REFUSED\_UNFAITHFUL} \in \mathcal{T} \lor \exists\, (c, \mathtt{HIGH}, f) \in \mathcal{W} \text{ with } (c, f) \not\in \mathcal{M}$}
+  \IF{$\mathtt{REFUSED} \in \mathcal{T} \lor \exists\, (c, \mathtt{HIGH}, f) \in \mathcal{W} \text{ with } (c, f) \not\in \mathcal{M}$}
     \RETURN $(\mathtt{BLOCK}, \mathcal{W}, Q'_E, \mathcal{T})$
   \ENDIF
   \RETURN $(\mathtt{REWRITTEN}, \mathcal{W}, Q'_E, \mathcal{T})$
@@ -628,7 +622,7 @@ Splunk live latency orig / rew (med.) & 94.21 / 90.01 ms \\
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/fig_defense_and_latency.pdf}
-\caption{Audit-set detection, clean pass rate, SQLite fix rate, exhaustive OpenSearch \texttt{.keyword} sweep (87.0\%), and Splunk reduction (left), paired with CI vs.\ SQLite and OpenSearch query latencies and 95\% CIs (right).}
+\caption{Audit-set detection, clean pass rate, SQLite fix rate, exhaustive OpenSearch \texttt{.keyword} sweep (87.0\%), and Splunk reduction (left), paired with CI vs.\ SQLite and OpenSearch query latencies and 95\% CIs (right; Splunk ${\sim}$90--94\,ms medians from Table~\ref{tab:e11_defense} are omitted from the 0--4\,ms scale for legibility).}
 \label{fig:defense}
 \end{figure}
 
@@ -738,7 +732,7 @@ SETC~\cite{holeman2026setc} & Logging coverage & No & Multi & No & No \\
 SQLancer / DQE~\cite{rigger2020pqs,song2023dqe} & DBMS logic fuzzing & Synth./TLP & DBMS & SQL & Bug reports \\
 Davis et al.~\cite{davis2019lingua} & Regex portability & Diff.\ RE & RegEx & Yes & Lint guide \\
 Csmith / EMI~\cite{yang2011csmith,le2014emi} & C compiler testing & Ref./Var. & C comp. & C-Red. & Bug reports \\
-\textbf{SigTrans-Audit} & \textbf{Sigma transpilers} & \textbf{5-state} & \textbf{3+1} & \textbf{480} & \textbf{0.056\,ms+Rew.} \\
+\textbf{SIGTRANS-AUDIT} & \textbf{Sigma transpilers} & \textbf{5-state} & \textbf{3+1} & \textbf{480} & \textbf{0.056\,ms+Rew.} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -756,7 +750,7 @@ We thank the open-source contributors of SigmaHQ, \texttt{pySigma}, OTRF Securit
 \item \textbf{Funding:} No external funding was received for this study.
 \item \textbf{Competing interests:} The authors declare no competing interests.
 \item \textbf{Ethics approval and Responsible Disclosure:} All synthetic and telemetry experiments ran solely within isolated local Docker containers and embedded SQL databases. All six defects (\texttt{DISC-01}--\texttt{DISC-06}) were responsibly disclosed with standalone reproducible test cases on public \texttt{SigmaHQ} GitHub issue trackers under \texttt{DHANANJAY-2006} (\texttt{pySigma-backend-sqlite\#24}, \texttt{pySigma-backend-opensearch\#126}, \texttt{\#127}, \texttt{pySigma-backend-splunk\#126}, \texttt{\#127}, and \texttt{sigma-specification\#233}).
-\item \textbf{Data and Code Availability:} Complete source code, Docker profiles, frozen canonical schema, 480 minimized witnesses, 9,143 telemetry provenance hashes, SHA-256 verification manifests, and one-command reproduction scripts are archived at \url{https://github.com/DHANANJAY-2006/SIGTRANS-AUDIT-Lost-in-Translation} (tag \texttt{v1.1.0-sn}).
+\item \textbf{Data and Code Availability:} Complete source code, Docker profiles, frozen canonical schema, 480 minimized witnesses, 9,143 telemetry provenance hashes, SHA-256 verification manifests, and one-command reproduction scripts are archived at \url{https://github.com/DHANANJAY-2006/SIGTRANS-AUDIT-Lost-in-Translation} (release tag \texttt{v1.1.0}).
 \item \textbf{Author contributions:} D.K.\ designed the verification architecture, implemented the oracle, differential testbed, witness minimizer, and CI verifier, conducted all experiments and disclosures, and drafted the manuscript. R.D.\ supervised the methodology, validated threat modeling and attribution criteria, and critically revised the manuscript.
 \item \textbf{Generative AI Use Disclosure:} In accordance with Springer Nature editorial policies on artificial intelligence, LLM-assisted tooling supported structured code scaffolding, test formatting, and \LaTeX{} editorial polishing under direct author supervision. All formal proofs, differential executions, root-cause attributions, live disclosures, and quantitative measurements were independently run and verified by the authors against immutable local artifacts.
 \end{itemize}
@@ -794,6 +788,7 @@ Detector ID & Sev. & Hazard Condition & Rewrite Action / Precondition Contract \
 \bottomrule
 \end{tabularx}
 \end{table}
+\FloatBarrier
 
 \section{Real Telemetry Archive Provenance Inventory}\label{app:provenance}
 
@@ -829,6 +824,7 @@ Source Archive / Log File & Host Stream & SHA-256 Prefix (First 24 Hex) \\
 \bottomrule
 \end{tabularx}
 \end{table}
+\FloatBarrier
 
 \section{Reproducibility Artifact Map}\label{app:artifact}
 
@@ -848,15 +844,17 @@ Diff. Audit & \texttt{src/sigtrans/runner.py}, \texttt{analyzer.py}, \texttt{cor
 Oracle & \texttt{src/sigtrans/oracle.py}, \texttt{tests/test\_oracle\_\allowbreak conformance.py} & \texttt{results/e3\_mutation\_\allowbreak summary.json}, \texttt{pytest} (63/63) \\
 Host Replay & \texttt{src/sigtrans/e9\_replay.py}, \texttt{data/e9\_event\_sources.json} & \texttt{results/differential\_\allowbreak summary\_e9.json} \\
 Disclosures & \texttt{disclosures/issue\_\allowbreak 01..06\_*.md}, \texttt{tests/test\_e10\_*.py} & \texttt{disclosures/DISCLOSURE\_\allowbreak LOG.md}, \texttt{submitted\_issues.json} \\
-Defense & \texttt{src/sigtrans/defense.py}, \texttt{e11\_eval.py}, \texttt{reviewer\_rigor\_\allowbreak analyses.py} & \texttt{results/e11\_e12\_defense\_\allowbreak eval\_full.json}, \texttt{e11\_generalization\_\allowbreak eval.json} \\
+Defense & \texttt{src/sigtrans/defense.py}, \texttt{e11\_eval.py}, \texttt{generalization\_\allowbreak eval.py} & \texttt{results/e11\_e12\_defense\_\allowbreak eval\_full.json}, \texttt{e11\_generalization\_\allowbreak eval.json} \\
 Ablations & \texttt{src/sigtrans/cross\_\allowbreak backend\_and\_version.py}, \texttt{journal\_analyses.py} & \texttt{results/e7\_sqlite\_text\_\allowbreak ddl\_ablation.json}, \texttt{e10\_cross\_version\_\allowbreak matrix.json} \\
 Repro & \texttt{scripts/reproduce\_all.sh}, \texttt{verify\_clean\_checkout.sh} & \texttt{results/manifest\_\allowbreak hashes.sha256} \\
 \bottomrule
 \end{tabularx}
 \end{table}
+\FloatBarrier
 
 \end{appendices}
 
+\clearpage
 \bibliography{refs}
 
 \end{document}

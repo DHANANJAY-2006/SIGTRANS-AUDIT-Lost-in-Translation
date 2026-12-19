@@ -312,10 +312,11 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     _draw_box(ax, 0.31, 0.12, 0.31, 0.28, "L7: SIGTRANS-AUDIT Verifier\nStatic CI Check (0.05 ms med.)\n+ Bounded Rewrites & Refusals", "#E8F8F5", bold=True, fontsize=7.2)
     _draw_box(ax, 0.66, 0.12, 0.32, 0.28, "Upstream Disclosures\n6 Live SigmaHQ Issues\n+ Verified SHA-256 Manifest", "#FDEBD0", fontsize=7.2)
 
-    _draw_arrow(ax, 0.26, 0.26, 0.31, 0.26)
-    _draw_arrow(ax, 0.14, 0.40, 0.44, 0.58)
-    _draw_arrow(ax, 0.62, 0.26, 0.67, 0.26)
-    _draw_arrow(ax, 0.89, 0.58, 0.83, 0.40)
+    _draw_arrow(ax, 0.275, 0.58, 0.40, 0.40)
+    _draw_arrow(ax, 0.48, 0.58, 0.48, 0.40)
+    _draw_arrow(ax, 0.16, 0.40, 0.42, 0.58)
+    _draw_arrow(ax, 0.62, 0.26, 0.66, 0.26)
+    _draw_arrow(ax, 0.89, 0.58, 0.82, 0.40)
     ax.set_title("Seven-Layer Verification Architecture and Reproducible Audit Flow", fontsize=9.2, fontweight="bold", pad=6)
     fig.tight_layout()
     fig.savefig(fig_dir / "fig_architecture_and_pipeline.pdf")
@@ -330,11 +331,20 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
         ("minimized_witnesses_opensearch_full.jsonl", "cidr_ip", "Case 2: OpenSearch CIDR Literal Bug (DISC-03 / Class A)"),
         ("minimized_witnesses_splunk_full.jsonl", "null_missing_empty_negation", "Case 3: Splunk JSON Null Inversion (DISC-04 / Class A)"),
     ]:
-        # Prefer realistic collector payloads without synthetic 'arg_' wrapper tokens
+        # Prefer realistic Windows / DNS collector payloads (case-insensitivity native to Windows/DNS)
         rows_f = [json.loads(l) for l in (results_dir / fname).read_text().splitlines() if l.strip()]
         cand_rows = [d for d in rows_f if d.get("secondary_class") == sec]
-        no_arg = [d for d in cand_rows if "arg_" not in json.dumps(d.get("minimal_canonical_event", {}))]
-        chosen = no_arg[0] if no_arg else cand_rows[0]
+        if sec == "case_sensitivity":
+            dns_win = [
+                d for d in cand_rows
+                if "QueryName" in d.get("compiled_query", "")
+                and "\\\\\\\\" not in json.dumps(d.get("minimal_canonical_event", {}))
+                and "arg_" not in json.dumps(d.get("minimal_canonical_event", {}))
+            ]
+            chosen = dns_win[0] if dns_win else cand_rows[0]
+        else:
+            no_arg = [d for d in cand_rows if "arg_" not in json.dumps(d.get("minimal_canonical_event", {}))]
+            chosen = no_arg[0] if no_arg else cand_rows[0]
         q_raw = str(chosen["compiled_query"])
         core_ev = {k: v for k, v in chosen["minimal_canonical_event"].items() if k not in ("event_id", "event_ts")}
         if sec == "cidr_ip":
@@ -345,12 +355,15 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
             q_disp = "... AND (DestinationIp:127.0.0.0\\/8 OR DestinationIp:\\:\\:1\\/128)" if "127.0.0.0" in qs_inner else qs_inner[:92]
         elif sec == "null_missing_empty_negation":
             ev_disp = json.dumps(core_ev, ensure_ascii=False)
-            q_disp = q_raw if len(q_raw) <= 92 else "search ... (Image=\"*\\\\whoami.exe\" ... NOT (ParentImage IN (...) OR NOT ParentImage=*))"
+            q_disp = q_raw if len(q_raw) <= 84 else "search ... NOT (ParentImage IN (...) OR NOT ParentImage=*)"
         else:
             ev_disp = json.dumps(core_ev, ensure_ascii=False)
-            q_disp = q_raw if len(q_raw) <= 92 else q_raw[:89] + "..."
+            q_disp = q_raw if len(q_raw) <= 84 else q_raw[:81] + "..."
         gap_txt = "Silent False Positive" if not chosen["oracle_verdict"] and chosen["engine_verdict"] else "Silent False Negative"
-        witness_cards.append((label, chosen["sigma_rule_title"], ev_disp, q_disp, chosen["oracle_verdict"], chosen["engine_verdict"], chosen["minimal_event_hash"][:10], gap_txt))
+        rtitle_disp = "TeamViewer Domain Query" if "TeamViewer" in chosen["sigma_rule_title"] else chosen["sigma_rule_title"]
+        if len(rtitle_disp) > 38:
+            rtitle_disp = rtitle_disp[:35] + "..."
+        witness_cards.append((label, rtitle_disp, ev_disp, q_disp, chosen["oracle_verdict"], chosen["engine_verdict"], chosen["minimal_event_hash"][:10], gap_txt))
 
     fig, ax = plt.subplots(figsize=(8.6, 3.8))
     ax.set_xlim(0, 1)
@@ -615,9 +628,9 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
         d = e2_meta["by_severity"][s]
         sev_rows.append(
             f"{s.capitalize()} & {d['all_corpus']:,} & {d['schema_covered']:,} & {d['activated']:,} & "
-            f"{d.get('sqlite_divergent', 0)}/{d.get('sqlite_activated', 0)} ({d.get('sqlite_pct', 0):.1f}\\%) & "
-            f"{d.get('opensearch_ci_divergent', 0)}/{d.get('opensearch_ci_activated', 0)} ({d.get('opensearch_ci_pct', 0):.1f}\\%) & "
-            f"{d.get('splunk_divergent', 0)}/{d.get('splunk_activated', 0)} ({d.get('splunk_pct', 0):.1f}\\%) & "
+            f"{d.get('sqlite_divergent', 0)}/{d.get('sqlite_activated', 0)} ({100.0*d.get('sqlite_divergent', 0)/max(1, d.get('sqlite_activated', 0)):.2f}\\%) & "
+            f"{d.get('opensearch_ci_divergent', 0)}/{d.get('opensearch_ci_activated', 0)} ({100.0*d.get('opensearch_ci_divergent', 0)/max(1, d.get('opensearch_ci_activated', 0)):.2f}\\%) & "
+            f"{d.get('splunk_divergent', 0)}/{d.get('splunk_activated', 0)} ({100.0*d.get('splunk_divergent', 0)/max(1, d.get('splunk_activated', 0)):.2f}\\%) & "
             f"{d['strict_divergent']} ({100.0 * d['strict_divergent'] / max(1, d['activated']):.2f}\\%) \\\\"
         )
     tot_sql_div = sum(e2_meta["by_severity"][s].get("sqlite_divergent", 0) for s in ["critical", "high", "medium", "low", "informational"])
@@ -635,10 +648,10 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
         + "\n".join(sev_rows).replace("\\%)", ")").replace("Informational", "Info.")
         + "\n\\midrule\n"
         f"Total & {e2_meta['totals']['all_sigmahq_rules']:,} & {e2_meta['totals']['schema_covered_rules']:,} & {e2_meta['totals']['activated_real_rules']:,} & "
-        f"{tot_sql_div}/{tot_sql_act:,} ({100.0*tot_sql_div/max(1,tot_sql_act):.1f}) & "
-        f"{tot_os_div}/{tot_os_act:,} ({100.0*tot_os_div/max(1,tot_os_act):.1f}) & "
-        f"{tot_spl_div}/{tot_spl_act:,} ({100.0*tot_spl_div/max(1,tot_spl_act):.1f}) & "
-        f"{e2_meta['totals']['strict_divergent_unique_rules']} ({100.0 * e2_meta['totals']['strict_divergent_unique_rules'] / max(1, e2_meta['totals']['activated_real_rules']):.2f}\\%) \\\\\n"
+        f"{tot_sql_div}/{tot_sql_act:,} ({100.0*tot_sql_div/max(1,tot_sql_act):.2f}) & "
+        f"{tot_os_div}/{tot_os_act:,} ({100.0*tot_os_div/max(1,tot_os_act):.2f}) & "
+        f"{tot_spl_div}/{tot_spl_act:,} ({100.0*tot_spl_div/max(1,tot_spl_act):.2f}) & "
+        f"{e2_meta['totals']['strict_divergent_unique_rules']} ({100.0 * e2_meta['totals']['strict_divergent_unique_rules'] / max(1, e2_meta['totals']['activated_real_rules']):.2f}) \\\\\n"
         "\\bottomrule\n\\end{tabular*}\n\\end{table}\n"
     )
     (tab_dir / "table_e2_severity_impact.tex").write_text(tab_sev, encoding="utf-8")
