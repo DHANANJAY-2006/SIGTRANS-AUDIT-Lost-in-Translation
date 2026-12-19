@@ -1,18 +1,18 @@
 \begin{table}[t]
-\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
 \caption{Exhaustive Differential Execution Across 2,393 Schema-Covered Real Rules and 38 Probes (2,925 Canonical Events, 100\% Ingest Parity).}
 \label{tab:gate1_summary}
-\begin{tabular}{lrrrrr}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-Engine Config & Act. & Div. & FN & FP & Probes \\
+Engine Configuration & Act. & Div. & FN & FP & Probes \\
 \midrule
-SQLite (3.54.1, strict) & 1484 & 446 & 443 & 3 & 4 \\
-OpenSearch (2.18.0, keyword+CI) & 1539 & 6 & 4 & 2 & 9 \\
-Splunk (9.4.1, JSON) & 1547 & 11 & 10 & 1 & 9 \\
+SQLite (3.54.1, strict) & 1,484 & 446 & 443 & 3 & 4 \\
+OpenSearch (2.18.0, keyword+CI) & 1,539 & 6 & 4 & 2 & 9 \\
+Splunk (9.4.1, JSON HEC) & 1,547 & 11 & 10 & 1 & 9 \\
 \midrule
-\multicolumn{6}{l}{\textit{Mapping/Normalizer Controls (Separate from Strict Baseline)}} \\
-OpenSearch (keyword, no CI) & 1539 & 1316 & 1314 & 3 & 9 \\
-OpenSearch (default dynamic) & 1535 & 1282 & 1236 & 54 & 24 \\
+\multicolumn{6}{l}{\textit{Mapping/Normalizer Controls (Separate from Strict Baselines)}} \\
+OpenSearch (keyword, no CI) & 1,539 & 1,316 & 1,314 & 3 & 9 \\
+OpenSearch (default dynamic) & 1,535 & 1,282 & 1,236 & 54 & 24 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}

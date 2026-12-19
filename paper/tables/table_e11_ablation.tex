@@ -1,24 +1,24 @@
 \begin{table}[t]
-\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 \caption{E11 Per-Detector Ablation Across 463 Unsafe Pairs, 3,920 Activated Clean Pairs, and 2,534 Dormant Pairs.}
 \label{tab:e11_ablation}
-\begin{tabular}{lrrrr}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
 \toprule
-Detector Rule ID & Unsafe Hits & Clean High-Blk & Clean Med-Warn & Dormant Lat. \\
+Detector Rule ID & Unsafe & Blk(Clean) & Warn(Clean) & Dormant \\
 \midrule
-\texttt{W\_SQLITE\_EXACT\_CASE\_SENSITIVE} & 446 & 120 & 0 & 291 \\
-\texttt{W\_CIDR\_PREFIX\_APPROX} & 10 & 0 & 0 & 0 \\
-\texttt{W\_KEYWORD\_TOKEN\_BOUNDARY} & 8 & 0 & 118 & 0 \\
-\texttt{W\_CIDR\_LITERAL\_ON\_KEYWORD} & 3 & 0 & 0 & 0 \\
-\texttt{W\_SPLUNK\_NULL\_PRESENCE} & 3 & 0 & 0 & 0 \\
-\texttt{W\_LUCENE\_REGEX\_SHORTHAND} & 2 & 0 & 0 & 0 \\
-\texttt{W\_OPENSEARCH\_CASE\_REGEX\_VS\_NORMALIZER} & 2 & 0 & 0 & 0 \\
-\texttt{W\_SPLUNK\_IN\_MULTI\_WILDCARD} & 1 & 0 & 558 & 0 \\
-\texttt{W\_REGEX\_DOT\_NEWLINE} & 1 & 0 & 0 & 0 \\
-\texttt{W\_SPLUNK\_KEYWORD\_RAW\_REX} & 1 & 0 & 0 & 0 \\
-\texttt{W\_SPLUNK\_NEGATED\_NULL\_MATCH} & 1 & 0 & 0 & 0 \\
+\texttt{W\_\allowbreak SQLITE\_\allowbreak EXACT\_\allowbreak CASE\_\allowbreak SENSITIVE} & 446 & 120 & 0 & 291 \\
+\texttt{W\_\allowbreak CIDR\_\allowbreak PREFIX\_\allowbreak APPROX} & 10 & 0 & 0 & 0 \\
+\texttt{W\_\allowbreak KEYWORD\_\allowbreak TOKEN\_\allowbreak BOUNDARY} & 8 & 0 & 118 & 0 \\
+\texttt{W\_\allowbreak CIDR\_\allowbreak LITERAL\_\allowbreak ON\_\allowbreak KEYWORD} & 3 & 0 & 0 & 0 \\
+\texttt{W\_\allowbreak SPLUNK\_\allowbreak NULL\_\allowbreak PRESENCE} & 3 & 0 & 0 & 0 \\
+\texttt{W\_\allowbreak LUCENE\_\allowbreak REGEX\_\allowbreak SHORTHAND} & 2 & 0 & 0 & 0 \\
+\texttt{W\_\allowbreak OPENSEARCH\_\allowbreak CASE\_\allowbreak REGEX\_\allowbreak VS\_\allowbreak NORMALIZER} & 2 & 0 & 0 & 0 \\
+\texttt{W\_\allowbreak SPLUNK\_\allowbreak IN\_\allowbreak MULTI\_\allowbreak WILDCARD} & 1 & 0 & 558 & 0 \\
+\texttt{W\_\allowbreak REGEX\_\allowbreak DOT\_\allowbreak NEWLINE} & 1 & 0 & 0 & 0 \\
+\texttt{W\_\allowbreak SPLUNK\_\allowbreak KEYWORD\_\allowbreak RAW\_\allowbreak REX} & 1 & 0 & 0 & 0 \\
+\texttt{W\_\allowbreak SPLUNK\_\allowbreak NEGATED\_\allowbreak NULL\_\allowbreak MATCH} & 1 & 0 & 0 & 0 \\
 \midrule
 Combined (\texttt{block} / \texttt{warn}) & 463/463 & 120 / 0 & 676 / 796 & 403 / 0 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}

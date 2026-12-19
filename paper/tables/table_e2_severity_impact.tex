@@ -1,10 +1,10 @@
 \begin{table}[t]
-\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
 \caption{Operational Impact of Silent Translation Divergences by SigmaHQ Alert Severity (Exhaustive Strict Baselines).}
 \label{tab:e2_severity}
-\begin{tabular}{lrrrrr}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-Severity & All Rules & Schema Cov. & Activated & Strict Div. & Div. Rate \\
+Severity & All Rules & Cov. & Act. & Div. & Rate (\%) \\
 \midrule
 Critical & 71 & 51 & 41 & 9 & 21.95\% \\
 High & 1,426 & 1,116 & 707 & 187 & 26.45\% \\
@@ -14,5 +14,5 @@ Informational & 26 & 19 & 18 & 2 & 11.11\% \\
 \midrule
 Total & 3,163 & 2,393 & 1,547 & 460 & 29.73\% \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}

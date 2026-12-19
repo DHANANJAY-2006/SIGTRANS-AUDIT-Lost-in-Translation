@@ -1,20 +1,20 @@
 \begin{table}[t]
-\centering\scriptsize\setlength{\tabcolsep}{3pt}
-\caption{E12 Compile, Storage, Container Footprint, and Ingestion-Lag Benchmarks (All Schema-Covered Rules, Apple M1 8\,GB).}
+\centering\footnotesize\renewcommand{\arraystretch}{1.12}
+\caption{E12 Compilation Throughput, Storage Overhead, Container Footprint, and Ingestion-Lag Benchmarks (All Schema-Covered Rules, Apple M1 8\,GB).}
 \label{tab:e12_benchmarks}
-\begin{tabular}{lr}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xr@{}}
 \toprule
-Benchmark Metric & Measured Value \\
+Systems Benchmark Metric & Measured Value \\
 \midrule
-Compile time OS / SPL / SQL (med.\ ms) & 0.160 / 0.150 / 0.177 \\
-CI verify across 2,393 rules (med / p99) & 0.052 / 0.364 ms \\
-OS 2,925-doc index (CI vs.\ Default) & 334,982 vs.\ 491,819 B \\
-SQLite 5k-event DB / warm latency & 1,585,152 B / 0.295 ms \\
-OS \texttt{refresh=false} visibility lag & 1052.3 ms (0 immed.) \\
-Splunk 2,925-event ingest lag & 1.682 s \\
-OpenSearch container RAM / CPU & 1.502GiB / 2.5GiB (5.21\%) \\
-Splunk container RAM / CPU & 1.947GiB / 3.5GiB (82.91\%) \\
+Compilation latency OS / SPL / SQL (median) & 0.160 / 0.150 / 0.177 ms \\
+CI static check over 2,393 rules (med / p95 / p99) & 0.052 / 0.181 / 0.364 ms \\
+OpenSearch 2,925-doc index (CI / Strict / Def.) & 334,982 / 371,830 / 491,819 B \\
+SQLite 5,000-event DB / warm query latency & 1,585,152 B / 0.295 ms \\
+OpenSearch \texttt{refresh=false} visibility delay & 1052.33 ms (0 immed.) \\
+Splunk HEC 2,925-event ingestion visibility lag & 1.682 s \\
+OpenSearch container RAM / CPU utilization & 1.502GiB / 2.5GiB (5.21\%) \\
+Splunk container RAM / CPU (Rosetta \texttt{amd64}) & 1.947GiB / 3.5GiB (82.91\%) \\
 Python verifier runner peak RSS & 179.59 MiB \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
