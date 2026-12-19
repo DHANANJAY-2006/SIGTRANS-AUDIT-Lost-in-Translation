@@ -318,7 +318,7 @@ Complex/multi-clause regex inversion mismatch & 25 & 3.0\% & 1.0\% \\
 
 \subsection{Logsource-Filtered Live Host Telemetry Pipeline and Attribution Rubric}\label{subsec:e9_rubric}
 
-To validate findings against genuine host telemetry rather than synthetic probes alone, we consolidated \textbf{9,143 authentic collector-emitted events} across Windows and Linux: (i) \textbf{6,984 Windows events} across 12 pinned Open Threat Research Forge (OTRF) Security-Datasets traces~\cite{rodriguez2020otrf} (Sysmon, PowerShell ScriptBlock/Module, Security EventLog); (ii) \textbf{129 Linux OTRF events} (53 \texttt{auditd}/\texttt{AUOMS} events + 76 Linux-Sysmon events across 4 OTRF archives); and (iii) \textbf{2,030 Linux kernel \texttt{auditd} events} from 3 pinned \texttt{auditlogsbench} attack/persistence traces~\cite{anand2026auditbench} (with hex \texttt{proctitle} decoded faithfully and raw SHA-256 digests archived in Appendix~\ref{app:provenance}). Critically, our replay harness enforces \textbf{Sigma \texttt{logsource} routing} (\texttt{product}, \texttt{category}, \texttt{service}, Windows/Linux \texttt{EventID} channels) so incompatible rules (e.g., Cisco AAA or macOS rules) never fire erroneously on Windows or Linux host traces. Out of 2,393 covered rules, \textbf{2,227 rules} match our host logsource channels.
+To validate findings against genuine host telemetry rather than synthetic probes alone, we consolidated \textbf{9,143 authentic collector-emitted events} across Windows and Linux: (i) \textbf{6,984 Windows events} across 12 pinned Open Threat Research Forge (OTRF) Security-Datasets traces~\cite{rodriguez2020otrf} (Sysmon, PowerShell ScriptBlock/Module, Security EventLog); (ii) \textbf{129 Linux OTRF events} (53 \texttt{auditd}/\texttt{AUOMS} events + 76 Linux-Sysmon events across 4 OTRF archives); and (iii) \textbf{2,030 Linux kernel \texttt{auditd} events} from 3 pinned \texttt{auditlogsbench} attack/persistence traces~\cite{anand2026auditbench} (with hex \texttt{proctitle} decoded faithfully and full SHA-256 digests archived in \texttt{data/real\_telemetry/provenance.json}). Critically, our replay harness enforces \textbf{Sigma \texttt{logsource} routing} (\texttt{product}, \texttt{category}, \texttt{service}, Windows/Linux \texttt{EventID} channels) so incompatible rules (e.g., Cisco AAA or macOS rules) never fire erroneously on Windows or Linux host traces. Out of 2,393 covered rules, \textbf{2,227 rules} match our host logsource channels.
 
 Finally, every strict-baseline real-rule divergence undergoes deterministic structural root-cause attribution grounded in AST nodes, compiled queries, and specification/documentation checks (cross-verified cleanly across 463/463 strict pairs by automated structural assertions in \texttt{classification\_audit.py}):
 \begin{itemize}
@@ -371,7 +371,7 @@ OpenSearch (default dynamic) & 1,535 & 1,282 & 1,236 & 54 & 8 & 24 \\
 
 \subsection{Security Severity, Category Impact, and Per-Engine Decomposition}\label{subsec:severity}
 
-Table~\ref{tab:e2_severity} and Fig.~\ref{fig:severity_cat} decompose silent divergence rates by SigmaHQ severity \textbf{per strict engine} so the dominant SQLite skew remains transparent. Combined across strict baselines, \textbf{9 / 41 activated \texttt{critical} rules (21.95\%)} and \textbf{187 / 707 \texttt{high}-severity rules (26.45\%)} diverge silently; per engine, critical-rule failures occur exclusively in SQLite (\textbf{22.5\%}, 9/40 vs.\ \textbf{0.0\%} in OpenSearch CI and Splunk), while high-severity divergences affect SQLite at \textbf{26.9\%} (182/676), OpenSearch CI at \textbf{0.6\%} (4/702), and Splunk at \textbf{0.4\%} (3/707). Rule maturity confers no immunity (11 \texttt{stable}, 427 \texttt{test}, and 22 \texttt{experimental} rules diverge). By channel, \texttt{network\_connection} exhibits a \textbf{77.55\% (38/49)} divergence rate---driven by all 36 \texttt{Initiated='true'/'false'} coercion mismatches in SQLite plus 3 OpenSearch \texttt{|cidr} defects and 2 SQLite case mismatches across 38 unique rules---followed by \texttt{registry\_set} (\textbf{40.83\%}, 49/120), \texttt{process\_access} (\textbf{38.89\%}, 7/18), and \texttt{process\_creation} (\textbf{34.51\%}, 293/849). Across MITRE ATT\&CK tactics, silent blind spots degrade 159 defense-evasion rules, 127 execution rules, 67 persistence rules, and 65 privilege-escalation detections.
+Table~\ref{tab:e2_severity} and Fig.~\ref{fig:severity_cat} decompose silent divergence rates by SigmaHQ severity \textbf{per strict engine} so the dominant SQLite skew remains transparent. Combined across strict baselines, \textbf{9 / 41 activated \texttt{critical} rules (21.95\%)} and \textbf{187 / 707 \texttt{high}-severity rules (26.45\%)} diverge silently; per engine, critical-rule failures occur exclusively in SQLite (\textbf{22.50\%}, 9/40 vs.\ \textbf{0.00\%} in OpenSearch CI and Splunk), while high-severity divergences affect SQLite at \textbf{26.92\%} (182/676), OpenSearch CI at \textbf{0.57\%} (4/702), and Splunk at \textbf{0.42\%} (3/707). Rule maturity confers no immunity (11 \texttt{stable}, 427 \texttt{test}, and 22 \texttt{experimental} rules diverge). By channel, \texttt{network\_connection} exhibits a \textbf{77.55\% (38/49)} divergence rate---driven by all 36 \texttt{Initiated='true'/'false'} coercion mismatches in SQLite plus 3 OpenSearch \texttt{|cidr} defects and 2 SQLite case mismatches across 38 unique rules---followed by \texttt{registry\_set} (\textbf{40.83\%}, 49/120), \texttt{process\_access} (\textbf{38.89\%}, 7/18), and \texttt{process\_creation} (\textbf{34.51\%}, 293/849). Across MITRE ATT\&CK tactics, silent blind spots degrade 159 defense-evasion rules, 127 execution rules, 67 persistence rules, and 65 privilege-escalation detections.
 
 % BEGIN_AUTO_TABLE:table_e2_severity_impact.tex
 \begin{table}[t]
@@ -672,7 +672,7 @@ Table~\ref{tab:e12_benchmarks} and Fig.~\ref{fig:scaling} summarize systems micr
 \item \textbf{Visibility Barriers and Microbenchmark Scaling:} Without explicit refresh/sync barriers, OpenSearch queries at \texttt{refresh=false} miss 100\% of immediate reads (1,052.33\,ms delay), and Splunk HEC ingestion requires 1.682--1.749\,s visibility lag. SQLite warm latency rises linearly from 0.015\,ms (100 rows) to 0.295\,ms (5,000 rows, 1,585,152 B DB), OpenSearch stabilizes at 6.93--7.53\,ms warm (1.502\,GiB RAM, 5.21\% CPU), and Splunk stabilizes at 93.7--96.1\,ms warm (1.947\,GiB RAM, \textbf{82.91\% CPU reflecting Rosetta~2 \texttt{amd64}-on-ARM emulation overhead} rather than native Linux \texttt{x86\_64} throughput).
 \end{itemize}
 
-Every table and vector figure is regenerated directly from immutable JSON/JSONL artifacts guarded by a SHA-256 checksum manifest, clean-room shell pipeline, and 63/63 passing unit/property/reproducer tests (Appendix~\ref{app:artifact}).
+Every table and vector figure is regenerated directly from immutable JSON/JSONL artifacts guarded by a SHA-256 checksum manifest, clean-room verification pipeline (\texttt{results/manifest\_hashes.sha256} and \texttt{scripts/verify\_clean\_checkout.sh}), and 63/63 passing unit/property/reproducer tests.
 
 % BEGIN_AUTO_TABLE:table_e12_benchmarks.tex
 \begin{table}[t]
@@ -755,6 +755,7 @@ We thank the open-source contributors of SigmaHQ, \texttt{pySigma}, OTRF Securit
 \item \textbf{Generative AI Use Disclosure:} In accordance with Springer Nature editorial policies on artificial intelligence, LLM-assisted tooling supported structured code scaffolding, test formatting, and \LaTeX{} editorial polishing under direct author supervision. All formal proofs, differential executions, root-cause attributions, live disclosures, and quantitative measurements were independently run and verified by the authors against immutable local artifacts.
 \end{itemize}
 
+\clearpage
 \begin{appendices}
 
 \section{Pre-Deployment Static Detector Registry and Rewrite Preconditions}\label{app:detectors}
@@ -788,69 +789,6 @@ Detector ID & Sev. & Hazard Condition & Rewrite Action / Precondition Contract \
 \bottomrule
 \end{tabularx}
 \end{table}
-\FloatBarrier
-
-\section{Real Telemetry Archive Provenance Inventory}\label{app:provenance}
-
-Table~\ref{tab:app_provenance} records all 16 pinned OTRF Security-Datasets archives~\cite{rodriguez2020otrf} (commit \texttt{d9d40ef123d2}) and 3 pinned \texttt{auditlogsbench} kernel \texttt{auditd} scenarios~\cite{anand2026auditbench} (commit \texttt{369ad441f287}) consolidated into our 9,143-event host validation batch (\texttt{data/real\_telemetry/provenance.json}).
-
-\begin{table}[htbp]
-\centering\scriptsize\renewcommand{\arraystretch}{1.12}
-\caption{Pinned Real Host Telemetry Sources Consolidated for Logsource-Filtered Replay (9,143 Events).}
-\label{tab:app_provenance}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xll@{}}
-\toprule
-Source Archive / Log File & Host Stream & SHA-256 Prefix (First 24 Hex) \\
-\midrule
-\texttt{cmd\_\allowbreak bitsadmin\_\allowbreak download\_\allowbreak psh\_script.zip} & Win Sysmon & \texttt{8fb7bc9f3d82f672dc39a55e} \\
-\texttt{cmd\_\allowbreak mshta\_\allowbreak vbscript\_\allowbreak execute\_psh.zip} & Win Sysmon & \texttt{f5f700bc986bbe73edcc2097} \\
-\texttt{cmd\_\allowbreak netsh\_\allowbreak fw\_mod\_\allowbreak open\_ports.zip} & Win Sysmon & \texttt{3d887b38c6a92892f950029f} \\
-\texttt{cmd\_\allowbreak seatbelt\_\allowbreak group\_user.zip} & Win Sysmon & \texttt{d885d5c331641d24594869c6} \\
-\texttt{cmd\_\allowbreak sharpview\_\allowbreak pcre\_net.zip} & Win Sysmon & \texttt{314b1d08b9038dd327c8769c} \\
-\texttt{covenant\_\allowbreak lolbin\_\allowbreak wuauclt\_\allowbreak createremotethread.zip} & Win Sysmon & \texttt{56b6695152f4de18ed23afbb} \\
-\texttt{covenant\_\allowbreak wmi\_remote\_\allowbreak event\_\allowbreak subscription.zip} & Win Sysmon & \texttt{6167815b2f1901a267d96533} \\
-\texttt{empire\_\allowbreak launcher\_\allowbreak vbs.zip} & Win Sysmon & \texttt{812da270cf8cda6f1948fb62} \\
-\texttt{empire\_\allowbreak shell\_net\_\allowbreak local\_users.zip} & Win Sysmon & \texttt{a2cf8016ad2a134f61aec513} \\
-\texttt{empire\_\allowbreak shell\_net\_\allowbreak localgroup\_\allowbreak administrators.zip} & Win Sysmon & \texttt{7331af9e09f7cb457e7b5a44} \\
-\texttt{psh\_\allowbreak powershell\_\allowbreak httplistener.zip} & Win PowerShell & \texttt{506ba862fd76e0f8d43396e7} \\
-\texttt{rdp\_\allowbreak interactive\_\allowbreak taskmanager\_\allowbreak lsass\_dump.zip} & Win Sysmon & \texttt{a7761e64c891162e949afebf} \\
-\texttt{sh\_arp\_cache.zip} & Lnx OTRF auditd & \texttt{6527c420ed81314c1580542d} \\
-\texttt{sh\_binary\_padding\_dd.zip} & Lnx OTRF auditd & \texttt{dbba0766a0ea4e0e90f1eef8} \\
-\texttt{syslog\_\allowbreak auoms\_auditd\_\allowbreak log4shell.zip} & Lnx AUOMS auditd & \texttt{20ca2d3371daca5bff0e6e1e} \\
-\texttt{syslog\_\allowbreak sysmon\_\allowbreak log4shell.zip} & Lnx Sysmon & \texttt{c667b9e7e3a7969e3ef612e6} \\
-\texttt{attack\_\allowbreak linux\_\allowbreak scenario2.log} (\texttt{auditlogsbench}) & Lnx auditd (46) & \texttt{aa61559652b7e428f2f0fd39} \\
-\texttt{attack\_\allowbreak linux\_\allowbreak scenario3.log} (\texttt{auditlogsbench}) & Lnx auditd (1,863) & \texttt{1296690c6fb7d6d680783b60} \\
-\texttt{persistence\_\allowbreak scenario1.log} (\texttt{auditlogsbench}) & Lnx auditd (121) & \texttt{a101c6d79f82ca0ce6ab0080} \\
-\bottomrule
-\end{tabularx}
-\end{table}
-\FloatBarrier
-
-\section{Reproducibility Artifact Map}\label{app:artifact}
-
-Table~\ref{tab:app_artifact} maps each architectural component and quantitative claim directly to repository modules and immutable artifacts.
-
-\begin{table}[htbp]
-\centering\scriptsize\renewcommand{\arraystretch}{1.15}
-\caption{Repository Artifact Map Linking Paper Claims to Reproducible Code and Immutable Result Files.}
-\label{tab:app_artifact}
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-Layer & Primary Source Module(s) & Immutable Output(s) \\
-\midrule
-Schema & \texttt{schema/canonical\_\allowbreak schema\_v1.json}, \texttt{docker/docker-compose.yml} & \texttt{results/e0\_ingest\_\allowbreak parity\_*.json} \\
-Compile & \texttt{src/sigtrans/compile\_\allowbreak matrix.py} & \texttt{results/e1\_compile\_\allowbreak matrix/e1\_summary.json} \\
-Diff. Audit & \texttt{src/sigtrans/runner.py}, \texttt{analyzer.py}, \texttt{corpus\_full.py} & \texttt{results/differential\_\allowbreak summary\_full.json}, \texttt{e2\_dormant\_\allowbreak rules\_breakdown.json} \\
-Oracle & \texttt{src/sigtrans/oracle.py}, \texttt{tests/test\_oracle\_\allowbreak conformance.py} & \texttt{results/e3\_mutation\_\allowbreak summary.json}, \texttt{pytest} (63/63) \\
-Host Replay & \texttt{src/sigtrans/e9\_replay.py}, \texttt{data/e9\_event\_sources.json} & \texttt{results/differential\_\allowbreak summary\_e9.json} \\
-Disclosures & \texttt{disclosures/issue\_\allowbreak 01..06\_*.md}, \texttt{tests/test\_e10\_*.py} & \texttt{disclosures/DISCLOSURE\_\allowbreak LOG.md}, \texttt{submitted\_issues.json} \\
-Defense & \texttt{src/sigtrans/defense.py}, \texttt{e11\_eval.py}, \texttt{generalization\_\allowbreak eval.py} & \texttt{results/e11\_e12\_defense\_\allowbreak eval\_full.json}, \texttt{e11\_generalization\_\allowbreak eval.json} \\
-Ablations & \texttt{src/sigtrans/cross\_\allowbreak backend\_and\_version.py}, \texttt{journal\_analyses.py} & \texttt{results/e7\_sqlite\_text\_\allowbreak ddl\_ablation.json}, \texttt{e10\_cross\_version\_\allowbreak matrix.json} \\
-Repro & \texttt{scripts/reproduce\_all.sh}, \texttt{verify\_clean\_checkout.sh} & \texttt{results/manifest\_\allowbreak hashes.sha256} \\
-\bottomrule
-\end{tabularx}
-\end{table}
-\FloatBarrier
 
 \end{appendices}
 
