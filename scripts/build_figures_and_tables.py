@@ -611,6 +611,21 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     )
     (tab_dir / "table_cross_backend_version.tex").write_text(tab_xv, encoding="utf-8")
 
+    # Sync all generated tables inline into single-file Springer manuscript (no \input{} dependencies)
+    springer_tex = paper_dir / "main_springer.tex"
+    if springer_tex.exists():
+        import re
+        src = springer_tex.read_text(encoding="utf-8")
+        for tf in sorted(tab_dir.glob("*.tex")):
+            tcontent = tf.read_text(encoding="utf-8").strip()
+            pattern = re.compile(
+                rf"% BEGIN_AUTO_TABLE:{re.escape(tf.name)}\n.*?% END_AUTO_TABLE:{re.escape(tf.name)}",
+                re.DOTALL,
+            )
+            replacement = f"% BEGIN_AUTO_TABLE:{tf.name}\n{tcontent}\n% END_AUTO_TABLE:{tf.name}"
+            src = pattern.sub(lambda _: replacement, src)
+        springer_tex.write_text(src, encoding="utf-8")
+
 
 if __name__ == "__main__":
     build_all(Path("results"), Path("paper"))

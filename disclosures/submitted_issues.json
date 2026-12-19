@@ -3,36 +3,60 @@
     "id": "DISC-01",
     "repo": "SigmaHQ/pySigma-backend-sqlite",
     "title": "Backend emits case-sensitive '=' for backslash-free exact string equality",
-    "url": "https://github.com/SigmaHQ/pySigma-backend-sqlite/issues/24"
+    "url": "https://github.com/SigmaHQ/pySigma-backend-sqlite/issues/24",
+    "submitted_at_utc": "2026-12-19T08:54:28Z",
+    "status": "OPEN",
+    "maintainer_comments": 0,
+    "last_checked_utc": "2026-12-19T12:59:00Z"
   },
   {
     "id": "DISC-02",
     "repo": "SigmaHQ/pySigma-backend-opensearch",
     "title": "Lucene regex backend silently passes PCRE shorthands (\\s, \\d, \\w) into OpenSearch RegExp",
-    "url": "https://github.com/SigmaHQ/pySigma-backend-opensearch/issues/126"
+    "url": "https://github.com/SigmaHQ/pySigma-backend-opensearch/issues/126",
+    "submitted_at_utc": "2026-12-19T08:54:29Z",
+    "status": "OPEN",
+    "maintainer_comments": 0,
+    "last_checked_utc": "2026-12-19T12:59:00Z"
   },
   {
     "id": "DISC-03",
     "repo": "SigmaHQ/pySigma-backend-opensearch",
     "title": "|cidr lowers to escaped literal string in query_string on keyword-mapped IP fields",
-    "url": "https://github.com/SigmaHQ/pySigma-backend-opensearch/issues/127"
+    "url": "https://github.com/SigmaHQ/pySigma-backend-opensearch/issues/127",
+    "submitted_at_utc": "2026-12-19T08:54:30Z",
+    "status": "OPEN",
+    "maintainer_comments": 0,
+    "last_checked_utc": "2026-12-19T12:59:00Z"
   },
   {
     "id": "DISC-04",
     "repo": "SigmaHQ/pySigma-backend-splunk",
     "title": "Null checks (Field: null / NOT Field: null) diverge under Splunk JSON ingestion (INDEXED_EXTRACTIONS=json)",
-    "url": "https://github.com/SigmaHQ/pySigma-backend-splunk/issues/126"
+    "url": "https://github.com/SigmaHQ/pySigma-backend-splunk/issues/126",
+    "submitted_at_utc": "2026-12-19T08:54:32Z",
+    "status": "OPEN",
+    "maintainer_comments": 0,
+    "last_checked_utc": "2026-12-19T12:59:00Z"
   },
   {
     "id": "DISC-05",
     "repo": "SigmaHQ/pySigma-backend-splunk",
     "title": "Escaped wildcard keyword lowers to | rex field=_raw / | regex _raw with backslash mismatch",
-    "url": "https://github.com/SigmaHQ/pySigma-backend-splunk/issues/127"
+    "url": "https://github.com/SigmaHQ/pySigma-backend-splunk/issues/127",
+    "submitted_at_utc": "2026-12-19T08:54:33Z",
+    "status": "OPEN",
+    "maintainer_comments": 0,
+    "last_checked_utc": "2026-12-19T12:59:00Z"
   },
   {
     "id": "DISC-06",
     "repo": "SigmaHQ/sigma-specification",
     "title": "Clarify conformance test vectors for null vs missing vs empty string/array and boolean-string coercion",
-    "url": "https://github.com/SigmaHQ/sigma-specification/issues/233"
+    "url": "https://github.com/SigmaHQ/sigma-specification/issues/233",
+    "submitted_at_utc": "2026-12-19T08:54:35Z",
+    "status": "OPEN",
+    "maintainer_comments": 0,
+    "last_checked_utc": "2026-12-19T12:59:00Z"
   }
 ]

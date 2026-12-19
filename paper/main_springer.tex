@@ -114,7 +114,22 @@ Despite shared Sigma inputs, downstream SIEM engines execute queries over incomp
 
 Table~\ref{tab:e1_compile} and Fig.~\ref{fig:compile_vs_div} summarize our exhaustive compilation sweep over all 3,163 single-event SigmaHQ YAML files (0 correlation rules, 0 parse errors). Syntactic compilation succeeds for 99.65\% in OpenSearch, 99.87\% in Splunk, and 97.28\% in SQLite. Rejections are rare and explicit: SQLite rejects 86 unfielded keyword rules unless a \texttt{fulltext\_field} column is configured; OpenSearch rejects 11 rules (5 field-reference rules, 4 containing PCRE \texttt{\textbackslash b}, 1 \texttt{\textbackslash n} literal regex, and 1 regex template); Splunk rejects 4 ORed field-reference rules. Furthermore, \texttt{pySigma-backend-elasticsearch} (\texttt{2.2.1}) emits 100.0\% (3,152/3,152) byte-identical Lucene DSL to OpenSearch (\texttt{2.1.0}). Table~\ref{tab:support_matrix} inventories all 14 Sigma constructs examined in this work.
 
-\input{tables/table_e1_compile.tex}
+% BEGIN_AUTO_TABLE:table_e1_compile.tex
+\begin{table}[t]
+\centering
+\caption{E1 Compile Matrix Across All 3,163 SigmaHQ Rules (Commit \texttt{f4a212d3}).}
+\label{tab:e1_compile}
+\begin{tabular}{llrrr}
+\toprule
+Backend & Version & Compiled & Unsupp. & Rate (\%) \\
+\midrule
+OpenSearch & 2.1.0 & 3152 & 11 & 99.65 \\
+Splunk & 3.2.0 & 3159 & 4 & 99.87 \\
+SQLite & 2.3.0 & 3077 & 86 & 97.28 \\
+\bottomrule
+\end{tabular}
+\end{table}
+% END_AUTO_TABLE:table_e1_compile.tex
 
 \begin{figure}[t]
 \centering
@@ -284,7 +299,26 @@ Table~\ref{tab:gate1_summary} reports our complete exhaustive differential execu
 
 Crucially, relaxing OpenSearch index governance triggers systemic collapse: removing the \texttt{lowercase} normalizer on \texttt{keyword} fields (\texttt{opensearch\_strict}) causes \textbf{1,316 / 1,539 (85.51\%)} activated real rules to diverge (1,314 FN, 3 FP), while using OpenSearch's out-of-the-box dynamic mapping (\texttt{opensearch\_default}, standard-analyzed \texttt{text} + \texttt{.keyword}) causes \textbf{1,282 / 1,535 (83.52\%)} real rules to diverge (1,236 FN, 54 FP, 8 runtime errors).
 
-\input{tables/table_gate1_summary.tex}
+% BEGIN_AUTO_TABLE:table_gate1_summary.tex
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Exhaustive Differential Execution Across 2,393 Schema-Covered Real Rules and 38 Probes (2,925 Canonical Events, 100\% Ingest Parity).}
+\label{tab:gate1_summary}
+\begin{tabular}{lrrrrr}
+\toprule
+Engine Config & Act. & Div. & FN & FP & Probes \\
+\midrule
+SQLite (3.54.1, strict) & 1484 & 446 & 443 & 3 & 4 \\
+OpenSearch (2.18.0, keyword+CI) & 1539 & 6 & 4 & 2 & 9 \\
+Splunk (9.4.1, JSON) & 1547 & 11 & 10 & 1 & 9 \\
+\midrule
+\multicolumn{6}{l}{\textit{Mapping/Normalizer Controls (Separate from Strict Baseline)}} \\
+OpenSearch (keyword, no CI) & 1539 & 1316 & 1314 & 3 & 9 \\
+OpenSearch (default dynamic) & 1535 & 1282 & 1236 & 54 & 24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+% END_AUTO_TABLE:table_gate1_summary.tex
 
 Figure~\ref{fig:taxonomy} presents the complete matrix of engine configurations across secondary divergence classes alongside primary root-cause attribution. In the strict baseline cohort ($n=463$), silent failures span \textbf{8 distinct semantic classes} across real SigmaHQ rules (\textbf{12 classes} including probes): \texttt{case\_sensitivity} ($411$), \texttt{bool\_string\_coercion} ($35$), \texttt{escaping\_backslash} ($5$), \texttt{cidr\_ip} ($3$), \texttt{regex\_dialect} ($3$), \texttt{null\_missing\_empty\_negation} ($3$), \texttt{other\_semantic} ($2$), and \texttt{wildcard\_token\_boundary} ($1$).
 
@@ -301,7 +335,26 @@ Are silent translation failures confined to low-priority informational signature
 
 Across platforms, Windows detections account for 433/1,341 (32.29\%) divergent rules, followed by Linux (17/119, 14.29\%), macOS (5/51, 9.80\%), Cisco AAA (4/14, 28.57\%), and generic rules (1/7). By telemetry category, \texttt{network\_connection} exhibits an extraordinary \textbf{77.55\% (38/49)} strict divergence rate---driven heavily by SQLite \texttt{Initiated: 'true'} bool-string coercion (\texttt{35} rules) and OpenSearch \texttt{|cidr} keyword lowering (\texttt{3} rules)---followed by \texttt{registry\_set} (\textbf{40.83\%}, 49/120), \texttt{process\_access} (\textbf{38.89\%}, 7/18), and \texttt{process\_creation} (\textbf{34.51\%}, 293/849). Mapped to ATT\&CK tags, silent translation loss hits \textbf{159} defense-evasion/stealth rules, \textbf{127} execution rules, \textbf{67} persistence rules, \textbf{65} privilege-escalation rules, and \textbf{52} command-and-control rules.
 
-\input{tables/table_e2_severity_impact.tex}
+% BEGIN_AUTO_TABLE:table_e2_severity_impact.tex
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\caption{Operational Impact of Silent Translation Divergences by SigmaHQ Alert Severity (Exhaustive Strict Baselines).}
+\label{tab:e2_severity}
+\begin{tabular}{lrrrrr}
+\toprule
+Severity & All Rules & Schema Cov. & Activated & Strict Div. & Div. Rate \\
+\midrule
+Critical & 71 & 51 & 41 & 9 & 21.95\% \\
+High & 1,426 & 1,116 & 707 & 187 & 26.45\% \\
+Medium & 1,365 & 1,025 & 638 & 216 & 33.86\% \\
+Low & 275 & 182 & 143 & 46 & 32.17\% \\
+Informational & 26 & 19 & 18 & 2 & 11.11\% \\
+\midrule
+Total & 3,163 & 2,393 & 1,547 & 460 & 29.73\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+% END_AUTO_TABLE:table_e2_severity_impact.tex
 
 \begin{figure}[t]
 \centering
@@ -344,7 +397,24 @@ To verify whether our findings generalize beyond the three primary testbed engin
 \item \textbf{DuckDB Analytical SQL Execution (\texttt{DuckDB 2.0.1}):} Executing all SQLite-compiled SigmaHQ rules against DuckDB \texttt{2.0.1} over the 2,925-event exhaustive batch (at 2,925/2,925 ingest parity) exposes an even wider chasm: \textbf{1,275 / 1,484 (85.92\%)} activated rules silently diverge from \oracle{} (1,273 FN, 2 FP), including \textbf{879 rules beyond SQLite} because DuckDB's standard SQL \texttt{LIKE} operator is case-sensitive rather than ASCII case-insensitive. Worse, DuckDB throws \textbf{39 hard execution crashes} (\texttt{Conversion Error: Could not convert string 'true'/'false' to INT32}) on typed boolean columns where SQLite silently returns zero rows.
 \end{enumerate}
 
-\input{tables/table_cross_backend_version.tex}
+% BEGIN_AUTO_TABLE:table_cross_backend_version.tex
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Cross-Backend Generalization (Elasticsearch \& DuckDB) and Cross-Version Defect Persistence Across Three Release Eras.}
+\label{tab:cross_backend_version}
+\begin{tabular}{llp{5.0cm}}
+\toprule
+Scope / Target & Version(s) & Verified Empirical Outcome \\
+\midrule
+Elasticsearch Backend & 2.2.1 & 3152/3152 (100.0\%) byte-identical Lucene DSL to OpenSearch; \texttt{DISC-02}/\texttt{DISC-03} present \\
+DuckDB SQL Execution & 2.0.1 & 1275/1484 rules diverge (879 beyond SQLite due to CS \texttt{LIKE}) + 39 conversion crashes \\
+SQLite Persistence & \texttt{1.2.4}, \texttt{2.3.0} & \texttt{DISC-01} (=) \& \texttt{DISC-06} (bool-str) persist unchanged across v1 legacy and latest \\
+OpenSearch Persistence & \texttt{1.0.4}, \texttt{2.1.0}, \texttt{2.2.0} & \texttt{DISC-02} (\texttt{\textbackslash s}) \& \texttt{DISC-03} (\texttt{|cidr}) persist unchanged into latest PyPI \texttt{2.2.0} \\
+Splunk Persistence & \texttt{2.1.0}, \texttt{3.2.0}, \texttt{3.3.0} & \texttt{DISC-04} (\texttt{NOT NOT *}) \& \texttt{DISC-05} (v3 \texttt{| regex \_raw}) persist into latest PyPI \texttt{3.3.0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+% END_AUTO_TABLE:table_cross_backend_version.tex
 
 \section{Real Host Telemetry Evaluation Across Windows and Linux (E9 / Gate 2)}\label{sec:e9}
 
@@ -356,7 +426,25 @@ Synthetic probes alone cannot prove that real attackers or administrators emit i
 \end{itemize}
 Under OpenSearch default dynamic mapping (\texttt{opensearch\_default}), \textbf{87 real rules} fail on genuine host telemetry (44 FN, 43 FP, 8 runtime errors), including Linux detections such as \texttt{lnx\_auditd\_dd\_delete\_file.yml}, \texttt{net\_connection\_lnx\_\allowbreak back\_connect\_shell\_dev.yml}, \texttt{proc\_creation\_lnx\_\allowbreak base64\_decode.yml}, \texttt{proc\_creation\_lnx\_local\_groups.yml}, and \texttt{file\_event\_lnx\_\allowbreak triple\_cross\_rootkit\_lock\_file.yml}. Across the E9 strict batch, our \S\ref{sec:defense} CI verifier flags \textbf{6/6 (100.0\%)} divergent pairs prior to deployment, and SQLite's bounded rewrite fixes \texttt{1/1} (100\%) of the live Windows trace divergence.
 
-\input{tables/table_e9_telemetry.tex}
+% BEGIN_AUTO_TABLE:table_e9_telemetry.tex
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{E9 Real Telemetry Replay Across 7,113 OTRF Windows Sysmon \& Linux \texttt{auditd}/Sysmon Events (100\% Ingest Parity).}
+\label{tab:e9_telemetry}
+\begin{tabular}{lrrrrr}
+\toprule
+Engine Config & Act. & Div. & FN & FP & Err \\
+\midrule
+SQLite (3.54.1, strict) & 53 & 1 & 1 & 0 & 0 \\
+OpenSearch (2.18.0, keyword+CI) & 57 & 1 & 0 & 1 & 4 \\
+Splunk (9.4.1, JSON) & 57 & 4 & 4 & 0 & 0 \\
+\midrule
+OpenSearch (keyword, no CI) & 57 & 18 & 11 & 7 & 4 \\
+OpenSearch (default dynamic) & 57 & 87 & 44 & 43 & 8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+% END_AUTO_TABLE:table_e9_telemetry.tex
 
 \section{Root-Cause Accountability, Cross-Version Persistence, and Live E10 Disclosures}\label{sec:disclosures}
 
@@ -373,9 +461,27 @@ Executing our two-pass rubric across all 463 strict real-rule divergences yields
 
 To rule out the possibility that these defects exist only in stale dependency pins, we evaluated all six disclosure reproducers (\texttt{DISC-01}--\texttt{DISC-06}) across three backend release eras (\texttt{results/e10\_cross\_version\_matrix.json}, Table~\ref{tab:cross_backend_version}): legacy (\texttt{pySigma 0.11.23/1.5.1}, \texttt{opensearch 1.0.4}, \texttt{sqlite 1.2.4}, \texttt{splunk 2.1.0}), our pinned study baseline, and latest PyPI releases (\texttt{opensearch 2.2.0}, \texttt{splunk 3.3.0}, \texttt{sqlite 2.3.0}). All six defects persist into the newest releases; notably, while \texttt{pySigma-backend-splunk} shifted \texttt{DISC-05} keyword lowering from raw quoting in \texttt{2.1.0} (\texttt{"select \textbackslash*"}) to \texttt{| regex \_raw="(?i)select \textbackslash\textbackslash*"} in \texttt{3.2.0}/\texttt{3.3.0}, the backslash escape mismatch against structured JSON logs remains unresolved.
 
-In accordance with responsible disclosure practices, we searched all target repositories for duplicate open tickets and submitted six self-contained minimal reproducer issues live on GitHub on December 19, 2026 under author account \texttt{DHANANJAY-2006} (Table~\ref{tab:disclosures}), backed by unit regression tests in \texttt{tests/test\_e10\_disclosure\_reproducers.py}. All six remain openly tracked pending upstream maintainer triage; no issue is claimed patched prior to maintainer commit confirmation.
+In accordance with responsible disclosure practices, we searched all target repositories for duplicate open tickets and submitted six self-contained minimal reproducer issues live on GitHub on December 19, 2026 (\texttt{08:54Z}) under author account \texttt{DHANANJAY-2006} (Table~\ref{tab:disclosures}), backed by unit regression tests in \texttt{tests/test\_e10\_disclosure\_reproducers.py}. Live tracker polling via the GitHub API confirms all six issues remain \texttt{OPEN} with zero maintainer responses logged as of December 19, 2026 (\texttt{12:59Z}); no issue is claimed patched prior to upstream maintainer commit confirmation.
 
-\input{tables/table_disclosures.tex}
+% BEGIN_AUTO_TABLE:table_disclosures.tex
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{E10 Live Upstream Disclosure Packages (Submitted 2026-12-19 on GitHub Under Account \texttt{DHANANJAY-2006}; Automated Unit Reproducers Included).}
+\label{tab:disclosures}
+\begin{tabular}{llp{5.8cm}rl}
+\toprule
+ID & Target Component & Defect / Ambiguity Summary & Pairs & Issue \\
+\midrule
+\texttt{DISC-01} & \texttt{pySigma-backend-sqlite} & Binary case-sensitive \texttt{=} vs.\ \texttt{LIKE} (Class~A) & 411 & \texttt{\#24} \\
+\texttt{DISC-02} & \texttt{pySigma-backend-opensearch} & Lucene PCRE \texttt{\textbackslash s}/\texttt{\textbackslash d}/\texttt{\textbackslash w} passthrough (Class~A/B) & 4 & \texttt{\#126} \\
+\texttt{DISC-03} & \texttt{pySigma-backend-opensearch} & \texttt{|cidr} literal escaped lowering (Class~A) & 3 & \texttt{\#127} \\
+\texttt{DISC-04} & \texttt{pySigma-backend-splunk} & JSON \texttt{null} matches \texttt{field=*} under \texttt{NOT} (Class~A/C) & 3 & \texttt{\#126} \\
+\texttt{DISC-05} & \texttt{pySigma-backend-splunk} & Escaped wildcard \texttt{\_raw} regex mismatch (Class~A) & 6 & \texttt{\#127} \\
+\texttt{DISC-06} & Sigma Specification / HQ & Bool-string \& \texttt{null}/missing semantics (Class~C) & 35 & \texttt{\#233} \\
+\bottomrule
+\end{tabular}
+\end{table}
+% END_AUTO_TABLE:table_disclosures.tex
 
 \section{Pre-Deployment Verification, Bounded Rewrites, and Per-Rule Ablation (E11)}\label{sec:defense}
 
@@ -418,7 +524,29 @@ Table~\ref{tab:e11_defense} and Fig.~\ref{fig:defense} quantify defense performa
 \item \textbf{Exhaustive OpenSearch Default \texttt{.keyword} Sweep (Fig.~\ref{fig:ablation_sweep}, Right):} Running our \texttt{.keyword} rewriter live across \textbf{all 1,280 rewritable} rules out of 1,282 \texttt{opensearch\_default} divergent rules (2 regex/unfielded skipped, 0 execution errors) reduces total error counts on \textbf{1,114 / 1,280 (87.03\%)} rules (1,075 FN-reduced, 53 FP-reduced), with latency shifting minimally from 4.609\,ms ([4.410, 4.872]) to 4.823\,ms ([4.604, 5.048]). However, \textbf{only 119 / 1,280 (9.30\%)} achieve zero residual error because \texttt{.keyword} without a \texttt{lowercase} normalizer still misses single case-flipped events---providing rigorous quantitative proof that SOCs must pair \texttt{.keyword} subfield targeting with a \texttt{lowercase} index normalizer (\texttt{opensearch\_ci}).
 \end{itemize}
 
-\input{tables/table_e11_defense.tex}
+% BEGIN_AUTO_TABLE:table_e11_defense.tex
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{E11 Pre-Deployment Verification, Bounded Rewrites, Exhaustive \texttt{.keyword} Sweep, and Live Latency Benchmarks ($N{=}10$ Live Reps).}
+\label{tab:e11_defense}
+\begin{tabular}{lr}
+\toprule
+Evaluation Metric & Measured Value \\
+\midrule
+Unsafe divergent real pairs flagged (recall) & 463/463 (100.00\%) \\
+Clean-construct safe pairs false-blocked & 120/3920 (3.06\%) \\
+SQLite divergent rules completely eliminated & 446/446 (100.00\%) \\
+OpenSearch default \texttt{.keyword} error reduced (all 1,280 rewritable) & 1114/1280 (87.03\%) \\
+OpenSearch default \texttt{.keyword} exact zero error (without CI) & 119/1280 (9.30\%) \\
+OpenSearch \texttt{ip}-mapped CIDR exact fixed & 3/3 \\
+Splunk null/IN rewrite error-reduced & 3/4 \\
+CI static check (med / p95 / p99) & 0.053 / 0.191 / 0.434 ms \\
+OpenSearch default sweep latency orig / rew (med.) & 4.609 / 4.823 ms \\
+Splunk latency orig / rew (med.) & 94.21 / 90.01 ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+% END_AUTO_TABLE:table_e11_defense.tex
 
 \begin{figure}[t]
 \centering
@@ -435,7 +563,32 @@ Our residual error audit (\texttt{results/e11\_residual\_error\_audit.json}) acc
 \item \textbf{Per-Rule Ablation Across Clean and Dormant Pairs (Table~\ref{tab:e11_ablation}, Fig.~\ref{fig:ablation_sweep} Left):} Across 3,920 activated clean-safe real pairs, \textbf{10 of 11 detector rules produce 0\% false blocks}. All 120 clean false blocks (3.06\%)---plus 291 dormant latent warnings on rules whose exact-equality literals simply happened not to be case-flipped in the witness batch---stem from \texttt{W\_SQLITE\_EXACT\_CASE\_SENSITIVE}. In \texttt{warn} policy mode, unsafe recall remains 463/463 (100.0\%) while clean false-blocks drop to \textbf{0/3,920 (0.00\%)} alongside 796 advisory warnings (dominated by \texttt{W\_SPLUNK\_IN\_MULTI\_WILDCARD} at 558 and \texttt{W\_KEYWORD\_TOKEN\_BOUNDARY} at 118).
 \end{enumerate}
 
-\input{tables/table_e11_ablation.tex}
+% BEGIN_AUTO_TABLE:table_e11_ablation.tex
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{E11 Per-Detector Ablation Across 463 Unsafe Pairs, 3,920 Activated Clean Pairs, and 2,534 Dormant Pairs.}
+\label{tab:e11_ablation}
+\begin{tabular}{lrrrr}
+\toprule
+Detector Rule ID & Unsafe Hits & Clean High-Blk & Clean Med-Warn & Dormant Lat. \\
+\midrule
+\texttt{W\_SQLITE\_EXACT\_CASE\_SENSITIVE} & 446 & 120 & 0 & 291 \\
+\texttt{W\_CIDR\_PREFIX\_APPROX} & 10 & 0 & 0 & 0 \\
+\texttt{W\_KEYWORD\_TOKEN\_BOUNDARY} & 8 & 0 & 118 & 0 \\
+\texttt{W\_CIDR\_LITERAL\_ON\_KEYWORD} & 3 & 0 & 0 & 0 \\
+\texttt{W\_SPLUNK\_NULL\_PRESENCE} & 3 & 0 & 0 & 0 \\
+\texttt{W\_LUCENE\_REGEX\_SHORTHAND} & 2 & 0 & 0 & 0 \\
+\texttt{W\_OPENSEARCH\_CASE\_REGEX\_VS\_NORMALIZER} & 2 & 0 & 0 & 0 \\
+\texttt{W\_SPLUNK\_IN\_MULTI\_WILDCARD} & 1 & 0 & 558 & 0 \\
+\texttt{W\_REGEX\_DOT\_NEWLINE} & 1 & 0 & 0 & 0 \\
+\texttt{W\_SPLUNK\_KEYWORD\_RAW\_REX} & 1 & 0 & 0 & 0 \\
+\texttt{W\_SPLUNK\_NEGATED\_NULL\_MATCH} & 1 & 0 & 0 & 0 \\
+\midrule
+Combined (\texttt{block} / \texttt{warn}) & 463/463 & 120 / 0 & 676 / 796 & 403 / 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+% END_AUTO_TABLE:table_e11_ablation.tex
 
 \begin{figure}[t]
 \centering
@@ -455,7 +608,28 @@ Table~\ref{tab:e12_benchmarks} and Fig.~\ref{fig:scaling} summarize complete sys
 \item \textbf{Volume Scaling and Container Resources:} As shown in Fig.~\ref{fig:scaling}, SQLite warm query latency scales from 0.015\,ms (100 events) to 0.295\,ms (5,000 events, 1,585,152\,B DB); OpenSearch warm queries remain near 3--4\,ms across 100--2,925 docs under 1.502\,GiB RAM (5.21\% CPU); Splunk cold/warm searches stabilize near 80--100\,ms under 1.947\,GiB RAM (82.91\% CPU under Rosetta \texttt{amd64} translation).
 \end{itemize}
 
-\input{tables/table_e12_benchmarks.tex}
+% BEGIN_AUTO_TABLE:table_e12_benchmarks.tex
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{E12 Compile, Storage, Container Footprint, and Ingestion-Lag Benchmarks (All Schema-Covered Rules, Apple M1 8\,GB).}
+\label{tab:e12_benchmarks}
+\begin{tabular}{lr}
+\toprule
+Benchmark Metric & Measured Value \\
+\midrule
+Compile time OS / SPL / SQL (med.\ ms) & 0.160 / 0.150 / 0.177 \\
+CI verify across 2,393 rules (med / p99) & 0.052 / 0.364 ms \\
+OS 2,925-doc index (CI vs.\ Default) & 334,982 vs.\ 491,819 B \\
+SQLite 5k-event DB / warm latency & 1,585,152 B / 0.295 ms \\
+OS \texttt{refresh=false} visibility lag & 1052.3 ms (0 immed.) \\
+Splunk 2,925-event ingest lag & 1.682 s \\
+OpenSearch container RAM / CPU & 1.502GiB / 2.5GiB (5.21\%) \\
+Splunk container RAM / CPU & 1.947GiB / 3.5GiB (82.91\%) \\
+Python verifier runner peak RSS & 179.59 MiB \\
+\bottomrule
+\end{tabular}
+\end{table}
+% END_AUTO_TABLE:table_e12_benchmarks.tex
 
 \begin{figure}[t]
 \centering
