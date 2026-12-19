@@ -1,18 +1,19 @@
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
-\caption{Exhaustive Differential Execution Across 2,393 Schema-Covered Real Rules and 38 Probes (2,925 Canonical Events, 100\% Ingest Parity).}
+\caption{Exhaustive Differential Execution Across 2,393 Schema-Covered Real Rules and 38 Semantic Probes (2,925 Canonical Events, 100\% Ingest Parity).}
 \label{tab:gate1_summary}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
-Engine Configuration & Act. & Div. & FN & FP & Probes \\
+Engine Configuration & Act. & Div. & FN & FP & Err & Probes \\
 \midrule
-SQLite (3.54.1, strict) & 1,484 & 446 & 443 & 3 & 4 \\
-OpenSearch (2.18.0, keyword+CI) & 1,539 & 6 & 4 & 2 & 9 \\
-Splunk (9.4.1, JSON HEC) & 1,547 & 11 & 10 & 1 & 9 \\
+SQLite (3.54.1, typed DDL strict) & 1,484 & 446 & 443 & 3 & 0 & 4 \\
+OpenSearch (2.18.0, keyword+CI) & 1,539 & 6 & 4 & 2 & 4 & 9 \\
+Splunk (9.4.1, JSON HEC) & 1,547 & 11 & 10 & 1 & 0 & 9 \\
 \midrule
-\multicolumn{6}{l}{\textit{Mapping/Normalizer Controls (Separate from Strict Baselines)}} \\
-OpenSearch (keyword, no CI) & 1,539 & 1,316 & 1,314 & 3 & 9 \\
-OpenSearch (default dynamic) & 1,535 & 1,282 & 1,236 & 54 & 24 \\
+\multicolumn{7}{l}{\textit{Mapping/Normalizer Controls (Separate from Strict Baselines)}} \\
+OpenSearch (keyword, no CI) & 1,539 & 1,316 & 1,314 & 3 & 4 & 9 \\
+OpenSearch (default dynamic) & 1,535 & 1,282 & 1,236 & 54 & 8 & 24 \\
 \bottomrule
+\multicolumn{7}{@{}p{\textwidth}@{}}{\scriptsize \textit{Note:} ``FN + FP $>$ Div.'' on mapping controls (OpenSearch No-CI: $1,314+3=1,317$ vs.\ $1,316$; Default: $1,236+54=1,290$ vs.\ $1,282$) because individual rules can yield false negatives on some events while yielding false positives on other events. \textit{Err} counts runtime query-execution failures excluded from matching counts.} \\
 \end{tabular*}
 \end{table}

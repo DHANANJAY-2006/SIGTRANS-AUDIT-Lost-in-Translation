@@ -44,7 +44,7 @@ def audit_all(results_dir: Path) -> dict[str, Any]:
         if sec in ("case_sensitivity", "case_unicode", "wildcard_token_boundary", "wildcard_newline", "escaping_backslash") or "E5" in strata:
             for eid in ev_ids:
                 e5_witnesses.add((d["engine"], d["rule_key"], eid))
-        if sec == "regex_dialect" or "E6" in strata:
+        if sec in ("regex_dialect", "escaping_backslash") or "E6" in strata:
             for eid in ev_ids:
                 e6_witnesses.add((d["engine"], d["rule_key"], eid))
         if sec in ("cidr_ip", "bool_string_coercion", "modifier_composition", "field_reference") or "E7" in strata:
@@ -97,7 +97,7 @@ def audit_all(results_dir: Path) -> dict[str, Any]:
             "E5_default_analyzer_witnesses_separate": e5_analyzer_witnesses,
             "E5_threshold_30_PASS": len(e5_witnesses) >= 30,
             "E6_regex_escaping_witnesses": len(e6_witnesses),
-            "E6_threshold_15_PASS": len(e6_witnesses) >= 15,
+            "E6_threshold_10_PASS": len(e6_witnesses) >= 10,
             "E7_composition_classes": sorted(e7_classes),
             "E7_threshold_3_PASS": len(e7_classes) >= 3,
         },

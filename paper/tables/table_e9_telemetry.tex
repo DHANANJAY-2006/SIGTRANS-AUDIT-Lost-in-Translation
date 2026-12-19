@@ -1,17 +1,18 @@
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
-\caption{E9 Real Host Telemetry Replay Across 7,113 OTRF Windows Sysmon \& Linux \texttt{auditd}/Sysmon Events (100\% Ingest Parity).}
+\caption{Logsource-Filtered Live Host Telemetry Replay Across 9,143 Real Windows Sysmon \& Linux \texttt{auditd}/Sysmon Events (2,227 Applicable Rules, 100\% Ingest Parity).}
 \label{tab:e9_telemetry}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
 Engine Configuration & Act. & Div. & FN & FP & Err \\
 \midrule
-SQLite (3.54.1, strict) & 53 & 1 & 1 & 0 & 0 \\
-OpenSearch (2.18.0, keyword+CI) & 57 & 1 & 0 & 1 & 4 \\
-Splunk (9.4.1, JSON HEC) & 57 & 4 & 4 & 0 & 0 \\
+SQLite (3.54.1, typed DDL) & 46 & 1 & 1 & 0 & 0 \\
+OpenSearch (2.18.0, keyword+CI) & 46 & 0 & 0 & 0 & 3 \\
+Splunk (9.4.1, JSON HEC) & 46 & 0 & 0 & 0 & 0 \\
 \midrule
-OpenSearch (keyword, no CI) & 57 & 18 & 11 & 7 & 4 \\
-OpenSearch (default dynamic) & 57 & 87 & 44 & 43 & 8 \\
+OpenSearch (keyword, no CI) & 46 & 9 & 7 & 2 & 3 \\
+OpenSearch (default dynamic) & 46 & 73 & 35 & 38 & 6 \\
 \bottomrule
+\multicolumn{6}{@{}p{\textwidth}@{}}{\scriptsize \textit{Note:} Sigma \texttt{logsource} routing filters out non-host rules (e.g., Cisco, macOS, unrelated Windows channels) prior to differential comparison. On mapping controls, \textit{Div.} can exceed oracle \textit{Act.} because non-activated rules fire spurious false positives.} \\
 \end{tabular*}
 \end{table}

@@ -1,4 +1,6 @@
 {
+  "logsource_filtered": false,
+  "logsource_applicable_real_rules": 415,
   "gate1_strict_mapping_only": {
     "affected_real_rules_unique": 69,
     "affected_real_rule_backend_pairs": 72,
@@ -6,22 +8,22 @@
       "bool_string_coercion",
       "case_sensitivity",
       "cidr_ip",
+      "escaping_backslash",
       "null_missing_empty_negation",
       "regex_dialect",
       "wildcard_token_boundary"
     ],
     "divergence_classes_all": [
+      "analyzer_tokenization",
       "array_semantics",
       "bool_string_coercion",
       "case_sensitivity",
       "case_unicode",
       "cidr_ip",
       "escaping_backslash",
-      "modifier_composition",
       "null_missing_empty_negation",
       "other_semantic",
       "regex_dialect",
-      "wildcard_newline",
       "wildcard_token_boundary"
     ],
     "probe_divergent_pairs": 21

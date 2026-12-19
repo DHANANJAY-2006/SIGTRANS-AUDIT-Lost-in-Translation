@@ -1,0 +1,43 @@
+{
+  "total_covered_rules": 2393,
+  "activated_rules": 1547,
+  "dormant_rules": 846,
+  "dormant_oracle_exec_ok": 846,
+  "breakdown": [
+    {
+      "cause": "Single-pass overwrite on conjunctive |all same-field clauses",
+      "count": 399,
+      "pct_of_dormant": 47.16,
+      "pct_of_covered": 16.67
+    },
+    {
+      "cause": "Other conjunctive same-field overwrite or compound condition",
+      "count": 170,
+      "pct_of_dormant": 20.09,
+      "pct_of_covered": 7.1
+    },
+    {
+      "cause": "Negated filter clause overlap with synthesized payload",
+      "count": 165,
+      "pct_of_dormant": 19.5,
+      "pct_of_covered": 6.9
+    },
+    {
+      "cause": "Required field omitted across disjunctive AND-branch traversal",
+      "count": 87,
+      "pct_of_dormant": 10.28,
+      "pct_of_covered": 3.64
+    },
+    {
+      "cause": "Complex/multi-clause regex inversion mismatch",
+      "count": 25,
+      "pct_of_dormant": 2.96,
+      "pct_of_covered": 1.04
+    }
+  ],
+  "dormant_construct_features": {
+    "has_all_modifier": 470,
+    "has_regex": 29,
+    "has_null": 39
+  }
+}

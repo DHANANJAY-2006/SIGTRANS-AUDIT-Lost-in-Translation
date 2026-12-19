@@ -16,9 +16,9 @@ def second_pass_label(rec: dict[str, Any]) -> tuple[str, str]:
     sec = rec["secondary_class"]
 
     # Independent verification checks
-    if eng == "sqlite" and re.search(r"\b[A-Za-z0-9_]+='[^']*'", q) and "Initiated='true'" not in q:
+    if eng == "sqlite" and re.search(r"\b[A-Za-z0-9_]+='[^']*'", q) and not re.search(r"\bInitiated='(?:true|false)'", q, re.IGNORECASE):
         return ("Class A", "case_sensitivity")
-    if eng == "sqlite" and "Initiated='true'" in q:
+    if eng == "sqlite" and re.search(r"\bInitiated='(?:true|false)'", q, re.IGNORECASE):
         return ("Class C", "bool_string_coercion")
     if "cidr" in str(rec.get("strata", [])) or sec == "cidr_ip":
         if eng == "opensearch_ci":
@@ -26,9 +26,9 @@ def second_pass_label(rec: dict[str, Any]) -> tuple[str, str]:
         return (rec["primary_root_cause"], "cidr_ip")
     if eng == "splunk" and ("NOT OriginalFileName=*" in q or "NOT Image=*" in q or "NOT ParentImage=*" in q or "NOT User=*" in q):
         return ("Class A", "null_missing_empty_negation")
-    if eng == "splunk" and " IN (" in q and "*-" in q:
+    if eng == "splunk" and (" IN (" in q and "*-" in q):
         return ("Class B", "wildcard_token_boundary")
-    if eng == "opensearch_ci" and ("\\s" in q or "\\d" in q or "\\w" in q):
+    if eng == "opensearch_ci" and bool(re.search(r"(?<!\\)\\\\?[sdwSDW](?![A-Za-z])", q)):
         return ("Class A", "regex_dialect")
     if eng == "opensearch_ci" and "ScriptBlockText:/.*" in q:
         return ("Class B", "regex_dialect")

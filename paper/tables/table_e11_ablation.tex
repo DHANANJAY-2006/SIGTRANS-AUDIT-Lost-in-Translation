@@ -1,10 +1,10 @@
 \begin{table}[t]
 \centering\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
-\caption{E11 Per-Detector Ablation Across 463 Unsafe Pairs, 3,920 Activated Clean Pairs, and 2,534 Dormant Pairs.}
+\caption{Per-Detector Ablation Across 463 Unsafe Pairs, 3,920 Activated Clean Pairs, and 2,534 Dormant Pairs.}
 \label{tab:e11_ablation}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
 \toprule
-Detector Rule ID & Unsafe & Blk(Clean) & Warn(Clean) & Dormant \\
+Detector Rule ID & Unsafe & High(Clean) & Warn/Rew(Clean) & Dormant Blk \\
 \midrule
 \texttt{W\_\allowbreak SQLITE\_\allowbreak EXACT\_\allowbreak CASE\_\allowbreak SENSITIVE} & 446 & 120 & 0 & 291 \\
 \texttt{W\_\allowbreak CIDR\_\allowbreak PREFIX\_\allowbreak APPROX} & 10 & 0 & 0 & 0 \\
@@ -13,12 +13,13 @@ Detector Rule ID & Unsafe & Blk(Clean) & Warn(Clean) & Dormant \\
 \texttt{W\_\allowbreak SPLUNK\_\allowbreak NULL\_\allowbreak PRESENCE} & 3 & 0 & 0 & 0 \\
 \texttt{W\_\allowbreak LUCENE\_\allowbreak REGEX\_\allowbreak SHORTHAND} & 2 & 0 & 0 & 0 \\
 \texttt{W\_\allowbreak OPENSEARCH\_\allowbreak CASE\_\allowbreak REGEX\_\allowbreak VS\_\allowbreak NORMALIZER} & 2 & 0 & 0 & 0 \\
-\texttt{W\_\allowbreak SPLUNK\_\allowbreak IN\_\allowbreak MULTI\_\allowbreak WILDCARD} & 1 & 0 & 558 & 0 \\
-\texttt{W\_\allowbreak REGEX\_\allowbreak DOT\_\allowbreak NEWLINE} & 1 & 0 & 0 & 0 \\
+\texttt{W\_\allowbreak REGEX\_\allowbreak DOT\_\allowbreak NEWLINE} & 1 & 0 & 3 & 0 \\
+\texttt{W\_\allowbreak SPLUNK\_\allowbreak IN\_\allowbreak MULTI\_\allowbreak WILDCARD} & 1 & 0 & 0 & 0 \\
 \texttt{W\_\allowbreak SPLUNK\_\allowbreak KEYWORD\_\allowbreak RAW\_\allowbreak REX} & 1 & 0 & 0 & 0 \\
 \texttt{W\_\allowbreak SPLUNK\_\allowbreak NEGATED\_\allowbreak NULL\_\allowbreak MATCH} & 1 & 0 & 0 & 0 \\
 \midrule
-Combined (\texttt{block} / \texttt{warn}) & 463/463 & 120 / 0 & 676 / 796 & 403 / 0 \\
+Combined (\texttt{block} / \texttt{warn}) & 463/463 & 0 blk / 0 blk & 120 rew + 121 warn / 241 warn & 69 / 0 \\
 \bottomrule
+\multicolumn{5}{@{}p{\textwidth}@{}}{\scriptsize \textit{Note:} Individual detector \textit{Unsafe} counts sum above 463 due to multi-detector co-occurrence on the same failing rule (e.g., 10 SQLite CIDR rules and all 36 boolean-literal rules also contain an exact string \texttt{=} predicate flagged by \texttt{W\_SQLITE\_EXACT\_CASE\_SENSITIVE}). All 120 activated clean \texttt{High(Clean)} SQLite triggers transition cleanly to \texttt{REWRITTEN} in \texttt{block} mode (yielding 0 false blocks); likewise, 291 dormant SQLite rules become \texttt{REWRITTEN} while 69 non-rewritable latent HIGH rules remain blocked.} \\
 \end{tabularx}
 \end{table}

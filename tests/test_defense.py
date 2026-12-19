@@ -45,7 +45,7 @@ detection:
     r = SigmaRule.from_yaml(yml)
     sql = sqliteBackend().convert_rule(r)[0]
     rep = verify_and_rewrite(r, "sqlite", sql, policy_mode="block")
-    assert rep.status == "BLOCK"
+    assert rep.status == "REWRITTEN"
     assert any(f.code == "W_SQLITE_EXACT_CASE_SENSITIVE" for f in rep.findings)
     assert any("LOWER(User)=LOWER('Admin')" in (rw.rewritten_query or "") for rw in rep.rewrites)
 

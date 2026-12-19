@@ -39,14 +39,14 @@
       "rule_code": "W_REGEX_DOT_NEWLINE",
       "unsafe_divergent_hits": 1,
       "activated_clean_high_blocks": 0,
-      "activated_clean_medium_warns": 0,
+      "activated_clean_medium_warns": 3,
       "dormant_unactivated_latent_blocks": 0
     },
     {
       "rule_code": "W_SPLUNK_IN_MULTI_WILDCARD",
       "unsafe_divergent_hits": 1,
       "activated_clean_high_blocks": 0,
-      "activated_clean_medium_warns": 558,
+      "activated_clean_medium_warns": 0,
       "dormant_unactivated_latent_blocks": 0
     },
     {
@@ -83,7 +83,8 @@
       "unsafe_flagged": 463,
       "unsafe_total": 463,
       "activated_clean_blocked": 0,
-      "activated_clean_warned": 796,
+      "activated_clean_rewritten": 0,
+      "activated_clean_warned": 241,
       "activated_clean_total": 3920,
       "dormant_latent_blocked": 0,
       "dormant_total": 2534
@@ -92,7 +93,8 @@
       "unsafe_flagged": 463,
       "unsafe_total": 463,
       "activated_clean_blocked": 0,
-      "activated_clean_warned": 796,
+      "activated_clean_rewritten": 0,
+      "activated_clean_warned": 241,
       "activated_clean_total": 3920,
       "dormant_latent_blocked": 0,
       "dormant_total": 2534
@@ -100,10 +102,11 @@
     "block": {
       "unsafe_flagged": 463,
       "unsafe_total": 463,
-      "activated_clean_blocked": 120,
-      "activated_clean_warned": 676,
+      "activated_clean_blocked": 0,
+      "activated_clean_rewritten": 120,
+      "activated_clean_warned": 121,
       "activated_clean_total": 3920,
-      "dormant_latent_blocked": 403,
+      "dormant_latent_blocked": 69,
       "dormant_total": 2534
     }
   }

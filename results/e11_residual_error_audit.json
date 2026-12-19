@@ -5,7 +5,7 @@
     {
       "rule_key": "rules/category/database/db_anomalous_query.yml",
       "title": "Suspicious SQL Query",
-      "secondary_class": "regex_dialect",
+      "secondary_class": "escaping_backslash",
       "fn_count": 47,
       "fp_count": 0,
       "rewritable_by_bounded_splunk_rule": false,
@@ -15,7 +15,7 @@
     {
       "rule_key": "rules/linux/builtin/lnx_shell_susp_rev_shells.yml",
       "title": "Suspicious Reverse Shell Command Line",
-      "secondary_class": "other_semantic",
+      "secondary_class": "wildcard_token_boundary",
       "fn_count": 1,
       "fp_count": 0,
       "rewritable_by_bounded_splunk_rule": false,
@@ -25,7 +25,7 @@
     {
       "rule_key": "rules/network/cisco/aaa/cisco_cli_discovery.yml",
       "title": "Cisco Discovery",
-      "secondary_class": "escaping_backslash",
+      "secondary_class": "wildcard_token_boundary",
       "fn_count": 14,
       "fp_count": 0,
       "rewritable_by_bounded_splunk_rule": false,
@@ -35,7 +35,7 @@
     {
       "rule_key": "rules/network/cisco/aaa/cisco_cli_file_deletion.yml",
       "title": "Cisco File Deletion",
-      "secondary_class": "escaping_backslash",
+      "secondary_class": "wildcard_token_boundary",
       "fn_count": 10,
       "fp_count": 0,
       "rewritable_by_bounded_splunk_rule": false,
@@ -45,7 +45,7 @@
     {
       "rule_key": "rules/network/cisco/aaa/cisco_cli_local_accounts.yml",
       "title": "Cisco Local Accounts",
-      "secondary_class": "escaping_backslash",
+      "secondary_class": "wildcard_token_boundary",
       "fn_count": 11,
       "fp_count": 0,
       "rewritable_by_bounded_splunk_rule": false,
@@ -55,7 +55,7 @@
     {
       "rule_key": "rules/network/cisco/aaa/cisco_cli_moving_data.yml",
       "title": "Cisco Stage Data",
-      "secondary_class": "escaping_backslash",
+      "secondary_class": "wildcard_token_boundary",
       "fn_count": 6,
       "fp_count": 0,
       "rewritable_by_bounded_splunk_rule": false,
@@ -65,7 +65,7 @@
     {
       "rule_key": "rules/windows/builtin/msexchange/win_exchange_transportagent.yml",
       "title": "MSExchange Transport Agent Installation - Builtin",
-      "secondary_class": "other_semantic",
+      "secondary_class": "wildcard_token_boundary",
       "fn_count": 2,
       "fp_count": 0,
       "rewritable_by_bounded_splunk_rule": false,

@@ -19,7 +19,7 @@ from sigma.rule import SigmaRule
 
 from sigtrans import SCHEMA_VERSION
 from sigtrans.engines import OpenSearchEngine, SQLiteEngine, SplunkEngine
-from sigtrans.oracle import ReferenceOracle, canonical_json_hash
+from sigtrans.oracle import ReferenceOracle, _ast_signature, canonical_json_hash
 from sigtrans.probes import PROBES
 
 
@@ -79,22 +79,30 @@ def record_parity(parity_path: Path, engine_label: str, expected: int, observed:
 
 
 _ORACLE_BATCH: list[dict[str, Any]] = []
+_ORACLE_EVENT_HASHES: list[str] = []
 
 
 def _init_oracle_worker(batch: list[dict[str, Any]]) -> None:
-    global _ORACLE_BATCH
+    global _ORACLE_BATCH, _ORACLE_EVENT_HASHES
     _ORACLE_BATCH = batch
+    _ORACLE_EVENT_HASHES = [canonical_json_hash(ev) for ev in batch]
 
 
 def _eval_one_oracle(r: dict[str, Any]) -> dict[str, Any]:
+    import hashlib
+
     oracle = ReferenceOracle()
     sigma_rule = SigmaRule.from_yaml(r["yaml_text"])
+    r_h = canonical_json_hash(sigma_rule.to_dict())
+    ast_h = ""
+    if sigma_rule.detection and len(sigma_rule.detection.parsed_condition) == 1 and sigma_rule.detection.parsed_condition[0].parsed is not None:
+        ast_h = hashlib.sha256(_ast_signature(sigma_rule.detection.parsed_condition[0].parsed).encode("utf-8")).hexdigest()
     matched: list[str] = []
     reasons_by_ev: dict[str, list[str]] = {}
     status = "OK"
     err = ""
-    for ev in _ORACLE_BATCH:
-        res = oracle.evaluate_rule(sigma_rule, ev)
+    for ev, ev_h in zip(_ORACLE_BATCH, _ORACLE_EVENT_HASHES):
+        res = oracle.evaluate_rule(sigma_rule, ev, rule_hash=r_h, event_hash=ev_h, ast_hash=ast_h)
         if res.status in ("PARSE_ERROR", "UNSUPPORTED", "ERROR"):
             status = res.status
             err = res.detail

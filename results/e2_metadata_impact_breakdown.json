@@ -12,35 +12,80 @@
       "schema_covered": 51,
       "activated": 41,
       "strict_divergent": 9,
-      "divergent_pct_of_activated": 21.95
+      "divergent_pct_of_activated": 21.95,
+      "sqlite_activated": 40,
+      "sqlite_divergent": 9,
+      "sqlite_pct": 22.5,
+      "opensearch_ci_activated": 41,
+      "opensearch_ci_divergent": 0,
+      "opensearch_ci_pct": 0.0,
+      "splunk_activated": 41,
+      "splunk_divergent": 0,
+      "splunk_pct": 0.0
     },
     "high": {
       "all_corpus": 1426,
       "schema_covered": 1116,
       "activated": 707,
       "strict_divergent": 187,
-      "divergent_pct_of_activated": 26.45
+      "divergent_pct_of_activated": 26.45,
+      "sqlite_activated": 676,
+      "sqlite_divergent": 182,
+      "sqlite_pct": 26.92,
+      "opensearch_ci_activated": 702,
+      "opensearch_ci_divergent": 4,
+      "opensearch_ci_pct": 0.57,
+      "splunk_activated": 707,
+      "splunk_divergent": 3,
+      "splunk_pct": 0.42
     },
     "informational": {
       "all_corpus": 26,
       "schema_covered": 19,
       "activated": 18,
       "strict_divergent": 2,
-      "divergent_pct_of_activated": 11.11
+      "divergent_pct_of_activated": 11.11,
+      "sqlite_activated": 17,
+      "sqlite_divergent": 2,
+      "sqlite_pct": 11.76,
+      "opensearch_ci_activated": 18,
+      "opensearch_ci_divergent": 0,
+      "opensearch_ci_pct": 0.0,
+      "splunk_activated": 18,
+      "splunk_divergent": 0,
+      "splunk_pct": 0.0
     },
     "low": {
       "all_corpus": 275,
       "schema_covered": 182,
       "activated": 143,
       "strict_divergent": 46,
-      "divergent_pct_of_activated": 32.17
+      "divergent_pct_of_activated": 32.17,
+      "sqlite_activated": 138,
+      "sqlite_divergent": 43,
+      "sqlite_pct": 31.16,
+      "opensearch_ci_activated": 142,
+      "opensearch_ci_divergent": 1,
+      "opensearch_ci_pct": 0.7,
+      "splunk_activated": 143,
+      "splunk_divergent": 2,
+      "splunk_pct": 1.4
     },
     "medium": {
       "all_corpus": 1365,
       "schema_covered": 1025,
       "activated": 638,
       "strict_divergent": 216,
-      "divergent_pct_of_activated": 33.86
+      "divergent_pct_of_activated": 33.86,
+      "sqlite_activated": 613,
+      "sqlite_divergent": 210,
+      "sqlite_pct": 34.26,
+      "opensearch_ci_activated": 636,
+      "opensearch_ci_divergent": 1,
+      "opensearch_ci_pct": 0.16,
+      "splunk_activated": 638,
+      "splunk_divergent": 6,
+      "splunk_pct": 0.94
     }
   },
   "by_status": {

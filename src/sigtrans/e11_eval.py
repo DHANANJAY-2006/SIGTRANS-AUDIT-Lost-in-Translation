@@ -91,12 +91,12 @@ def evaluate_defense(
             is_div = (raw_eng, rkey) in div_by_eng_rule
             if is_div:
                 unsafe_checked += 1
-                if rep.status in ("WARN", "BLOCK"):
+                if rep.status in ("WARN", "BLOCK", "REWRITTEN"):
                     unsafe_flagged += 1
             else:
                 if oracle.get(rkey, {}).get("matched_ids"):
                     non_div_checked += 1
-                    if rep.status == "BLOCK":
+                    if rep.status in ("BLOCK", "REWRITTEN"):
                         latent_unsafe_flagged += 1
                     if is_clean_construct_rule:
                         safe_checked += 1

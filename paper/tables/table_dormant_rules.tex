@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering\footnotesize\renewcommand{\arraystretch}{1.12}
+\caption{Root Causes for the 846 Schema-Covered Rules Remaining Dormant During Single-Pass Synthesis (All 846 Executed Without Error in ReferenceOracle).}
+\label{tab:dormant_rules}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+Single-Pass AST Witness Synthesis Limitation & Rules & Share of Dormant & Share of Covered \\
+\midrule
+Single-pass overwrite on conjunctive |all same-field clauses & 399 & 47.2\% & 16.7\% \\
+Other conjunctive same-field overwrite or compound condition & 170 & 20.1\% & 7.1\% \\
+Negated filter clause overlap with synthesized payload & 165 & 19.5\% & 6.9\% \\
+Required field omitted across disjunctive AND-branch traversal & 87 & 10.3\% & 3.6\% \\
+Complex/multi-clause regex inversion mismatch & 25 & 3.0\% & 1.0\% \\
+\midrule
+\textbf{Total Dormant Rules} (Static-Scan Risky Constructs: 538 feature flags) & \textbf{846} & 100.0\% & 35.4\% \\
+\bottomrule
+\end{tabularx}
+\end{table}

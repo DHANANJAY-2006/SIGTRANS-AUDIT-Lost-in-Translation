@@ -18,6 +18,7 @@ import ipaddress
 import json
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Any
 
 from sigma.conditions import (
@@ -139,16 +140,10 @@ def _resolve_field(event: dict[str, Any], field_path: str) -> Any:
     return curr
 
 
-def _sigma_string_to_regex(
-    s: SigmaString, case_sensitive: bool, *, anchored: bool = True
-) -> re.Pattern[str]:
-    """Compile SigmaString (literals + SpecialChars wildcards) to Python regex.
-
-    Sigma wildcards match any characters including newlines (re.DOTALL).
-    Default Sigma strings are case-insensitive unless SigmaCasedString is used.
-    """
+@lru_cache(maxsize=65536)
+def _compile_sigma_regex_cached(parts_tuple: tuple[Any, ...], case_sensitive: bool, anchored: bool) -> re.Pattern[str]:
     parts: list[str] = ["^"] if anchored else []
-    for item in s.s:
+    for item in parts_tuple:
         if item == SpecialChars.WILDCARD_MULTI:
             parts.append(".*")
         elif item == SpecialChars.WILDCARD_SINGLE:
@@ -161,6 +156,22 @@ def _sigma_string_to_regex(
         parts.append("$")
     flags = re.DOTALL | (0 if case_sensitive else re.IGNORECASE)
     return re.compile("".join(parts), flags)
+
+
+@lru_cache(maxsize=16384)
+def _compile_pcre_cached(pattern: str, flags: int) -> re.Pattern[str]:
+    return re.compile(pattern, flags)
+
+
+def _sigma_string_to_regex(
+    s: SigmaString, case_sensitive: bool, *, anchored: bool = True
+) -> re.Pattern[str]:
+    """Compile SigmaString (literals + SpecialChars wildcards) to Python regex.
+
+    Sigma wildcards match any characters including newlines (re.DOTALL).
+    Default Sigma strings are case-insensitive unless SigmaCasedString is used.
+    """
+    return _compile_sigma_regex_cached(tuple(s.s), case_sensitive, anchored)
 
 
 def _iter_keyword_scalars(obj: Any) -> list[Any]:
@@ -211,6 +222,7 @@ class ReferenceOracle:
         *,
         rule_hash: str | None = None,
         event_hash: str | None = None,
+        ast_hash: str | None = None,
     ) -> OracleResult:
         """Evaluate a parsed SigmaRule against a single canonical event."""
         ev_h = event_hash or canonical_json_hash(event)
@@ -253,8 +265,7 @@ class ReferenceOracle:
                 detail="Condition AST is None",
             )
 
-        ast_sig = _ast_signature(cond_ast)
-        ast_h = hashlib.sha256(ast_sig.encode("utf-8")).hexdigest()
+        ast_h = ast_hash or hashlib.sha256(_ast_signature(cond_ast).encode("utf-8")).hexdigest()
         reasons: list[str] = []
 
         try:
@@ -500,7 +511,7 @@ class ReferenceOracle:
             for flag in expected.flags:
                 flags |= SigmaRegularExpression.sigma_to_python_flags[flag]
             try:
-                compiled = re.compile(str(expected.regexp), flags)
+                compiled = _compile_pcre_cached(str(expected.regexp), flags)
             except re.error as exc:
                 raise _RegexError(str(exc)) from exc
             return compiled.search(str(actual)) is not None

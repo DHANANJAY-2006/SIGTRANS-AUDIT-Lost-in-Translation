@@ -8,11 +8,11 @@
     "sqlite": "TEXT column, = (binary case-sensitive) vs LIKE ESCAPE '\\' (ASCII case-insensitive)"
   },
   "prevalence_2393_rule_corpus": {
-    "sqlite_case_sensitivity_real_rules": 411,
+    "sqlite_case_sensitivity_real_rules": 410,
     "opensearch_strict_no_normalizer_real_rules": 1316,
     "opensearch_default_dynamic_real_rules": 1282,
-    "splunk_wildcard_token_boundary_real_rules": 1,
-    "splunk_keyword_escaping_real_rules": 4
+    "splunk_wildcard_token_boundary_real_rules": 7,
+    "splunk_keyword_escaping_real_rules": 1
   },
   "slash_backslash_and_boundary_probes": [
     {
@@ -34,160 +34,6 @@
       "primary_root_cause": "Class B",
       "secondary_class": "case_unicode",
       "sample_event_id": "ev_full_0047",
-      "oracle_reasons": [
-        "MATCH"
-      ]
-    },
-    {
-      "engine": "sqlite",
-      "rule_key": "probe_e7_cidr_12",
-      "title": "CIDR 172.16.0.0/12",
-      "source": "probe",
-      "strata": [
-        "E7",
-        "cidr_non_octet_boundary"
-      ],
-      "fn_count": 0,
-      "fp_count": 1,
-      "fn_ids": [],
-      "fp_ids": [
-        "ev_full_0062"
-      ],
-      "compiled_query": "SELECT * FROM logs WHERE DestinationIp LIKE '172.16.%' ESCAPE '\\' OR DestinationIp LIKE '172.17.%' ESCAPE '\\' OR DestinationIp LIKE '172.18.%' ESCAPE '\\' OR DestinationIp LIKE '172.19.%' ESCAPE '\\' OR DestinationIp LIKE '172.20.%' ESCAPE '\\' OR DestinationIp LIKE '172.21.%' ESCAPE '\\' OR DestinationIp LIKE '172.22.%' ESCAPE '\\' OR DestinationIp LIKE '172.23.%' ESCAPE '\\' OR DestinationIp LIKE '172.24.%' ESCAPE '\\' OR DestinationIp LIKE '172.25.%' ESCAPE '\\' OR DestinationIp LIKE '172.26.%' ESCAPE '\\' OR DestinationIp LIKE '172.27.%' ESCAPE '\\' OR DestinationIp LIKE '172.28.%' ESCAPE '\\' OR DestinationIp LIKE '172.29.%' ESCAPE '\\' OR DestinationIp LIKE '172.30.%' ESCAPE '\\' OR DestinationIp LIKE '172.31.%' ESCAPE '\\'",
-      "primary_root_cause": "Class A",
-      "secondary_class": "escaping_backslash",
-      "sample_event_id": "ev_full_0062",
-      "oracle_reasons": []
-    },
-    {
-      "engine": "sqlite",
-      "rule_key": "probe_e7_fieldref",
-      "title": "Image equals ParentImage",
-      "source": "probe",
-      "strata": [
-        "E7",
-        "fieldref_eq"
-      ],
-      "fn_count": 1,
-      "fp_count": 0,
-      "fn_ids": [
-        "ev_full_0075"
-      ],
-      "fp_ids": [],
-      "compiled_query": "SELECT * FROM logs WHERE Image=ParentImage",
-      "primary_root_cause": "Class A",
-      "secondary_class": "escaping_backslash",
-      "sample_event_id": "ev_full_0075",
-      "oracle_reasons": [
-        "MATCH"
-      ]
-    },
-    {
-      "engine": "opensearch_ci",
-      "rule_key": "probe_e7_cidr_12",
-      "title": "CIDR 172.16.0.0/12",
-      "source": "probe",
-      "strata": [
-        "E7",
-        "cidr_non_octet_boundary"
-      ],
-      "fn_count": 1,
-      "fp_count": 0,
-      "fn_ids": [
-        "ev_full_0059"
-      ],
-      "fp_ids": [],
-      "compiled_query": {
-        "query": {
-          "bool": {
-            "must": [
-              {
-                "query_string": {
-                  "query": "DestinationIp:172.16.0.0\\/12",
-                  "analyze_wildcard": true
-                }
-              }
-            ]
-          }
-        }
-      },
-      "primary_root_cause": "Class A",
-      "secondary_class": "escaping_backslash",
-      "sample_event_id": "ev_full_0059",
-      "oracle_reasons": [
-        "MATCH"
-      ]
-    },
-    {
-      "engine": "opensearch_ci",
-      "rule_key": "probe_e7_cidr_20",
-      "title": "CIDR 10.10.16.0/20",
-      "source": "probe",
-      "strata": [
-        "E7",
-        "cidr_20_non_octet"
-      ],
-      "fn_count": 1,
-      "fp_count": 0,
-      "fn_ids": [
-        "ev_full_0061"
-      ],
-      "fp_ids": [],
-      "compiled_query": {
-        "query": {
-          "bool": {
-            "must": [
-              {
-                "query_string": {
-                  "query": "DestinationIp:10.10.16.0\\/20",
-                  "analyze_wildcard": true
-                }
-              }
-            ]
-          }
-        }
-      },
-      "primary_root_cause": "Class A",
-      "secondary_class": "escaping_backslash",
-      "sample_event_id": "ev_full_0061",
-      "oracle_reasons": [
-        "MATCH"
-      ]
-    },
-    {
-      "engine": "opensearch_ci",
-      "rule_key": "probe_e7_cidr_24",
-      "title": "CIDR 192.168.1.0/24",
-      "source": "probe",
-      "strata": [
-        "E7",
-        "cidr_24"
-      ],
-      "fn_count": 3,
-      "fp_count": 0,
-      "fn_ids": [
-        "ev_full_0060",
-        "ev_full_0061",
-        "ev_full_0062"
-      ],
-      "fp_ids": [],
-      "compiled_query": {
-        "query": {
-          "bool": {
-            "must": [
-              {
-                "query_string": {
-                  "query": "SourceIp:192.168.1.0\\/24",
-                  "analyze_wildcard": true
-                }
-              }
-            ]
-          }
-        }
-      },
-      "primary_root_cause": "Class A",
-      "secondary_class": "escaping_backslash",
-      "sample_event_id": "ev_full_0060",
       "oracle_reasons": [
         "MATCH"
       ]
@@ -226,8 +72,8 @@
           }
         }
       },
-      "primary_root_cause": "Class A",
-      "secondary_class": "escaping_backslash",
+      "primary_root_cause": "Class B",
+      "secondary_class": "case_sensitivity",
       "sample_event_id": "ev_full_0735",
       "oracle_reasons": [
         "MATCH"
@@ -263,7 +109,7 @@
         }
       },
       "primary_root_cause": "Class B",
-      "secondary_class": "case_unicode",
+      "secondary_class": "case_sensitivity",
       "sample_event_id": "ev_full_0046",
       "oracle_reasons": [
         "MATCH"
@@ -299,118 +145,8 @@
         }
       },
       "primary_root_cause": "Class B",
-      "secondary_class": "case_unicode",
+      "secondary_class": "case_sensitivity",
       "sample_event_id": "ev_full_0047",
-      "oracle_reasons": [
-        "MATCH"
-      ]
-    },
-    {
-      "engine": "opensearch_strict",
-      "rule_key": "probe_e7_cidr_12",
-      "title": "CIDR 172.16.0.0/12",
-      "source": "probe",
-      "strata": [
-        "E7",
-        "cidr_non_octet_boundary"
-      ],
-      "fn_count": 1,
-      "fp_count": 0,
-      "fn_ids": [
-        "ev_full_0059"
-      ],
-      "fp_ids": [],
-      "compiled_query": {
-        "query": {
-          "bool": {
-            "must": [
-              {
-                "query_string": {
-                  "query": "DestinationIp:172.16.0.0\\/12",
-                  "analyze_wildcard": true
-                }
-              }
-            ]
-          }
-        }
-      },
-      "primary_root_cause": "Class A",
-      "secondary_class": "escaping_backslash",
-      "sample_event_id": "ev_full_0059",
-      "oracle_reasons": [
-        "MATCH"
-      ]
-    },
-    {
-      "engine": "opensearch_strict",
-      "rule_key": "probe_e7_cidr_20",
-      "title": "CIDR 10.10.16.0/20",
-      "source": "probe",
-      "strata": [
-        "E7",
-        "cidr_20_non_octet"
-      ],
-      "fn_count": 1,
-      "fp_count": 0,
-      "fn_ids": [
-        "ev_full_0061"
-      ],
-      "fp_ids": [],
-      "compiled_query": {
-        "query": {
-          "bool": {
-            "must": [
-              {
-                "query_string": {
-                  "query": "DestinationIp:10.10.16.0\\/20",
-                  "analyze_wildcard": true
-                }
-              }
-            ]
-          }
-        }
-      },
-      "primary_root_cause": "Class A",
-      "secondary_class": "escaping_backslash",
-      "sample_event_id": "ev_full_0061",
-      "oracle_reasons": [
-        "MATCH"
-      ]
-    },
-    {
-      "engine": "opensearch_strict",
-      "rule_key": "probe_e7_cidr_24",
-      "title": "CIDR 192.168.1.0/24",
-      "source": "probe",
-      "strata": [
-        "E7",
-        "cidr_24"
-      ],
-      "fn_count": 3,
-      "fp_count": 0,
-      "fn_ids": [
-        "ev_full_0060",
-        "ev_full_0061",
-        "ev_full_0062"
-      ],
-      "fp_ids": [],
-      "compiled_query": {
-        "query": {
-          "bool": {
-            "must": [
-              {
-                "query_string": {
-                  "query": "SourceIp:192.168.1.0\\/24",
-                  "analyze_wildcard": true
-                }
-              }
-            ]
-          }
-        }
-      },
-      "primary_root_cause": "Class A",
-      "secondary_class": "escaping_backslash",
-      "sample_event_id": "ev_full_0060",
       "oracle_reasons": [
         "MATCH"
       ]
@@ -448,8 +184,8 @@
           }
         }
       },
-      "primary_root_cause": "Class C",
-      "secondary_class": "array_semantics",
+      "primary_root_cause": "Class B",
+      "secondary_class": "analyzer_tokenization",
       "sample_event_id": "ev_full_0000",
       "oracle_reasons": [
         "MATCH"
@@ -487,8 +223,8 @@
           }
         }
       },
-      "primary_root_cause": "Class C",
-      "secondary_class": "array_semantics",
+      "primary_root_cause": "Class B",
+      "secondary_class": "analyzer_tokenization",
       "sample_event_id": "ev_full_0020",
       "oracle_reasons": [
         "MATCH"
@@ -523,8 +259,8 @@
           }
         }
       },
-      "primary_root_cause": "Class A",
-      "secondary_class": "escaping_backslash",
+      "primary_root_cause": "Class B",
+      "secondary_class": "analyzer_tokenization",
       "sample_event_id": "ev_full_0044",
       "oracle_reasons": [
         "MATCH"
@@ -560,7 +296,7 @@
         }
       },
       "primary_root_cause": "Class B",
-      "secondary_class": "wildcard_newline",
+      "secondary_class": "analyzer_tokenization",
       "sample_event_id": "ev_full_0040",
       "oracle_reasons": [
         "MATCH"
@@ -604,155 +340,9 @@
           }
         }
       },
-      "primary_root_cause": "Class C",
-      "secondary_class": "array_semantics",
+      "primary_root_cause": "Class B",
+      "secondary_class": "case_sensitivity",
       "sample_event_id": "ev_full_0000",
-      "oracle_reasons": [
-        "MATCH"
-      ]
-    },
-    {
-      "engine": "opensearch_default",
-      "rule_key": "probe_e7_cidr_12",
-      "title": "CIDR 172.16.0.0/12",
-      "source": "probe",
-      "strata": [
-        "E7",
-        "cidr_non_octet_boundary"
-      ],
-      "fn_count": 1,
-      "fp_count": 0,
-      "fn_ids": [
-        "ev_full_0059"
-      ],
-      "fp_ids": [],
-      "compiled_query": {
-        "query": {
-          "bool": {
-            "must": [
-              {
-                "query_string": {
-                  "query": "DestinationIp:172.16.0.0\\/12",
-                  "analyze_wildcard": true
-                }
-              }
-            ]
-          }
-        }
-      },
-      "primary_root_cause": "Class A",
-      "secondary_class": "escaping_backslash",
-      "sample_event_id": "ev_full_0059",
-      "oracle_reasons": [
-        "MATCH"
-      ]
-    },
-    {
-      "engine": "opensearch_default",
-      "rule_key": "probe_e7_cidr_20",
-      "title": "CIDR 10.10.16.0/20",
-      "source": "probe",
-      "strata": [
-        "E7",
-        "cidr_20_non_octet"
-      ],
-      "fn_count": 1,
-      "fp_count": 0,
-      "fn_ids": [
-        "ev_full_0061"
-      ],
-      "fp_ids": [],
-      "compiled_query": {
-        "query": {
-          "bool": {
-            "must": [
-              {
-                "query_string": {
-                  "query": "DestinationIp:10.10.16.0\\/20",
-                  "analyze_wildcard": true
-                }
-              }
-            ]
-          }
-        }
-      },
-      "primary_root_cause": "Class A",
-      "secondary_class": "escaping_backslash",
-      "sample_event_id": "ev_full_0061",
-      "oracle_reasons": [
-        "MATCH"
-      ]
-    },
-    {
-      "engine": "opensearch_default",
-      "rule_key": "probe_e7_cidr_24",
-      "title": "CIDR 192.168.1.0/24",
-      "source": "probe",
-      "strata": [
-        "E7",
-        "cidr_24"
-      ],
-      "fn_count": 3,
-      "fp_count": 0,
-      "fn_ids": [
-        "ev_full_0060",
-        "ev_full_0061",
-        "ev_full_0062"
-      ],
-      "fp_ids": [],
-      "compiled_query": {
-        "query": {
-          "bool": {
-            "must": [
-              {
-                "query_string": {
-                  "query": "SourceIp:192.168.1.0\\/24",
-                  "analyze_wildcard": true
-                }
-              }
-            ]
-          }
-        }
-      },
-      "primary_root_cause": "Class A",
-      "secondary_class": "escaping_backslash",
-      "sample_event_id": "ev_full_0060",
-      "oracle_reasons": [
-        "MATCH"
-      ]
-    },
-    {
-      "engine": "opensearch_default",
-      "rule_key": "probe_e7_base64_contains",
-      "title": "Base64 + contains pipe modifier",
-      "source": "probe",
-      "strata": [
-        "E7",
-        "base64_contains"
-      ],
-      "fn_count": 1,
-      "fp_count": 0,
-      "fn_ids": [
-        "ev_full_0064"
-      ],
-      "fp_ids": [],
-      "compiled_query": {
-        "query": {
-          "bool": {
-            "must": [
-              {
-                "query_string": {
-                  "query": "CommandLine:*SW52b2tlLUV4cHJlc3Npb24\\=*",
-                  "analyze_wildcard": true
-                }
-              }
-            ]
-          }
-        }
-      },
-      "primary_root_cause": "Class A",
-      "secondary_class": "escaping_backslash",
-      "sample_event_id": "ev_full_0064",
       "oracle_reasons": [
         "MATCH"
       ]
@@ -774,31 +364,8 @@
       "fp_ids": [],
       "compiled_query": "search index=sigtrans sourcetype=\"sigtrans:canonical\" (CommandLine=\"*istanbul.exe*\")  | table event_id",
       "primary_root_cause": "Class B",
-      "secondary_class": "case_unicode",
+      "secondary_class": "wildcard_token_boundary",
       "sample_event_id": "ev_full_0047",
-      "oracle_reasons": [
-        "MATCH"
-      ]
-    },
-    {
-      "engine": "splunk",
-      "rule_key": "probe_e7_fieldref",
-      "title": "Image equals ParentImage",
-      "source": "probe",
-      "strata": [
-        "E7",
-        "fieldref_eq"
-      ],
-      "fn_count": 1,
-      "fp_count": 0,
-      "fn_ids": [
-        "ev_full_0075"
-      ],
-      "fp_ids": [],
-      "compiled_query": "search index=sigtrans sourcetype=\"sigtrans:canonical\" (*) | where 'Image'='ParentImage' | table event_id",
-      "primary_root_cause": "Class A",
-      "secondary_class": "escaping_backslash",
-      "sample_event_id": "ev_full_0075",
       "oracle_reasons": [
         "MATCH"
       ]

@@ -90,29 +90,55 @@ def normalize_sysmon_export(
     return out, raw_sha
 
 
-def normalize_auditd_text(audit_log_path: Path, schema_fields: dict[str, Any]) -> tuple[list[dict[str, Any]], str]:
+def _decode_proctitle(raw_pt: str) -> str:
+    val = raw_pt.strip()
+    if val.startswith('"') and val.endswith('"') and len(val) >= 2:
+        return val[1:-1].strip()
+    if len(val) >= 4 and len(val) % 2 == 0 and re.fullmatch(r"[0-9a-fA-F]+", val):
+        try:
+            decoded = bytes.fromhex(val).replace(b"\x00", b" ").decode("utf-8", errors="replace").strip()
+            if decoded:
+                return decoded
+        except ValueError:
+            pass
+    return val
+
+
+def normalize_auditd_text(
+    audit_log_path: Path,
+    schema_fields: dict[str, Any],
+    *,
+    id_prefix: str = "e9_lnx",
+) -> tuple[list[dict[str, Any]], str]:
     """Normalize Linux auditd / AUOMS_EXECVE records grouped by audit message ID."""
+    from datetime import datetime, timezone
+
     raw_bytes = audit_log_path.read_bytes()
     raw_sha = hashlib.sha256(raw_bytes).hexdigest()
     grouped: dict[str, dict[str, Any]] = {}
     order: list[str] = []
     for idx, line in enumerate(raw_bytes.decode("utf-8", errors="replace").splitlines()):
-        if "type=EXECVE" not in line and "type=SYSCALL" not in line and "type=AUOMS_EXECVE" not in line:
+        if not any(t in line for t in ("type=EXECVE", "type=SYSCALL", "type=AUOMS_EXECVE", "type=PROCTITLE")):
             continue
         m_id = re.search(r"(?:msg=)?audit\(([^)]+)\)", line)
         key = m_id.group(1) if m_id else str(idx)
         if key not in grouped:
             order.append(key)
+            ts_iso = "2022-05-11T18:10:21Z" if "AUOMS_EXECVE" in line else "2020-11-10T07:48:12Z"
+            if m_id:
+                try:
+                    epoch_s = float(m_id.group(1).split(":")[0])
+                    ts_iso = datetime.fromtimestamp(epoch_s, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                except (ValueError, OSError):
+                    pass
             grouped[key] = {
-                "event_id": f"e9_lnx_{len(order) - 1:04d}",
-                "event_ts": "2022-05-11T18:10:21Z" if "AUOMS_EXECVE" in line else "2020-11-10T07:48:12Z",
-                "type": "EXECVE",
+                "event_id": f"{id_prefix}_{len(order) - 1:04d}",
+                "event_ts": ts_iso,
+                "type": "SYSCALL",
             }
         ev = grouped[key]
         if "type=EXECVE" in line or "type=AUOMS_EXECVE" in line:
             ev["type"] = "EXECVE"
-        elif ev.get("type") is None:
-            ev["type"] = "SYSCALL"
         for m in re.finditer(r'\b(a0|a1|exe|comm)="([^"]+)"', line):
             k, val = m.group(1), m.group(2)
             if k == "exe":
@@ -121,10 +147,15 @@ def normalize_auditd_text(audit_log_path: Path, schema_fields: dict[str, Any]) -
                 ev[k] = val
         m_pt = re.search(r"\bproctitle=(.*?)(?:\s+redactors=|$)", line)
         if m_pt and "CommandLine" not in ev and m_pt.group(1).strip():
-            ev["CommandLine"] = m_pt.group(1).strip()
+            decoded = _decode_proctitle(m_pt.group(1))
+            if decoded:
+                ev["CommandLine"] = decoded
     out: list[dict[str, Any]] = []
     for key in order:
         ev = grouped[key]
+        # Skip noise syscall-only records with no Image and no CommandLine
+        if "Image" not in ev and "CommandLine" not in ev and "a0" not in ev:
+            continue
         validate_event_against_schema(ev, schema_fields)
         out.append(ev)
     return out, raw_sha
@@ -138,28 +169,65 @@ def build_canonical_e9_batch(
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
     schema_fields = schema["fields"]
     events: list[dict[str, Any]] = []
+    event_sources: dict[str, dict[str, Any]] = {}
     win_sha = ""
     lnx_sha = ""
     lnx_sys_sha = ""
     win_count = 0
     lnx_count = 0
     lnx_sys_count = 0
+    bench_hashes: dict[str, str] = {}
+    bench_count = 0
 
     win_sysmon = telemetry_root / "windows" / "sysmon_raw.json"
     if win_sysmon.exists():
         w_evs, win_sha = normalize_sysmon_export(win_sysmon, schema_fields, id_prefix="e9_win")
+        for ev in w_evs:
+            event_sources[ev["event_id"]] = {
+                "product": "windows",
+                "stream": "win_sysmon",
+                "EventID": ev.get("EventID"),
+                "Provider_Name": ev.get("Provider_Name"),
+            }
         events.extend(w_evs)
         win_count = len(w_evs)
 
     lnx_audit = telemetry_root / "linux" / "audit_raw.log"
     if lnx_audit.exists():
-        l_evs, lnx_sha = normalize_auditd_text(lnx_audit, schema_fields)
+        l_evs, lnx_sha = normalize_auditd_text(lnx_audit, schema_fields, id_prefix="e9_lnx")
+        for ev in l_evs:
+            event_sources[ev["event_id"]] = {
+                "product": "linux",
+                "stream": "lnx_auditd",
+                "type": ev.get("type"),
+            }
         events.extend(l_evs)
         lnx_count = len(l_evs)
+
+    bench_dir = telemetry_root / "linux" / "auditlogsbench"
+    if bench_dir.exists():
+        for b_idx, log_file in enumerate(sorted(bench_dir.glob("*.log"))):
+            b_evs, b_sha = normalize_auditd_text(log_file, schema_fields, id_prefix=f"e9_ab{b_idx}")
+            for ev in b_evs:
+                event_sources[ev["event_id"]] = {
+                    "product": "linux",
+                    "stream": "lnx_auditd",
+                    "type": ev.get("type"),
+                    "dataset": log_file.name,
+                }
+            events.extend(b_evs)
+            bench_hashes[log_file.name] = b_sha
+            bench_count += len(b_evs)
 
     lnx_sysmon = telemetry_root / "linux" / "linux_sysmon_raw.json"
     if lnx_sysmon.exists():
         ls_evs, lnx_sys_sha = normalize_sysmon_export(lnx_sysmon, schema_fields, id_prefix="e9_lnxsys")
+        for ev in ls_evs:
+            event_sources[ev["event_id"]] = {
+                "product": "linux",
+                "stream": "lnx_sysmon",
+                "EventID": ev.get("EventID"),
+            }
         events.extend(ls_evs)
         lnx_sys_count = len(ls_evs)
 
@@ -167,15 +235,21 @@ def build_canonical_e9_batch(
         "\n".join(json.dumps(ev, ensure_ascii=False) for ev in events) + "\n",
         encoding="utf-8",
     )
+    sources_path = out_batch_path.parent / "e9_event_sources.json"
+    sources_path.write_text(json.dumps(event_sources, indent=2), encoding="utf-8")
     return {
         "windows_events": win_count,
         "windows_sysmon_sha256": win_sha,
-        "linux_auditd_events": lnx_count,
+        "linux_otrf_auditd_events": lnx_count,
         "linux_auditd_sha256": lnx_sha,
+        "linux_auditlogsbench_events": bench_count,
+        "linux_auditlogsbench_sha256": bench_hashes,
         "linux_sysmon_events": lnx_sys_count,
         "linux_sysmon_sha256": lnx_sys_sha,
+        "total_linux_events": lnx_count + bench_count + lnx_sys_count,
         "total_canonical_events": len(events),
         "out_batch_path": str(out_batch_path),
+        "sources_path": str(sources_path),
     }
 
 

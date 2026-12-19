@@ -95,6 +95,16 @@
     "linux/linux_sysmon_raw.json": {
       "event_count": 76,
       "sha256": "f566cabfe0eaba866bad0e185ec081f4a9652522443bbe2ff6fea9145c5c2b3e"
+    },
+    "linux/auditlogsbench": {
+      "source_repository": "https://github.com/aanand300/auditlogsbench",
+      "pinned_commit": "369ad441f2876245d0db19990c77ccbcb74a0a3a",
+      "event_count": 2030,
+      "files": {
+        "attack_linux_scenario2.log": "aa61559652b7e428f2f0fd39a8bfefb4bf09991df1b067f7980dbbbd3300ba24",
+        "attack_linux_scenario3.log": "1296690c6fb7d6d680783b60652e5de03f055a340283092ae2a8acaee78510d5",
+        "persistence_scenario1.log": "a101c6d79f82ca0ce6ab00803f9d50b94e1c2fc95ab00c33c6fa2917e272e5d0"
+      }
     }
   }
 }

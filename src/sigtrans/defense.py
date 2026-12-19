@@ -10,8 +10,11 @@ Important claim discipline (Section 28):
 from __future__ import annotations
 
 import ipaddress
+import json
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from sigma.conditions import (
@@ -34,6 +37,19 @@ from sigma.types import (
 )
 
 from sigtrans.corpus import FIXED_TS
+
+
+@lru_cache(maxsize=1)
+def _schema_boolean_fields() -> frozenset[str]:
+    """Load boolean field names dynamically from the frozen canonical schema."""
+    schema_path = Path("schema/canonical_schema_v1.json")
+    if not schema_path.exists():
+        return frozenset({"Initiated"})
+    fields = json.loads(schema_path.read_text(encoding="utf-8")).get("fields", {})
+    return frozenset(k for k, v in fields.items() if isinstance(v, dict) and v.get("type") == "boolean")
+
+
+_SPLUNK_MAJOR_BREAKER_IN_RE = re.compile(r"\*[-/:=\\,;][A-Za-z0-9_]{2,}\*[A-Za-z0-9_]{2,}")
 
 
 @dataclass(frozen=True)
@@ -61,7 +77,7 @@ class VerificationReport:
     rule_title: str
     engine: str
     policy_mode: str
-    status: str  # SAFE | WARN | BLOCK
+    status: str  # SAFE | WARN | REWRITTEN | BLOCK
     findings: list[WarningFinding] = field(default_factory=list)
     rewrites: list[BoundedRewrite] = field(default_factory=list)
 
@@ -97,6 +113,8 @@ def verify_and_rewrite(
 
     ast = rule.detection.parsed_condition[0].parsed
     seen_codes: set[tuple[str, str | None]] = set()
+    mitigated_high_findings: set[tuple[str, str | None]] = set()
+    schema_bool_fields = _schema_boolean_fields()
 
     def add_finding(code: str, sev: str, fld: str | None, msg: str, ce: dict[str, Any] | None = None) -> None:
         key = (code, fld)
@@ -110,6 +128,13 @@ def verify_and_rewrite(
             "HIGH",
             "_raw",
             "Splunk backend emitted '| rex field=_raw' for keyword/wildcard rule, which depends on raw JSON serialization and escaping.",
+        )
+    if engine == "splunk" and "| rex field=" in current_query and ".*" in current_query and "(?s)" not in current_query:
+        add_finding(
+            "W_REGEX_DOT_NEWLINE",
+            "MEDIUM",
+            None,
+            "Splunk '| rex' compiles wildcard '.*' as regex dot without (?s), excluding newline characters.",
         )
 
     for kind, fld, val, in_not in _walk_ast(ast):
@@ -158,6 +183,7 @@ def verify_and_rewrite(
                             action="REWRITTEN",
                         )
                     )
+                    mitigated_high_findings.add(("W_SPLUNK_NEGATED_NULL_MATCH", fld))
                     current_query = rewritten
 
         # 2. Explicit null check
@@ -199,19 +225,22 @@ def verify_and_rewrite(
                         action="REWRITTEN",
                     )
                 )
+                mitigated_high_findings.add(("W_SQLITE_NEGATION_THREE_VALUED", fld))
                 current_query = rewritten
 
-        # 4. Splunk IN (...) multi-wildcard limitation (advisory WARN; rarely causes false blocks)
+        # 4. Splunk IN (...) multi-wildcard major-breaker boundary hazard
         if engine == "splunk" and isinstance(val, SigmaString):
             if val.s.count(SpecialChars.WILDCARD_MULTI) >= 2 and f"{fld} IN (" in current_query:
-                ce = {"event_id": "ce_spl_in", "event_ts": FIXED_TS, fld: "arg_a_arg_b"}
-                add_finding(
-                    "W_SPLUNK_IN_MULTI_WILDCARD",
-                    "MEDIUM",
-                    fld,
-                    f"Splunk '{fld} IN (...)' with multiple '*' wildcards can miss substring matches across token boundaries.",
-                    ce,
-                )
+                in_match = re.search(rf"\b{re.escape(fld or '')}\s+IN\s*\(([^)]+)\)", current_query)
+                if in_match and any(_SPLUNK_MAJOR_BREAKER_IN_RE.search(it) for it in re.findall(r'"([^"]*)"', in_match.group(1))):
+                    ce = {"event_id": "ce_spl_in", "event_ts": FIXED_TS, fld: "flag -Properties Target"}
+                    add_finding(
+                        "W_SPLUNK_IN_MULTI_WILDCARD",
+                        "MEDIUM",
+                        fld,
+                        f"Splunk '{fld} IN (...)' crosses major-breaker delimiters between multi-character wildcard tokens.",
+                        ce,
+                    )
 
         # 5. Array null semantics
         if fld in ("Tags", "CommandArgs") and isinstance(val, SigmaNull):
@@ -237,7 +266,7 @@ def verify_and_rewrite(
                         f"SQLite '=' on '{fld}' is case-sensitive (and mismatches integer booleans), whereas Sigma default strings are case-insensitive.",
                         ce,
                     )
-                    if plain.lower() in ("true", "false") and fld in ("Initiated", "Signed"):
+                    if plain.lower() in ("true", "false") and fld in schema_bool_fields:
                         num_val = "1" if plain.lower() == "true" else "0"
                         rewritten = pat_eq.sub(
                             rf"({fld}={num_val} OR LOWER({fld})=LOWER('\1'))",
@@ -261,6 +290,7 @@ def verify_and_rewrite(
                             action="REWRITTEN",
                         )
                     )
+                    mitigated_high_findings.add(("W_SQLITE_EXACT_CASE_SENSITIVE", fld))
                     current_query = rewritten
 
         # 7. OpenSearch analyzer tokenization when default dynamic mapping is possible
@@ -287,6 +317,7 @@ def verify_and_rewrite(
                             action="REWRITTEN",
                         )
                     )
+                    mitigated_high_findings.add(("W_OPENSEARCH_ANALYZER_TOKENIZATION", fld))
                     current_query = rewritten
 
         # 8. Regex dialect & escaping & case-normalizer hazards
@@ -395,13 +426,18 @@ def verify_and_rewrite(
                     )
                 )
 
-    high_count = sum(1 for f in findings if f.severity == "HIGH")
+    unresolved_high = sum(
+        1 for f in findings if f.severity == "HIGH" and (f.code, f.field) not in mitigated_high_findings
+    )
     has_refusal = any(r.action == "REFUSED_UNFAITHFUL" for r in rewrites)
+    has_rewrite = any(r.action == "REWRITTEN" for r in rewrites)
 
     if not findings:
         status = "SAFE"
-    elif policy_mode == "block" and (high_count > 0 or has_refusal):
+    elif policy_mode == "block" and (unresolved_high > 0 or has_refusal):
         status = "BLOCK"
+    elif policy_mode == "block" and has_rewrite:
+        status = "REWRITTEN"
     else:
         status = "WARN"
 

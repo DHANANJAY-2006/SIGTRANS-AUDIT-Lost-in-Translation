@@ -1,0 +1,16 @@
+{
+  "synthetic_unseen_mutated_eval": {
+    "unsafe_total": 14,
+    "unsafe_flagged": 14,
+    "unsafe_detection_pct": 100.0,
+    "clean_safe_total": 10,
+    "clean_safe_passed": 10,
+    "clean_safe_false_alarm_pct": 0.0
+  },
+  "corpus_family_split": {
+    "process_creation_pairs": 293,
+    "process_creation_flagged": 293,
+    "non_process_creation_pairs": 170,
+    "non_process_creation_flagged": 170
+  }
+}

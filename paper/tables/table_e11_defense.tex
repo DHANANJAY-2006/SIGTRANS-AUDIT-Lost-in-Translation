@@ -1,19 +1,20 @@
 \begin{table}[t]
 \centering\footnotesize\renewcommand{\arraystretch}{1.12}
-\caption{Pre-Deployment Verification Recall, Bounded Rewrite Efficacy, Full \texttt{.keyword} Sweep, and Live Latency Benchmarks ($N{=}10$ Repetitions).}
+\caption{Pre-Deployment Verification Coverage, Held-Out/Mutated Generalization, Bounded Rewrites, Exhaustive \texttt{.keyword} Sweep, and Live Query Latency ($N{=}10$ Repetitions).}
 \label{tab:e11_defense}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xr@{}}
 \toprule
 Evaluation Metric & Measured Value \\
 \midrule
-Unsafe strict real pairs flagged (recall) & 463/463 (100.00\%) \\
-Activated clean pairs false-blocked (\texttt{block} / \texttt{warn}) & 120/3,920 (3.06\%) / 0 (0.00\%) \\
-SQLite divergent rules eliminated (0 residual) & 446/446 (100.00\%) \\
-OpenSearch \texttt{.keyword} error reduced (all 1,280) & 1,114/1,280 (87.03\%) \\
-OpenSearch \texttt{.keyword} exact zero error (no CI) & 119/1,280 (9.30\%) \\
+Audit-set unsafe strict pairs flagged (in-sample) & 463/463 (100.00\%) \\
+Unseen synthetic mutated rules detected / clean false-alarm & 14/14 (100.0\%) / 0.0\% \\
+Activated clean pairs false-blocked (\texttt{block} / \texttt{warn}) & 0/3,920 (0.00\%) / 0 (0.00\%) \\
+SQLite divergent rules eliminated (0 residual via \texttt{REWRITTEN}) & 446/446 (100.00\%) \\
+OpenSearch \texttt{.keyword} error reduced (all 1,280 rules) & 1,114/1,280 (87.03\%) \\
+OpenSearch \texttt{.keyword} exact zero error (without CI) & 119/1,280 (9.30\%) \\
 OpenSearch \texttt{ip}-mapped CIDR rewrite fixed & 3/3 (100.00\%) \\
 Splunk null/IN bounded rewrite error-reduced & 3/4 (75.00\%) \\
-CI static verifier latency (med / p95 / p99) & 0.053 / 0.191 / 0.434 ms \\
+CI check latency: audit-set / full 2,393-rule sweep (med.) & 0.056 ms / 0.052 ms \\
 OpenSearch CIDR latency orig / rew (med.) & 3.206 / 3.490 ms \\
 OpenSearch \texttt{.keyword} sweep orig / rew (med.) & 4.609 / 4.823 ms \\
 Splunk live latency orig / rew (med.) & 94.21 / 90.01 ms \\

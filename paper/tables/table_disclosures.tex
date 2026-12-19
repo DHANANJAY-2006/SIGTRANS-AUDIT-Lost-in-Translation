@@ -1,17 +1,20 @@
 \begin{table}[t]
 \centering\footnotesize\renewcommand{\arraystretch}{1.15}
-\caption{E10 Responsible Disclosure Packages Submitted Live on GitHub (2026-12-19T08:54Z, Account \texttt{DHANANJAY-2006}; Automated Unit Reproducers in Suite).}
+\caption{Responsible Disclosure Tickets Submitted on GitHub (Account \texttt{DHANANJAY-2006}) and Complete Reconciliation of All 463 Strict Divergent Rule--Backend Pairs.}
 \label{tab:disclosures}
 \begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}Xrl@{}}
 \toprule
-ID & Target Component & Defect or Specification Gap Summary & Pairs & Issue \\
+ID & Target Component & Defect or Specification Gap Summary & Pairs & Reference \\
 \midrule
-\texttt{DISC-01} & \texttt{pySigma-backend-sqlite} & Binary case-sensitive \texttt{=} emitted for backslash-free exact strings vs.\ \texttt{LIKE} (Class~A) & 411 & \texttt{\#24} \\
-\texttt{DISC-02} & \texttt{pySigma-backend-opensearch} & Lucene regex passes PCRE shorthands (\texttt{\textbackslash s}, \texttt{\textbackslash d}, \texttt{\textbackslash w}) verbatim as literals (Class~A/B) & 4 & \texttt{\#126} \\
+\texttt{DISC-01} & \texttt{pySigma-backend-sqlite} & Binary case-sensitive \texttt{=} emitted for backslash-free exact strings vs.\ \texttt{LIKE} (Class~A) & 410 & \texttt{\#24} \\
+\texttt{DISC-02} & \texttt{pySigma-backend-opensearch} & Lucene regex shorthand passthrough (\texttt{\textbackslash s}, \texttt{\textbackslash d}) and lowercase normalizer regex interaction (Class~A/B) & 2 & \texttt{\#126} \\
 \texttt{DISC-03} & \texttt{pySigma-backend-opensearch} & \texttt{|cidr} compiles to escaped literal string on \texttt{keyword}-mapped IP fields (Class~A) & 3 & \texttt{\#127} \\
-\texttt{DISC-04} & \texttt{pySigma-backend-splunk} & JSON \texttt{null} satisfies \texttt{Field=*}, inverting \texttt{NOT} and \texttt{NOT NOT} filters (Class~A/C) & 3 & \texttt{\#126} \\
-\texttt{DISC-05} & \texttt{pySigma-backend-splunk} & Escaped wildcard keyword compiles to \texttt{\_raw} regex with backslash mismatch (Class~A) & 6 & \texttt{\#127} \\
-\texttt{DISC-06} & \texttt{SigmaHQ/sigma-specification} & Underspecified \texttt{null}/missing/empty contracts and \texttt{Initiated:'true'} coercion (Class~C) & 35 & \texttt{\#233} \\
+\texttt{DISC-04} & \texttt{pySigma-backend-splunk} & JSON \texttt{null} satisfies \texttt{Field=*}, inverting \texttt{NOT} and \texttt{NOT NOT} filters (Class~A) & 3 & \texttt{\#126} \\
+\texttt{DISC-05} & \texttt{pySigma-backend-splunk} & Unfielded escaped keyword compiles to \texttt{\_raw} regex with backslash/token mismatch (Class~A) & 1 & \texttt{\#127} \\
+\texttt{DISC-06} & \texttt{SigmaHQ/sigma-specification} & Underspecified \texttt{null}/missing/empty contracts and \texttt{Initiated:'true'/'false'} typed SQL coercion (Class~C) & 36 & \texttt{\#233} \\
+Unfielded/IN & Engine Tokenization & Bare keywords and \texttt{IN (*-...)} wildcards crossing tokenizer boundaries (1 OS~CI + 7 Splunk; Class~B) & 8 & Engine docs \\
+\midrule
+\multicolumn{3}{l}{\textbf{Total Strict Divergent Pairs Reconciled}} & \textbf{463} & 6 Issues \\
 \bottomrule
 \end{tabularx}
 \end{table}

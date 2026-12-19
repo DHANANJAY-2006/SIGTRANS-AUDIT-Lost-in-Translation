@@ -1,0 +1,15 @@
+{
+  "conformance_unit_checks": 63,
+  "hypothesis_property_1_examples": 80,
+  "hypothesis_property_2_examples": 40,
+  "systematic_ast_mutations": {
+    "condition_negation_tested": 200,
+    "condition_negation_killed": 200,
+    "condition_negation_kill_pct": 100.0,
+    "modifier_swap_tested": 50,
+    "modifier_swap_killed": 48,
+    "modifier_swap_kill_pct": 96.0,
+    "event_field_removal_tested": 50,
+    "event_field_removal_flipped": 43
+  }
+}

@@ -4,8 +4,8 @@
     "unsafe_flagged": 72,
     "unsafe_recall_pct": 100.0,
     "clean_safe_set_pairs_checked": 425,
-    "clean_safe_false_blocks": 21,
-    "clean_safe_false_block_rate_pct": 4.94,
+    "clean_safe_false_blocks": 0,
+    "clean_safe_false_block_rate_pct": 0.0,
     "all_non_divergent_activated_pairs": 654,
     "latent_hazard_blocks_on_non_divergent": 125
   },
@@ -16,12 +16,12 @@
     "fn_elimination_pct_of_rewritable": 100.0
   },
   "latency_benchmarks_ms": {
-    "ci_verify_median_ms": 0.0747,
-    "ci_verify_p95_ms": 0.316,
-    "ci_verify_p99_ms": 0.7351,
-    "sqlite_orig_median_ms": 0.0961,
-    "sqlite_orig_p95_ms": 0.2108,
-    "sqlite_rew_median_ms": 0.1148,
-    "sqlite_rew_p95_ms": 0.3328
+    "ci_verify_median_ms": 0.0797,
+    "ci_verify_p95_ms": 0.3813,
+    "ci_verify_p99_ms": 0.8079,
+    "sqlite_orig_median_ms": 0.0991,
+    "sqlite_orig_p95_ms": 0.215,
+    "sqlite_rew_median_ms": 0.119,
+    "sqlite_rew_p95_ms": 0.3384
   }
 }

@@ -1,0 +1,15 @@
+{
+  "sqlite_text_ddl": {
+    "divergent_real_rules": 410,
+    "bool_literal_divergences": 0,
+    "case_sensitivity_divergences": 410,
+    "other_divergences": 0,
+    "numeric_coercion_regressions_vs_typed_ddl": 0,
+    "exec_errors": 0
+  },
+  "duckdb_varchar_ddl": {
+    "divergent_real_rules": 1306,
+    "exec_errors": 1,
+    "extra_like_case_divergences_beyond_sqlite_text": 865
+  }
+}

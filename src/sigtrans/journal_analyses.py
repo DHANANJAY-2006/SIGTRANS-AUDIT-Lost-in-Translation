@@ -50,10 +50,38 @@ def compute_metadata_impact(results_dir: Path, sigma_root: Path) -> dict[str, An
     }
     activated_paths = {k for k, v in oracle_full.items() if v.get("matched_ids")}
 
+    # Per-engine divergent & activated sets
+    eng_raw_maps: dict[str, set[str]] = {}
+    for ename in ("sqlite", "opensearch_ci", "splunk"):
+        p_eng = results_dir / f"raw_{ename}_full.jsonl"
+        if p_eng.exists():
+            ok_set = set()
+            for l in p_eng.read_text().splitlines():
+                if not l.strip():
+                    continue
+                rec = json.loads(l)
+                if rec.get("source") == "real_sigmahq" and rec.get("compile_status") == "OK" and rec.get("exec_status") == "OK":
+                    if oracle_full.get(rec["rule_key"], {}).get("matched_ids"):
+                        ok_set.add(rec["rule_key"])
+            eng_raw_maps[ename] = ok_set
+        else:
+            eng_raw_maps[ename] = set()
+
+    eng_div_paths = {
+        ename: {
+            d["rule_key"]
+            for d in divs
+            if d["source"] == "real_sigmahq" and d["engine"] == ename
+        }
+        for ename in ("sqlite", "opensearch_ci", "splunk")
+    }
+
     sev_all: collections.Counter[str] = collections.Counter()
     sev_cov: collections.Counter[str] = collections.Counter()
     sev_act: collections.Counter[str] = collections.Counter()
     sev_div: collections.Counter[str] = collections.Counter()
+    sev_eng_act: dict[str, collections.Counter[str]] = {e: collections.Counter() for e in ("sqlite", "opensearch_ci", "splunk")}
+    sev_eng_div: dict[str, collections.Counter[str]] = {e: collections.Counter() for e in ("sqlite", "opensearch_ci", "splunk")}
 
     status_all: collections.Counter[str] = collections.Counter()
     status_div: collections.Counter[str] = collections.Counter()
@@ -92,6 +120,11 @@ def compute_metadata_impact(results_dir: Path, sigma_root: Path) -> dict[str, An
             prod_act[prod] += 1
             for tac in tactics:
                 tactic_act[tac] += 1
+        for ename in ("sqlite", "opensearch_ci", "splunk"):
+            if rel_path in eng_raw_maps[ename]:
+                sev_eng_act[ename][lvl] += 1
+            if rel_path in eng_div_paths[ename]:
+                sev_eng_div[ename][lvl] += 1
         if rel_path in strict_div_paths:
             sev_div[lvl] += 1
             status_div[st] += 1
@@ -115,6 +148,15 @@ def compute_metadata_impact(results_dir: Path, sigma_root: Path) -> dict[str, An
                 "activated": sev_act[k],
                 "strict_divergent": sev_div[k],
                 "divergent_pct_of_activated": round(100.0 * sev_div[k] / max(1, sev_act[k]), 2),
+                "sqlite_activated": sev_eng_act["sqlite"][k],
+                "sqlite_divergent": sev_eng_div["sqlite"][k],
+                "sqlite_pct": round(100.0 * sev_eng_div["sqlite"][k] / max(1, sev_eng_act["sqlite"][k]), 2),
+                "opensearch_ci_activated": sev_eng_act["opensearch_ci"][k],
+                "opensearch_ci_divergent": sev_eng_div["opensearch_ci"][k],
+                "opensearch_ci_pct": round(100.0 * sev_eng_div["opensearch_ci"][k] / max(1, sev_eng_act["opensearch_ci"][k]), 2),
+                "splunk_activated": sev_eng_act["splunk"][k],
+                "splunk_divergent": sev_eng_div["splunk"][k],
+                "splunk_pct": round(100.0 * sev_eng_div["splunk"][k] / max(1, sev_eng_act["splunk"][k]), 2),
             }
             for k in sorted(set(sev_all) | set(sev_div))
         },
@@ -290,6 +332,7 @@ def compute_e11_ablation(results_dir: Path) -> dict[str, Any]:
             "unsafe_flagged": 0,
             "unsafe_total": 0,
             "activated_clean_blocked": 0,
+            "activated_clean_rewritten": 0,
             "activated_clean_warned": 0,
             "activated_clean_total": 0,
             "dormant_latent_blocked": 0,
@@ -338,12 +381,14 @@ def compute_e11_ablation(results_dir: Path) -> dict[str, Any]:
                 rep = verify_and_rewrite(sr, eng_label, q, policy_mode=mode)
                 if is_div:
                     policy_counts[mode]["unsafe_total"] += 1
-                    if rep.status in ("WARN", "BLOCK"):
+                    if rep.status in ("WARN", "BLOCK", "REWRITTEN"):
                         policy_counts[mode]["unsafe_flagged"] += 1
                 elif is_clean and is_activated:
                     policy_counts[mode]["activated_clean_total"] += 1
                     if rep.status == "BLOCK":
                         policy_counts[mode]["activated_clean_blocked"] += 1
+                    elif rep.status == "REWRITTEN":
+                        policy_counts[mode]["activated_clean_rewritten"] += 1
                     elif rep.status == "WARN":
                         policy_counts[mode]["activated_clean_warned"] += 1
                 elif not is_activated:

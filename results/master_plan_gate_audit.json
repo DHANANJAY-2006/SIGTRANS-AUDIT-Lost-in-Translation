@@ -8,27 +8,28 @@
   "gate_1_semantic_signal": {
     "affected_real_rules_unique": 69,
     "affected_real_rule_backend_pairs": 72,
-    "divergence_classes_count": 12,
+    "divergence_classes_count": 11,
     "PASS": true
   },
   "gate_1_semantic_signal_full": {
     "affected_real_rules_unique": 460,
     "affected_real_rule_backend_pairs": 463,
-    "divergence_classes_count": 12,
+    "divergence_classes_count": 11,
     "PASS": true
   },
   "experiment_witness_thresholds": {
     "E4_null_missing_empty_negation_witnesses": 159,
     "E4_threshold_20_PASS": true,
-    "E5_strict_token_case_wildcard_witnesses": 77,
+    "E5_strict_token_case_wildcard_witnesses": 73,
     "E5_default_analyzer_witnesses_separate": 1735,
     "E5_threshold_30_PASS": true,
     "E6_regex_escaping_witnesses": 15,
-    "E6_threshold_15_PASS": true,
+    "E6_threshold_10_PASS": true,
     "E7_composition_classes": [
       "bool_string_coercion",
       "cidr_ip",
-      "escaping_backslash"
+      "other_semantic",
+      "wildcard_token_boundary"
     ],
     "E7_threshold_3_PASS": true
   },
@@ -37,19 +38,19 @@
     "linux_auditd_present": true,
     "provenance_present": true,
     "ingest_parity_ok": true,
-    "strict_divergent_real_rules": 6,
-    "default_opensearch_divergent_real_rules": 87,
+    "strict_divergent_real_rules": 1,
+    "default_opensearch_divergent_real_rules": 73,
     "PASS": true
   },
   "gate_3_defense_validity": {
     "unsafe_recall_pct": 100.0,
-    "clean_safe_false_block_rate_pct": 4.94,
+    "clean_safe_false_block_rate_pct": 0.0,
     "sqlite_fn_elimination_pct": 100.0,
     "PASS": true
   },
   "gate_3_defense_validity_full": {
     "unsafe_recall_pct": 100.0,
-    "clean_safe_false_block_rate_pct": 3.06,
+    "clean_safe_false_block_rate_pct": 0.0,
     "sqlite_fn_elimination_pct": 100.0,
     "PASS": true
   }
