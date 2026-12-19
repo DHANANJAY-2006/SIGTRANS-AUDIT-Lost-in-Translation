@@ -20,4 +20,4 @@ Differential Semantics, Silent Blind Spots, and Bounded Verification of Detectio
 - `tests/`: `63` unit/conformance, Hypothesis property, mutation, modifier composition, and disclosure reproducer tests
 - `disclosures/`: Six live upstream `SigmaHQ` disclosure issues (`DISC-01`..`DISC-06`, links in `submitted_issues.json`)
 - `results/`: Immutable raw runs, SHA-256 manifest (`manifest_hashes.sha256`), gate audit, and processed matrices
-- `paper/`: *SN Computer Science* (`sn-jnl.cls`) 35-page journal manuscript (`main_springer.tex` / `main_springer.pdf`), 8 vector figures, 12+3 tables, and 42 verified BibTeX references
+- `paper/`: *SN Computer Science* (`sn-jnl.cls`) 35-page journal manuscript (`manuscript.tex` / `manuscript.pdf`), 8 vector figures, 12+1 tables, and 42 verified BibTeX references

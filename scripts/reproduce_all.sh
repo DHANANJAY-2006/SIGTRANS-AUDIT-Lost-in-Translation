@@ -80,8 +80,8 @@ PYTHONPATH=src .venv/bin/python -m sigtrans.audit_gates
 PYTHONPATH=src .venv/bin/python scripts/build_figures_and_tables.py
 bash scripts/verify_clean_checkout.sh
 
-echo "[9/9] Compiling Springer Nature Journal Manuscript (main_springer.pdf)..."
-(cd paper && for doc in main_springer; do
+echo "[9/9] Compiling Springer Nature Journal Manuscript (manuscript.pdf)..."
+(cd paper && for doc in manuscript; do
   pdflatex -interaction=nonstopmode "${doc}.tex" >/dev/null
   bibtex "${doc}" >/dev/null
   pdflatex -interaction=nonstopmode "${doc}.tex" >/dev/null
