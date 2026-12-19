@@ -1,6 +1,6 @@
 \begin{table}[t]
-\centering\scriptsize\setlength{\tabcolsep}{3pt}
-\caption{E11 Pre-Deployment Verification, Bounded Rewrites, and Live Latency Benchmarks (Exhaustive Corpus, $N{=}10$ Live Reps).}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{E11 Pre-Deployment Verification, Bounded Rewrites, Exhaustive \texttt{.keyword} Sweep, and Live Latency Benchmarks ($N{=}10$ Live Reps).}
 \label{tab:e11_defense}
 \begin{tabular}{lr}
 \toprule
@@ -8,12 +8,13 @@ Evaluation Metric & Measured Value \\
 \midrule
 Unsafe divergent real pairs flagged (recall) & 463/463 (100.00\%) \\
 Clean-construct safe pairs false-blocked & 120/3920 (3.06\%) \\
-SQLite FN completely eliminated & 443/446 (99.33\%) \\
-OpenSearch default \texttt{.keyword} FN reduced & 57/59 \\
+SQLite divergent rules completely eliminated & 446/446 (100.00\%) \\
+OpenSearch default \texttt{.keyword} error reduced (all 1,280 rewritable) & 1114/1280 (87.03\%) \\
+OpenSearch default \texttt{.keyword} exact zero error (without CI) & 119/1280 (9.30\%) \\
 OpenSearch \texttt{ip}-mapped CIDR exact fixed & 3/3 \\
 Splunk null/IN rewrite error-reduced & 3/4 \\
-CI static check (med / p95 / p99) & 0.053 / 0.190 / 0.437 ms \\
-OpenSearch latency orig / rew (med.) & 3.206 / 3.490 ms \\
+CI static check (med / p95 / p99) & 0.053 / 0.191 / 0.434 ms \\
+OpenSearch default sweep latency orig / rew (med.) & 4.609 / 4.823 ms \\
 Splunk latency orig / rew (med.) & 94.21 / 90.01 ms \\
 \bottomrule
 \end{tabular}

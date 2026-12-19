@@ -1,55 +1,60 @@
 {
   "gate1_strict_mapping_only": {
-    "affected_real_rules_unique": 4,
-    "affected_real_rule_backend_pairs": 4,
+    "affected_real_rules_unique": 6,
+    "affected_real_rule_backend_pairs": 6,
     "divergence_classes_real": [
+      "case_sensitivity",
       "case_unicode",
-      "escaping_backslash"
+      "cidr_ip",
+      "escaping_backslash",
+      "other_semantic"
     ],
     "divergence_classes_all": [
+      "case_sensitivity",
       "case_unicode",
+      "cidr_ip",
       "escaping_backslash",
       "null_missing_empty_negation",
       "other_semantic",
       "regex_dialect"
     ],
-    "probe_divergent_pairs": 1
+    "probe_divergent_pairs": 2
   },
   "per_engine": {
     "sqlite": {
-      "real_rules_activated_in_oracle": 37,
-      "real_rules_divergent": 0,
-      "real_rules_with_fn": 0,
+      "real_rules_activated_in_oracle": 53,
+      "real_rules_divergent": 1,
+      "real_rules_with_fn": 1,
       "real_rules_with_fp": 0,
       "real_exec_errors": 0,
       "probe_divergent": 0
     },
     "opensearch_ci": {
-      "real_rules_activated_in_oracle": 41,
-      "real_rules_divergent": 0,
+      "real_rules_activated_in_oracle": 57,
+      "real_rules_divergent": 1,
       "real_rules_with_fn": 0,
-      "real_rules_with_fp": 0,
+      "real_rules_with_fp": 1,
       "real_exec_errors": 4,
-      "probe_divergent": 1
+      "probe_divergent": 2
     },
     "opensearch_strict": {
-      "real_rules_activated_in_oracle": 41,
-      "real_rules_divergent": 10,
-      "real_rules_with_fn": 5,
-      "real_rules_with_fp": 5,
+      "real_rules_activated_in_oracle": 57,
+      "real_rules_divergent": 18,
+      "real_rules_with_fn": 11,
+      "real_rules_with_fp": 7,
       "real_exec_errors": 4,
       "probe_divergent": 1
     },
     "opensearch_default": {
-      "real_rules_activated_in_oracle": 41,
-      "real_rules_divergent": 64,
-      "real_rules_with_fn": 32,
-      "real_rules_with_fp": 32,
-      "real_exec_errors": 7,
+      "real_rules_activated_in_oracle": 57,
+      "real_rules_divergent": 87,
+      "real_rules_with_fn": 44,
+      "real_rules_with_fp": 43,
+      "real_exec_errors": 8,
       "probe_divergent": 4
     },
     "splunk": {
-      "real_rules_activated_in_oracle": 41,
+      "real_rules_activated_in_oracle": 57,
       "real_rules_divergent": 4,
       "real_rules_with_fn": 4,
       "real_rules_with_fp": 0,

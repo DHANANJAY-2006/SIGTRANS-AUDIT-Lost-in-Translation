@@ -1,0 +1,179 @@
+{
+  "sqlite_residual_rules_count": 0,
+  "sqlite_residual_rules": [],
+  "splunk_real_divergences_rewrite_coverage": [
+    {
+      "rule_key": "rules/category/database/db_anomalous_query.yml",
+      "title": "Suspicious SQL Query",
+      "secondary_class": "regex_dialect",
+      "fn_count": 47,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(*) | rex field=_raw \"(?<_rawMatch>(?i)select \\\\*)\"\n| eval _rawCondition=if(isnotnull(_rawMatch), \"true\", \"false\")\n| search \"drop\" OR \"truncate\" OR \"dump\" OR _rawCondition=\"true\"",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/linux/builtin/lnx_shell_susp_rev_shells.yml",
+      "title": "Suspicious Reverse Shell Command Line",
+      "secondary_class": "other_semantic",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(\"BEGIN {s = \\\"/inet/tcp/0/\" OR \"bash -i >& /dev/tcp/\" OR \"bash -i >& /dev/udp/\" OR \"sh -i >$ /dev/udp/\" OR \"sh -i >$ /dev/tcp/\" OR \"&& while read line 0<&5; do\" OR \"/bin/bash -c exec 5<>/dev/tcp/\" OR \"/bin/bash -c exec 5<>/dev/udp/\" OR \"nc",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/network/cisco/aaa/cisco_cli_discovery.yml",
+      "title": "Cisco Discovery",
+      "secondary_class": "escaping_backslash",
+      "fn_count": 14,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(\"dir\" OR \"show arp\" OR \"show cdp\" OR \"show clock\" OR \"show ip interface\" OR \"show ip route\" OR \"show ip sockets\" OR \"show processes\" OR \"show ssh\" OR \"show users\" OR \"show version\")",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/network/cisco/aaa/cisco_cli_file_deletion.yml",
+      "title": "Cisco File Deletion",
+      "secondary_class": "escaping_backslash",
+      "fn_count": 10,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(\"erase\" OR \"delete\" OR \"format\")",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/network/cisco/aaa/cisco_cli_local_accounts.yml",
+      "title": "Cisco Local Accounts",
+      "secondary_class": "escaping_backslash",
+      "fn_count": 11,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(\"username\" OR \"aaa\")",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/network/cisco/aaa/cisco_cli_moving_data.yml",
+      "title": "Cisco Stage Data",
+      "secondary_class": "escaping_backslash",
+      "fn_count": 6,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(\"tftp\" OR \"rcp\" OR \"puts\" OR \"copy\" OR \"configure replace\" OR \"archive tar\")",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/windows/builtin/msexchange/win_exchange_transportagent.yml",
+      "title": "MSExchange Transport Agent Installation - Builtin",
+      "secondary_class": "other_semantic",
+      "fn_count": 2,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(\"Install-TransportAgent\")",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/windows/powershell/powershell_script/posh_ps_potential_unconstrained_delegation_discovery.yml",
+      "title": "Potential Unconstrained Delegation Discovery Via Get-ADComputer - ScriptBlock",
+      "secondary_class": "wildcard_token_boundary",
+      "fn_count": 2,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": true,
+      "orig_inner_snippet": "(ScriptBlockText IN (\"*-Properties*TrustedForDelegation*\", \"*-Properties*TrustedToAuthForDelegation*\", \"*-Properties*msDS-AllowedToDelegateTo*\", \"*-Properties*PrincipalsAllowedToDelegateToAccount*\", \"*-LDAPFilter*(userAccountControl:1.2.840",
+      "rew_inner_snippet": "((ScriptBlockText=\"*-Properties*TrustedForDelegation*\" OR ScriptBlockText=\"*-Properties*TrustedToAuthForDelegation*\" OR ScriptBlockText=\"*-Properties*msDS-AllowedToDelegateTo*\" OR ScriptBlockText=\"*-Properties*PrincipalsAllowedToDelegateToA"
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_vscode_tunnel_execution.yml",
+      "title": "Visual Studio Code Tunnel Execution",
+      "secondary_class": "null_missing_empty_negation",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": true,
+      "orig_inner_snippet": "((NOT OriginalFileName=* CommandLine=\"*.exe tunnel\") OR (CommandLine=\"*.exe tunnel*\" CommandLine=\"*--accept-server-license-terms*\") OR (ParentCommandLine=\"* tunnel\" Image=\"*\\\\cmd.exe\" CommandLine=\"*/d /c *\" CommandLine=\"*\\\\servers\\\\Stable-*",
+      "rew_inner_snippet": "(((NOT OriginalFileName=* OR OriginalFileName=\"null\") CommandLine=\"*.exe tunnel\") OR (CommandLine=\"*.exe tunnel*\" CommandLine=\"*--accept-server-license-terms*\") OR (ParentCommandLine=\"* tunnel\" Image=\"*\\\\cmd.exe\" CommandLine=\"*/d /c *\" Comm"
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_vscode_tunnel_renamed_execution.yml",
+      "title": "Renamed Visual Studio Code Tunnel Execution",
+      "secondary_class": "null_missing_empty_negation",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": true,
+      "orig_inner_snippet": "((((NOT OriginalFileName=* CommandLine=\"*.exe tunnel\") OR (CommandLine=\"*.exe tunnel*\" CommandLine=\"*--accept-server-license-terms*\") OR (CommandLine=\"*tunnel *\" CommandLine=\"*service*\" CommandLine=\"*internal-run*\" CommandLine=\"*tunnel-serv",
+      "rew_inner_snippet": "(((((NOT OriginalFileName=* OR OriginalFileName=\"null\") CommandLine=\"*.exe tunnel\") OR (CommandLine=\"*.exe tunnel*\" CommandLine=\"*--accept-server-license-terms*\") OR (CommandLine=\"*tunnel *\" CommandLine=\"*service*\" CommandLine=\"*internal-ru"
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_whoami_parent_anomaly.yml",
+      "title": "Whoami.EXE Execution Anomaly",
+      "secondary_class": "null_missing_empty_negation",
+      "fn_count": 0,
+      "fp_count": 1,
+      "rewritable_by_bounded_splunk_rule": true,
+      "orig_inner_snippet": "((Image=\"*\\\\whoami.exe\" OR OriginalFileName=\"whoami.exe\") NOT (ParentImage IN (\"*\\\\cmd.exe\", \"*\\\\powershell_ise.exe\", \"*\\\\powershell.exe\", \"*\\\\pwsh.exe\") OR NOT ParentImage=* OR ParentImage IN (\"\", \"-\")) NOT ParentImage=\"*:\\\\Program Files\\\\",
+      "rew_inner_snippet": "((Image=\"*\\\\whoami.exe\" OR OriginalFileName=\"whoami.exe\") NOT ((ParentImage=\"*\\\\cmd.exe\" OR ParentImage=\"*\\\\powershell_ise.exe\" OR ParentImage=\"*\\\\powershell.exe\" OR ParentImage=\"*\\\\pwsh.exe\") OR (NOT ParentImage=* OR ParentImage=\"null\") OR"
+    }
+  ],
+  "opensearch_ci_runtime_errors_count": 10,
+  "opensearch_ci_runtime_errors": [
+    {
+      "rule_key": "rules/linux/builtin/lnx_apt_equationgroup_lnx.yml",
+      "exec_status": "ENGINE_ERROR",
+      "compiled_query_bytes": 2038,
+      "error": "TransportError: TransportError(500, 'search_phase_execution_exception', 'Query contains too many nested clauses; maxClauseCount is set to 1024')"
+    },
+    {
+      "rule_key": "rules/linux/builtin/lnx_shell_susp_commands.yml",
+      "exec_status": "ENGINE_ERROR",
+      "compiled_query_bytes": 1117,
+      "error": "TransportError: TransportError(500, 'search_phase_execution_exception', 'Query contains too many nested clauses; maxClauseCount is set to 1024')"
+    },
+    {
+      "rule_key": "rules/linux/builtin/lnx_shell_susp_rev_shells.yml",
+      "exec_status": "ENGINE_ERROR",
+      "compiled_query_bytes": 1679,
+      "error": "TransportError: TransportError(500, 'search_phase_execution_exception', 'Query contains too many nested clauses; maxClauseCount is set to 1024')"
+    },
+    {
+      "rule_key": "rules/macos/process_creation/proc_creation_macos_network_service_scanning.yml",
+      "exec_status": "SKIPPED",
+      "compiled_query_bytes": 2,
+      "error": "Regular expression escape \\b can't be translated for Lucene: \\s(?:--listen\\b|-[46DdknrtuUvz]{0,10}l[46DdknrtuUvz]{0,10})"
+    },
+    {
+      "rule_key": "rules/windows/driver_load/driver_load_win_vuln_drivers.yml",
+      "exec_status": "RESOURCE_LIMIT_GUARD",
+      "compiled_query_bytes": 254716,
+      "error": "Query length 254716 bytes exceeds 100KB Lucene node-safety guard"
+    },
+    {
+      "rule_key": "rules/windows/file/file_delete/file_delete_win_delete_own_image.yml",
+      "exec_status": "SKIPPED",
+      "compiled_query_bytes": 2,
+      "error": "ES Lucene backend can't handle field references."
+    },
+    {
+      "rule_key": "rules/windows/powershell/powershell_script/posh_ps_sensitive_file_discovery.yml",
+      "exec_status": "SKIPPED",
+      "compiled_query_bytes": 2,
+      "error": "Regular expression escape \\b can't be translated for Lucene: \\b(?:get-childitem|gci|ls|dir)\\b"
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_susp_lnk_exec_hidden_cmd.yml",
+      "exec_status": "SKIPPED",
+      "compiled_query_bytes": 2,
+      "error": "Regular expression escape \\n can't be translated for Lucene: \\n\\n\\n\\n\\n\\n"
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_susp_obfuscated_ip_download.yml",
+      "exec_status": "SKIPPED",
+      "compiled_query_bytes": 2,
+      "error": "Regular expression escape \\b can't be translated for Lucene: https?://(?:(?:25[0-5]|(?:2[0-4]|1\\d|[1-9])?\\d)(?:\\.|\\b)){4}"
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_susp_obfuscated_ip_via_cli.yml",
+      "exec_status": "SKIPPED",
+      "compiled_query_bytes": 2,
+      "error": "Regular expression escape \\b can't be translated for Lucene: https?://(?:(?:25[0-5]|(?:2[0-4]|1\\d|[1-9])?\\d)(?:\\.|\\b)){4}"
+    }
+  ]
+}

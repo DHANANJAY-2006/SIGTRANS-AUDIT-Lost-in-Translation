@@ -28,8 +28,28 @@
       "platform": "windows"
     },
     {
+      "filename": "covenant_lolbin_wuauclt_createremotethread.zip",
+      "sha256": "56b6695152f4de18ed23afbbcab2402b03c1ffbbf7c5fd5f6f4e80ec621843ac",
+      "platform": "windows"
+    },
+    {
+      "filename": "covenant_wmi_remote_event_subscription_ActiveScriptEventConsumers.zip",
+      "sha256": "6167815b2f1901a267d965335251dc035b211f2b6e0d2063903d764305b80415",
+      "platform": "windows"
+    },
+    {
       "filename": "empire_launcher_vbs.zip",
       "sha256": "812da270cf8cda6f1948fb6275410f15dc1794d0bd6b623c9c25b2518285019c",
+      "platform": "windows"
+    },
+    {
+      "filename": "empire_shell_net_local_users.zip",
+      "sha256": "a2cf8016ad2a134f61aec5133bd0aa54f662aa4165f60b30f4204fd31787576c",
+      "platform": "windows"
+    },
+    {
+      "filename": "empire_shell_net_localgroup_administrators.zip",
+      "sha256": "7331af9e09f7cb457e7b5a44494e4b2612a810ae50254c6a2d996914d66fe663",
       "platform": "windows"
     },
     {
@@ -38,24 +58,43 @@
       "platform": "windows"
     },
     {
+      "filename": "rdp_interactive_taskmanager_lsass_dump.zip",
+      "sha256": "a7761e64c891162e949afebf367084a6dddd2f3dac7b91bce870fcf9f6206fba",
+      "platform": "windows"
+    },
+    {
       "filename": "sh_arp_cache.zip",
       "sha256": "6527c420ed81314c1580542decb6a996e312673434e9fed2389035b06a3430b1",
-      "platform": "linux"
+      "platform": "linux_auditd"
     },
     {
       "filename": "sh_binary_padding_dd.zip",
       "sha256": "dbba0766a0ea4e0e90f1eef8bbe3e2c819d1349a9f9081b6d54fa86ecb1d39bc",
-      "platform": "linux"
+      "platform": "linux_auditd"
+    },
+    {
+      "filename": "syslog_auoms_auditd_log4shell_cve2021_44228_jndi_reference.zip",
+      "sha256": "20ca2d3371daca5bff0e6e1ede0c74c6f4df5c8696f959e5bbafb6f058a1b724",
+      "platform": "linux_auoms_auditd"
+    },
+    {
+      "filename": "syslog_sysmon_log4shell_cve2021_44228_jndi_reference.zip",
+      "sha256": "c667b9e7e3a7969e3ef612e65a7dd5f122c856aa5e8b89db935b82b18d2f8b69",
+      "platform": "linux_sysmon"
     }
   ],
   "consolidated_files": {
     "windows/sysmon_raw.json": {
-      "event_count": 2357,
-      "sha256": "3a19d68bc6ed81a57ace71b8aba99c243418e80e2bbe90d54a6793488fef6e28"
+      "event_count": 6984,
+      "sha256": "74a26a013296e1407813b15345002bb662b0765dfe7c988b016558d7b2af59de"
     },
     "linux/audit_raw.log": {
-      "line_count": 18,
-      "sha256": "900e885c61cbe50d9e71f53b9d7af13205b11cefccfdcf36821e311b6c685aa4"
+      "line_count": 68,
+      "sha256": "151b614d749066f6544d3168e13471fd1176168f05a9ef8d009790e453cbe452"
+    },
+    "linux/linux_sysmon_raw.json": {
+      "event_count": 76,
+      "sha256": "f566cabfe0eaba866bad0e185ec081f4a9652522443bbe2ff6fea9145c5c2b3e"
     }
   }
 }

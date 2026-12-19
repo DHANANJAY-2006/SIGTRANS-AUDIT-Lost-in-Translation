@@ -16,12 +16,12 @@
     "fn_elimination_pct_of_rewritable": 100.0
   },
   "latency_benchmarks_ms": {
-    "ci_verify_median_ms": 0.0749,
-    "ci_verify_p95_ms": 0.3162,
-    "ci_verify_p99_ms": 0.7432,
-    "sqlite_orig_median_ms": 0.0968,
-    "sqlite_orig_p95_ms": 0.216,
-    "sqlite_rew_median_ms": 0.1182,
-    "sqlite_rew_p95_ms": 0.3218
+    "ci_verify_median_ms": 0.0747,
+    "ci_verify_p95_ms": 0.316,
+    "ci_verify_p99_ms": 0.7351,
+    "sqlite_orig_median_ms": 0.0961,
+    "sqlite_orig_p95_ms": 0.2108,
+    "sqlite_rew_median_ms": 0.1148,
+    "sqlite_rew_p95_ms": 0.3328
   }
 }

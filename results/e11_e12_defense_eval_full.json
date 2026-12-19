@@ -12,16 +12,16 @@
   "sqlite_bounded_rewrite": {
     "divergent_real_rules": 446,
     "rewritable_rules": 446,
-    "fully_eliminated_fn_rules": 443,
-    "fn_elimination_pct_of_rewritable": 99.33
+    "fully_eliminated_fn_rules": 446,
+    "fn_elimination_pct_of_rewritable": 100.0
   },
   "latency_benchmarks_ms": {
     "ci_verify_median_ms": 0.053,
-    "ci_verify_p95_ms": 0.19,
-    "ci_verify_p99_ms": 0.4373,
-    "sqlite_orig_median_ms": 0.2536,
-    "sqlite_orig_p95_ms": 0.8011,
-    "sqlite_rew_median_ms": 0.3065,
-    "sqlite_rew_p95_ms": 0.9618
+    "ci_verify_p95_ms": 0.1905,
+    "ci_verify_p99_ms": 0.4341,
+    "sqlite_orig_median_ms": 0.2523,
+    "sqlite_orig_p95_ms": 0.7862,
+    "sqlite_rew_median_ms": 0.3037,
+    "sqlite_rew_p95_ms": 0.9406
   }
 }

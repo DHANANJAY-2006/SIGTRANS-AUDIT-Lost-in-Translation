@@ -1,17 +1,17 @@
 \begin{table}[t]
-\centering\scriptsize\setlength{\tabcolsep}{3pt}
-\caption{E9 Real Telemetry Replay Across 2,360 OTRF Windows Sysmon/Security/PS \& Linux \texttt{auditd} Events (100\% Ingest Parity).}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{E9 Real Telemetry Replay Across 7,113 OTRF Windows Sysmon \& Linux \texttt{auditd}/Sysmon Events (100\% Ingest Parity).}
 \label{tab:e9_telemetry}
 \begin{tabular}{lrrrrr}
 \toprule
 Engine Config & Act. & Div. & FN & FP & Err \\
 \midrule
-SQLite (3.54.1, strict) & 37 & 0 & 0 & 0 & 0 \\
-OpenSearch (2.18.0, keyword+CI) & 41 & 0 & 0 & 0 & 4 \\
-Splunk (9.4.1, JSON) & 41 & 4 & 4 & 0 & 0 \\
+SQLite (3.54.1, strict) & 53 & 1 & 1 & 0 & 0 \\
+OpenSearch (2.18.0, keyword+CI) & 57 & 1 & 0 & 1 & 4 \\
+Splunk (9.4.1, JSON) & 57 & 4 & 4 & 0 & 0 \\
 \midrule
-OpenSearch (keyword, no CI) & 41 & 10 & 5 & 5 & 4 \\
-OpenSearch (default dynamic) & 41 & 64 & 32 & 32 & 7 \\
+OpenSearch (keyword, no CI) & 57 & 18 & 11 & 7 & 4 \\
+OpenSearch (default dynamic) & 57 & 87 & 44 & 43 & 8 \\
 \bottomrule
 \end{tabular}
 \end{table}

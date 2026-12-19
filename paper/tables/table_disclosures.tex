@@ -1,17 +1,17 @@
-\begin{table*}[t]
-\centering\scriptsize\setlength{\tabcolsep}{4pt}
-\caption{E10 Reproducible Disclosure Packages (Verified by Automated Unit Reproducers; Drafted and Pending Maintainer Submission).}
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{E10 Live Upstream Disclosure Packages (Submitted 2026-12-19 on GitHub Under Account \texttt{DHANANJAY-2006}; Automated Unit Reproducers Included).}
 \label{tab:disclosures}
-\begin{tabular}{llp{7.8cm}r}
+\begin{tabular}{llp{5.8cm}rl}
 \toprule
-ID & Target Component & Defect / Ambiguity Summary & Pairs \\
+ID & Target Component & Defect / Ambiguity Summary & Pairs & Issue \\
 \midrule
-\texttt{DISC-01} & \texttt{pySigma-backend-sqlite} & Binary case-sensitive \texttt{=} vs.\ case-insensitive \texttt{LIKE} (Class~A) & 411 \\
-\texttt{DISC-02} & \texttt{pySigma-backend-opensearch} & Lucene PCRE \texttt{\textbackslash s}/\texttt{\textbackslash d}/\texttt{\textbackslash b} passthrough \& normalizer clash (Class~A/B) & 4 \\
-\texttt{DISC-03} & \texttt{pySigma-backend-opensearch} & \texttt{|cidr} literal escaped string lowering on IP fields (Class~A) & 3 \\
-\texttt{DISC-04} & \texttt{pySigma-backend-splunk} & JSON \texttt{null} matches \texttt{field=*} under \texttt{NOT} filter (Class~A) & 3 \\
-\texttt{DISC-05} & \texttt{pySigma-backend-splunk} & \texttt{| rex field=\_raw} escaping \& multi-wildcard token boundaries (Class~A/B) & 6 \\
-\texttt{DISC-06} & Sigma Specification / HQ & Bool-string \texttt{Initiated:'true'} \& formal \texttt{null}/missing rules (Class~C) & 35 \\
+\texttt{DISC-01} & \texttt{pySigma-backend-sqlite} & Binary case-sensitive \texttt{=} vs.\ \texttt{LIKE} (Class~A) & 411 & \texttt{\#24} \\
+\texttt{DISC-02} & \texttt{pySigma-backend-opensearch} & Lucene PCRE \texttt{\textbackslash s}/\texttt{\textbackslash d}/\texttt{\textbackslash w} passthrough (Class~A/B) & 4 & \texttt{\#126} \\
+\texttt{DISC-03} & \texttt{pySigma-backend-opensearch} & \texttt{|cidr} literal escaped lowering (Class~A) & 3 & \texttt{\#127} \\
+\texttt{DISC-04} & \texttt{pySigma-backend-splunk} & JSON \texttt{null} matches \texttt{field=*} under \texttt{NOT} (Class~A/C) & 3 & \texttt{\#126} \\
+\texttt{DISC-05} & \texttt{pySigma-backend-splunk} & Escaped wildcard \texttt{\_raw} regex mismatch (Class~A) & 6 & \texttt{\#127} \\
+\texttt{DISC-06} & Sigma Specification / HQ & Bool-string \& \texttt{null}/missing semantics (Class~C) & 35 & \texttt{\#233} \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}

@@ -43,6 +43,7 @@ for spec in \
   done
 done
 PYTHONPATH=src .venv/bin/python -m sigtrans.eval_live_rewrites_and_witnesses --stage opensearch --batch data/canonical_batch_full.jsonl --corpus results/e2_corpus_full.jsonl --suffix _full --n-reps 10
+PYTHONPATH=src .venv/bin/python -m sigtrans.e11_opensearch_default_sweep
 PYTHONPATH=src .venv/bin/python -m sigtrans.e12_opensearch_bench
 PYTHONPATH=src .venv/bin/python -m sigtrans.e12_splunk_and_resources --stage opensearch
 docker compose -f docker/docker-compose.yml --profile opensearch stop
@@ -72,13 +73,15 @@ PYTHONPATH=src .venv/bin/python -m sigtrans.build_witnesses --batch data/canonic
 PYTHONPATH=src .venv/bin/python -m sigtrans.build_witnesses --batch data/canonical_batch_full.jsonl --corpus results/e2_corpus_full.jsonl --suffix _full
 PYTHONPATH=src .venv/bin/python -m sigtrans.e12_benchmarks
 
-echo "[8/9] Auditing Gates, Generating Figures/Tables & Verifying SHA-256 Manifest..."
+echo "[8/9] Auditing Gates, Extended Analyses, Figures/Tables & SHA-256 Manifest..."
+PYTHONPATH=src .venv/bin/python -m sigtrans.journal_analyses
+PYTHONPATH=src .venv/bin/python -m sigtrans.cross_backend_and_version
 PYTHONPATH=src .venv/bin/python -m sigtrans.audit_gates
 PYTHONPATH=src .venv/bin/python scripts/build_figures_and_tables.py
 bash scripts/verify_clean_checkout.sh
 
-echo "[9/9] Compiling IEEE TDSC, IEEE Conf, and Generic Preprint PDFs..."
-(cd paper && for doc in main_ieee_tdsc main_ieee_conf main_generic_preprint; do
+echo "[9/9] Compiling Springer Nature Journal Manuscript (main_springer.pdf)..."
+(cd paper && for doc in main_springer; do
   pdflatex -interaction=nonstopmode "${doc}.tex" >/dev/null
   bibtex "${doc}" >/dev/null
   pdflatex -interaction=nonstopmode "${doc}.tex" >/dev/null

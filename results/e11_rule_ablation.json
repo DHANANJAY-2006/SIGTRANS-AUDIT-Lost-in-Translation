@@ -1,0 +1,110 @@
+{
+  "per_rule_ablation": [
+    {
+      "rule_code": "W_CIDR_LITERAL_ON_KEYWORD",
+      "unsafe_divergent_hits": 3,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 0
+    },
+    {
+      "rule_code": "W_CIDR_PREFIX_APPROX",
+      "unsafe_divergent_hits": 10,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 0
+    },
+    {
+      "rule_code": "W_KEYWORD_TOKEN_BOUNDARY",
+      "unsafe_divergent_hits": 8,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 118,
+      "dormant_unactivated_latent_blocks": 0
+    },
+    {
+      "rule_code": "W_LUCENE_REGEX_SHORTHAND",
+      "unsafe_divergent_hits": 2,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 0
+    },
+    {
+      "rule_code": "W_OPENSEARCH_CASE_REGEX_VS_NORMALIZER",
+      "unsafe_divergent_hits": 2,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 0
+    },
+    {
+      "rule_code": "W_REGEX_DOT_NEWLINE",
+      "unsafe_divergent_hits": 1,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 0
+    },
+    {
+      "rule_code": "W_SPLUNK_IN_MULTI_WILDCARD",
+      "unsafe_divergent_hits": 1,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 558,
+      "dormant_unactivated_latent_blocks": 0
+    },
+    {
+      "rule_code": "W_SPLUNK_KEYWORD_RAW_REX",
+      "unsafe_divergent_hits": 1,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 0
+    },
+    {
+      "rule_code": "W_SPLUNK_NEGATED_NULL_MATCH",
+      "unsafe_divergent_hits": 1,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 0
+    },
+    {
+      "rule_code": "W_SPLUNK_NULL_PRESENCE",
+      "unsafe_divergent_hits": 3,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 0
+    },
+    {
+      "rule_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
+      "unsafe_divergent_hits": 446,
+      "activated_clean_high_blocks": 120,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 291
+    }
+  ],
+  "policy_modes": {
+    "report": {
+      "unsafe_flagged": 463,
+      "unsafe_total": 463,
+      "activated_clean_blocked": 0,
+      "activated_clean_warned": 796,
+      "activated_clean_total": 3920,
+      "dormant_latent_blocked": 0,
+      "dormant_total": 2534
+    },
+    "warn": {
+      "unsafe_flagged": 463,
+      "unsafe_total": 463,
+      "activated_clean_blocked": 0,
+      "activated_clean_warned": 796,
+      "activated_clean_total": 3920,
+      "dormant_latent_blocked": 0,
+      "dormant_total": 2534
+    },
+    "block": {
+      "unsafe_flagged": 463,
+      "unsafe_total": 463,
+      "activated_clean_blocked": 120,
+      "activated_clean_warned": 676,
+      "activated_clean_total": 3920,
+      "dormant_latent_blocked": 403,
+      "dormant_total": 2534
+    }
+  }
+}

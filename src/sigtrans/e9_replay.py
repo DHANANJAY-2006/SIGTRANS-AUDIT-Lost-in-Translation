@@ -22,7 +22,12 @@ from sigtrans.corpus import validate_event_against_schema
 from sigtrans.oracle import ReferenceOracle
 
 
-def normalize_sysmon_export(raw_json_path: Path, schema_fields: dict[str, Any]) -> tuple[list[dict[str, Any]], str]:
+def normalize_sysmon_export(
+    raw_json_path: Path,
+    schema_fields: dict[str, Any],
+    *,
+    id_prefix: str = "e9_win",
+) -> tuple[list[dict[str, Any]], str]:
     """Normalize exported sysmon_raw.json (nested EventData or flat OTRF JSON) while keeping raw hash."""
     raw_bytes = raw_json_path.read_bytes()
     raw_sha = hashlib.sha256(raw_bytes).hexdigest()
@@ -45,9 +50,10 @@ def normalize_sysmon_export(raw_json_path: Path, schema_fields: dict[str, Any]) 
             ts_raw = ts_raw.replace(" ", "T", 1)
         if re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?$", ts_raw):
             ts_raw += "Z"
+        ts_raw = re.sub(r"(\.\d{6})\d+Z$", r"\1Z", ts_raw)
         rec_id = rec.get("RecordId") or rec.get("RecordNumber") or idx
         ev: dict[str, Any] = {
-            "event_id": f"e9_win_{idx:04d}_{rec_id}",
+            "event_id": f"{id_prefix}_{idx:04d}_{rec_id}",
             "event_ts": ts_raw,
         }
         if rec.get("EventID") is not None:
@@ -85,25 +91,25 @@ def normalize_sysmon_export(raw_json_path: Path, schema_fields: dict[str, Any]) 
 
 
 def normalize_auditd_text(audit_log_path: Path, schema_fields: dict[str, Any]) -> tuple[list[dict[str, Any]], str]:
-    """Normalize Linux auditd records grouped by audit message ID into canonical events."""
+    """Normalize Linux auditd / AUOMS_EXECVE records grouped by audit message ID."""
     raw_bytes = audit_log_path.read_bytes()
     raw_sha = hashlib.sha256(raw_bytes).hexdigest()
     grouped: dict[str, dict[str, Any]] = {}
     order: list[str] = []
     for idx, line in enumerate(raw_bytes.decode("utf-8", errors="replace").splitlines()):
-        if "type=EXECVE" not in line and "type=SYSCALL" not in line:
+        if "type=EXECVE" not in line and "type=SYSCALL" not in line and "type=AUOMS_EXECVE" not in line:
             continue
-        m_id = re.search(r"msg=audit\(([^)]+)\)", line)
+        m_id = re.search(r"(?:msg=)?audit\(([^)]+)\)", line)
         key = m_id.group(1) if m_id else str(idx)
         if key not in grouped:
             order.append(key)
             grouped[key] = {
                 "event_id": f"e9_lnx_{len(order) - 1:04d}",
-                "event_ts": "2020-11-10T07:48:12Z",
+                "event_ts": "2022-05-11T18:10:21Z" if "AUOMS_EXECVE" in line else "2020-11-10T07:48:12Z",
                 "type": "EXECVE",
             }
         ev = grouped[key]
-        if "type=EXECVE" in line:
+        if "type=EXECVE" in line or "type=AUOMS_EXECVE" in line:
             ev["type"] = "EXECVE"
         elif ev.get("type") is None:
             ev["type"] = "SYSCALL"
@@ -113,6 +119,9 @@ def normalize_auditd_text(audit_log_path: Path, schema_fields: dict[str, Any]) -
                 ev["Image"] = val
             elif k in schema_fields:
                 ev[k] = val
+        m_pt = re.search(r"\bproctitle=(.*?)(?:\s+redactors=|$)", line)
+        if m_pt and "CommandLine" not in ev and m_pt.group(1).strip():
+            ev["CommandLine"] = m_pt.group(1).strip()
     out: list[dict[str, Any]] = []
     for key in order:
         ev = grouped[key]
@@ -131,12 +140,14 @@ def build_canonical_e9_batch(
     events: list[dict[str, Any]] = []
     win_sha = ""
     lnx_sha = ""
+    lnx_sys_sha = ""
     win_count = 0
     lnx_count = 0
+    lnx_sys_count = 0
 
     win_sysmon = telemetry_root / "windows" / "sysmon_raw.json"
     if win_sysmon.exists():
-        w_evs, win_sha = normalize_sysmon_export(win_sysmon, schema_fields)
+        w_evs, win_sha = normalize_sysmon_export(win_sysmon, schema_fields, id_prefix="e9_win")
         events.extend(w_evs)
         win_count = len(w_evs)
 
@@ -146,6 +157,12 @@ def build_canonical_e9_batch(
         events.extend(l_evs)
         lnx_count = len(l_evs)
 
+    lnx_sysmon = telemetry_root / "linux" / "linux_sysmon_raw.json"
+    if lnx_sysmon.exists():
+        ls_evs, lnx_sys_sha = normalize_sysmon_export(lnx_sysmon, schema_fields, id_prefix="e9_lnxsys")
+        events.extend(ls_evs)
+        lnx_sys_count = len(ls_evs)
+
     out_batch_path.write_text(
         "\n".join(json.dumps(ev, ensure_ascii=False) for ev in events) + "\n",
         encoding="utf-8",
@@ -153,8 +170,10 @@ def build_canonical_e9_batch(
     return {
         "windows_events": win_count,
         "windows_sysmon_sha256": win_sha,
-        "linux_events": lnx_count,
+        "linux_auditd_events": lnx_count,
         "linux_auditd_sha256": lnx_sha,
+        "linux_sysmon_events": lnx_sys_count,
+        "linux_sysmon_sha256": lnx_sys_sha,
         "total_canonical_events": len(events),
         "out_batch_path": str(out_batch_path),
     }

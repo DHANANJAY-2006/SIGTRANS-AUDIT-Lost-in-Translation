@@ -1,11 +1,11 @@
-# Issue Draft DISC-03: `pySigma-backend-splunk` `null` and negated `null` translations diverge under JSON ingestion
+# Issue Draft DISC-04: `pySigma-backend-splunk` `null` and negated `null` translations diverge under JSON ingestion
 
-- **Target:** `SigmaHQ/pySigma-backend-splunk` (`v3.2.0`)
+- **Target:** `SigmaHQ/pySigma-backend-splunk` (verified across `v2.1.0`, `v3.2.0`, and latest `v3.3.0`)
 - **Severity:** High (Silent False Negatives and False Positive bursts on missing/null-filtered rules)
 - **Root Cause:** Class A / C (Backend `NOT field=*` assumption vs Splunk `INDEXED_EXTRACTIONS=json`)
 
 ## Minimal Reproducer
-Real SigmaHQ rules: `proc_creation_win_vscode_tunnel_execution.yml` (3 FNs), `proc_creation_win_whoami_parent_anomaly.yml` (FP), `proc_creation_win_susp_image_missing.yml` (50 FPs).
+Real SigmaHQ rules: `proc_creation_win_vscode_tunnel_execution.yml`, `proc_creation_win_vscode_tunnel_renamed_execution.yml`, `proc_creation_win_whoami_parent_anomaly.yml`.
 ```yaml
 detection:
   sel:

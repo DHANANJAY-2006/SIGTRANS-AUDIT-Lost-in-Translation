@@ -1,6 +1,6 @@
 # Issue Draft DISC-02: `pySigma-backend-opensearch` silently passes `\s`, `\d`, `\w` into Lucene regexes
 
-- **Target:** `SigmaHQ/pySigma-backend-opensearch` (`v2.1.0`) / `pySigma-backend-elasticsearch` (`v2.2.1`)
+- **Target:** `SigmaHQ/pySigma-backend-opensearch` (verified across `v1.0.4`, `v2.1.0`, and latest `v2.2.0`) / `SigmaHQ/pySigma-backend-elasticsearch` (`v2.2.1` — 100% identical Lucene DSL across all 3,152 compiled SigmaHQ rules)
 - **Severity:** High (Silent False Negatives on PowerShell/obfuscation detection rules)
 - **Root Cause:** Class A / B (Compiler fails to reject or translate unsupported PCRE shorthand classes)
 

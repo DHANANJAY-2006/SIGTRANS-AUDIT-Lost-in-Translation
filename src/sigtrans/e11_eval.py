@@ -135,9 +135,9 @@ def evaluate_defense(
 
         res_new = sq_eng.run_query(rew_q)
         o_ids = set(oracle[rkey]["matched_ids"])
-        old_fn = d["fn_count"]
-        new_fn = len(o_ids - set(res_new.matched_ids))
-        if new_fn < old_fn and new_fn == 0:
+        old_err = d["fn_count"] + d["fp_count"]
+        new_err = len(o_ids ^ set(res_new.matched_ids))
+        if new_err < old_err and new_err == 0:
             sqlite_fixed_fn += 1
 
     sq_eng.close()

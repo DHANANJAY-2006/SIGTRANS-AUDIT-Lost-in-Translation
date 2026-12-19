@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{E11 Per-Detector Ablation Across 463 Unsafe Pairs, 3,920 Activated Clean Pairs, and 2,534 Dormant Pairs.}
+\label{tab:e11_ablation}
+\begin{tabular}{lrrrr}
+\toprule
+Detector Rule ID & Unsafe Hits & Clean High-Blk & Clean Med-Warn & Dormant Lat. \\
+\midrule
+\texttt{W\_SQLITE\_EXACT\_CASE\_SENSITIVE} & 446 & 120 & 0 & 291 \\
+\texttt{W\_CIDR\_PREFIX\_APPROX} & 10 & 0 & 0 & 0 \\
+\texttt{W\_KEYWORD\_TOKEN\_BOUNDARY} & 8 & 0 & 118 & 0 \\
+\texttt{W\_CIDR\_LITERAL\_ON\_KEYWORD} & 3 & 0 & 0 & 0 \\
+\texttt{W\_SPLUNK\_NULL\_PRESENCE} & 3 & 0 & 0 & 0 \\
+\texttt{W\_LUCENE\_REGEX\_SHORTHAND} & 2 & 0 & 0 & 0 \\
+\texttt{W\_OPENSEARCH\_CASE\_REGEX\_VS\_NORMALIZER} & 2 & 0 & 0 & 0 \\
+\texttt{W\_SPLUNK\_IN\_MULTI\_WILDCARD} & 1 & 0 & 558 & 0 \\
+\texttt{W\_REGEX\_DOT\_NEWLINE} & 1 & 0 & 0 & 0 \\
+\texttt{W\_SPLUNK\_KEYWORD\_RAW\_REX} & 1 & 0 & 0 & 0 \\
+\texttt{W\_SPLUNK\_NEGATED\_NULL\_MATCH} & 1 & 0 & 0 & 0 \\
+\midrule
+Combined (\texttt{block} / \texttt{warn}) & 463/463 & 120 / 0 & 676 / 796 & 403 / 0 \\
+\bottomrule
+\end{tabular}
+\end{table}

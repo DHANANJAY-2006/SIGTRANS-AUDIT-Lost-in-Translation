@@ -37,8 +37,8 @@
     "linux_auditd_present": true,
     "provenance_present": true,
     "ingest_parity_ok": true,
-    "strict_divergent_real_rules": 4,
-    "default_opensearch_divergent_real_rules": 64,
+    "strict_divergent_real_rules": 6,
+    "default_opensearch_divergent_real_rules": 87,
     "PASS": true
   },
   "gate_3_defense_validity": {
@@ -50,7 +50,7 @@
   "gate_3_defense_validity_full": {
     "unsafe_recall_pct": 100.0,
     "clean_safe_false_block_rate_pct": 3.06,
-    "sqlite_fn_elimination_pct": 99.33,
+    "sqlite_fn_elimination_pct": 100.0,
     "PASS": true
   }
 }

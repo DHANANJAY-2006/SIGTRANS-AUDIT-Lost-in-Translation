@@ -1,0 +1,110 @@
+{
+  "total_default_divergent_real_rules": 1282,
+  "rewritable_tested": 1280,
+  "unrewritable_skipped": 2,
+  "exec_errors": 0,
+  "fn_reduced_rules": 1075,
+  "fp_reduced_rules": 53,
+  "total_error_reduced_rules": 1114,
+  "total_error_reduced_pct": 87.03,
+  "exact_zero_error_rules": 119,
+  "exact_zero_error_pct": 9.3,
+  "orig_median_ms": 4.609,
+  "orig_median_ci95_ms": [
+    4.4096,
+    4.8721
+  ],
+  "orig_p95_ms": 22.124,
+  "rew_median_ms": 4.823,
+  "rew_median_ci95_ms": [
+    4.6035,
+    5.0477
+  ],
+  "rew_p95_ms": 23.287,
+  "residual_nonzero_samples": [
+    {
+      "rule_key": "rules/linux/auditd/execve/lnx_auditd_chattr_immutable_removal.yml",
+      "old_fn": 2,
+      "new_fn": 1,
+      "old_fp": 0,
+      "new_fp": 0
+    },
+    {
+      "rule_key": "rules/linux/auditd/execve/lnx_auditd_dd_delete_file.yml",
+      "old_fn": 2,
+      "new_fn": 1,
+      "old_fp": 0,
+      "new_fp": 0
+    },
+    {
+      "rule_key": "rules/linux/auditd/execve/lnx_auditd_unzip_hidden_zip_files_steganography.yml",
+      "old_fn": 2,
+      "new_fn": 1,
+      "old_fp": 0,
+      "new_fp": 0
+    },
+    {
+      "rule_key": "rules/linux/file_event/file_event_lnx_doas_conf_creation.yml",
+      "old_fn": 2,
+      "new_fn": 1,
+      "old_fp": 0,
+      "new_fp": 0
+    },
+    {
+      "rule_key": "rules/linux/file_event/file_event_lnx_persistence_sudoers_files.yml",
+      "old_fn": 0,
+      "new_fn": 1,
+      "old_fp": 5,
+      "new_fp": 0
+    },
+    {
+      "rule_key": "rules/linux/file_event/file_event_lnx_susp_cron_file_created.yml",
+      "old_fn": 2,
+      "new_fn": 1,
+      "old_fp": 4,
+      "new_fp": 0
+    },
+    {
+      "rule_key": "rules/linux/file_event/file_event_lnx_susp_filename_with_embedded_base64_command.yml",
+      "old_fn": 2,
+      "new_fn": 1,
+      "old_fp": 0,
+      "new_fp": 0
+    },
+    {
+      "rule_key": "rules/linux/file_event/file_event_lnx_triple_cross_rootkit_lock_file.yml",
+      "old_fn": 0,
+      "new_fn": 1,
+      "old_fp": 2,
+      "new_fp": 0
+    },
+    {
+      "rule_key": "rules/linux/file_event/file_event_lnx_wget_download_file_in_tmp_dir.yml",
+      "old_fn": 2,
+      "new_fn": 1,
+      "old_fp": 0,
+      "new_fp": 0
+    },
+    {
+      "rule_key": "rules/linux/network_connection/net_connection_lnx_back_connect_shell_dev.yml",
+      "old_fn": 3,
+      "new_fn": 1,
+      "old_fp": 0,
+      "new_fp": 0
+    },
+    {
+      "rule_key": "rules/linux/network_connection/net_connection_lnx_domain_localtonet_tunnel.yml",
+      "old_fn": 2,
+      "new_fn": 1,
+      "old_fp": 0,
+      "new_fp": 0
+    },
+    {
+      "rule_key": "rules/linux/process_creation/proc_creation_lnx_apt_shell_execution.yml",
+      "old_fn": 2,
+      "new_fn": 1,
+      "old_fp": 0,
+      "new_fp": 0
+    }
+  ]
+}

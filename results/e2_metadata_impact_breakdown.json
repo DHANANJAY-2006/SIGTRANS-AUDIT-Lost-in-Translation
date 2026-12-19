@@ -1,0 +1,216 @@
+{
+  "totals": {
+    "all_sigmahq_rules": 3163,
+    "schema_covered_rules": 2393,
+    "activated_real_rules": 1547,
+    "strict_divergent_unique_rules": 460,
+    "opensearch_default_divergent_unique_rules": 1282
+  },
+  "by_severity": {
+    "critical": {
+      "all_corpus": 71,
+      "schema_covered": 51,
+      "activated": 41,
+      "strict_divergent": 9,
+      "divergent_pct_of_activated": 21.95
+    },
+    "high": {
+      "all_corpus": 1426,
+      "schema_covered": 1116,
+      "activated": 707,
+      "strict_divergent": 187,
+      "divergent_pct_of_activated": 26.45
+    },
+    "informational": {
+      "all_corpus": 26,
+      "schema_covered": 19,
+      "activated": 18,
+      "strict_divergent": 2,
+      "divergent_pct_of_activated": 11.11
+    },
+    "low": {
+      "all_corpus": 275,
+      "schema_covered": 182,
+      "activated": 143,
+      "strict_divergent": 46,
+      "divergent_pct_of_activated": 32.17
+    },
+    "medium": {
+      "all_corpus": 1365,
+      "schema_covered": 1025,
+      "activated": 638,
+      "strict_divergent": 216,
+      "divergent_pct_of_activated": 33.86
+    }
+  },
+  "by_status": {
+    "experimental": {
+      "all_corpus": 249,
+      "strict_divergent": 22
+    },
+    "stable": {
+      "all_corpus": 77,
+      "strict_divergent": 11
+    },
+    "test": {
+      "all_corpus": 2837,
+      "strict_divergent": 427
+    }
+  },
+  "top_categories_divergent": [
+    {
+      "category": "process_creation",
+      "activated": 849,
+      "strict_divergent": 293,
+      "divergent_pct_of_activated": 34.51
+    },
+    {
+      "category": "other",
+      "activated": 159,
+      "strict_divergent": 58,
+      "divergent_pct_of_activated": 36.48
+    },
+    {
+      "category": "registry_set",
+      "activated": 120,
+      "strict_divergent": 49,
+      "divergent_pct_of_activated": 40.83
+    },
+    {
+      "category": "network_connection",
+      "activated": 49,
+      "strict_divergent": 38,
+      "divergent_pct_of_activated": 77.55
+    },
+    {
+      "category": "image_load",
+      "activated": 73,
+      "strict_divergent": 7,
+      "divergent_pct_of_activated": 9.59
+    },
+    {
+      "category": "process_access",
+      "activated": 18,
+      "strict_divergent": 7,
+      "divergent_pct_of_activated": 38.89
+    },
+    {
+      "category": "file_event",
+      "activated": 112,
+      "strict_divergent": 3,
+      "divergent_pct_of_activated": 2.68
+    },
+    {
+      "category": "dns_query",
+      "activated": 20,
+      "strict_divergent": 2,
+      "divergent_pct_of_activated": 10.0
+    },
+    {
+      "category": "ps_script",
+      "activated": 67,
+      "strict_divergent": 2,
+      "divergent_pct_of_activated": 2.99
+    },
+    {
+      "category": "database",
+      "activated": 1,
+      "strict_divergent": 1,
+      "divergent_pct_of_activated": 100.0
+    }
+  ],
+  "by_product_divergent": [
+    {
+      "product": "windows",
+      "activated": 1341,
+      "strict_divergent": 433,
+      "divergent_pct_of_activated": 32.29
+    },
+    {
+      "product": "linux",
+      "activated": 119,
+      "strict_divergent": 17,
+      "divergent_pct_of_activated": 14.29
+    },
+    {
+      "product": "macos",
+      "activated": 51,
+      "strict_divergent": 5,
+      "divergent_pct_of_activated": 9.8
+    },
+    {
+      "product": "cisco",
+      "activated": 14,
+      "strict_divergent": 4,
+      "divergent_pct_of_activated": 28.57
+    },
+    {
+      "product": "other",
+      "activated": 7,
+      "strict_divergent": 1,
+      "divergent_pct_of_activated": 14.29
+    }
+  ],
+  "top_mitre_tactics_divergent": [
+    {
+      "tactic": "stealth",
+      "activated": 495,
+      "strict_divergent": 159
+    },
+    {
+      "tactic": "execution",
+      "activated": 425,
+      "strict_divergent": 127
+    },
+    {
+      "tactic": "persistence",
+      "activated": 308,
+      "strict_divergent": 67
+    },
+    {
+      "tactic": "privilege-escalation",
+      "activated": 298,
+      "strict_divergent": 65
+    },
+    {
+      "tactic": "defense-impairment",
+      "activated": 146,
+      "strict_divergent": 59
+    },
+    {
+      "tactic": "command-and-control",
+      "activated": 130,
+      "strict_divergent": 52
+    },
+    {
+      "tactic": "discovery",
+      "activated": 143,
+      "strict_divergent": 43
+    },
+    {
+      "tactic": "credential-access",
+      "activated": 158,
+      "strict_divergent": 31
+    },
+    {
+      "tactic": "exfiltration",
+      "activated": 42,
+      "strict_divergent": 23
+    },
+    {
+      "tactic": "lateral-movement",
+      "activated": 57,
+      "strict_divergent": 23
+    },
+    {
+      "tactic": "impact",
+      "activated": 50,
+      "strict_divergent": 16
+    },
+    {
+      "tactic": "collection",
+      "activated": 44,
+      "strict_divergent": 15
+    }
+  ]
+}

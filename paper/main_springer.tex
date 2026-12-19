@@ -1,0 +1,513 @@
+% Springer Nature Journal Manuscript (sn-jnl.cls, SN Computer Science)
+% Generated for SIGTRANS-AUDIT: All numbers verified against results/*.json
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmic}%
+\usepackage{listings}%
+
+\theoremstyle{thmstyleone}%
+\newtheorem{theorem}{Theorem}%
+\newtheorem{proposition}[theorem]{Proposition}%
+\theoremstyle{thmstyletwo}%
+\newtheorem{example}{Example}%
+\newtheorem{remark}{Remark}%
+\theoremstyle{thmstylethree}%
+\newtheorem{definition}{Definition}%
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  xleftmargin=4pt,
+  xrightmargin=4pt
+}
+
+\newcommand{\sigaudit}{\textsc{SigTrans-Audit}}
+\newcommand{\oracle}{\textsc{ReferenceOracle}}
+\newcommand{\llbracket}{[\![}
+\newcommand{\rrbracket}{]\!]}
+
+\raggedbottom
+
+\begin{document}
+
+\title[Lost in SIEM Translation]{Lost in SIEM Translation: Differential Semantics, Silent Blind Spots, and Bounded Verification of Detection-as-Code Transpilation}
+
+\author*[1]{\fnm{Dhananjay} \sur{Kadge}}\email{kadge.dhananjay.in@gmail.com}
+
+\author[1]{\fnm{Rupali} \sur{Deshmukh}}\email{rdeshmukh@mgmu.ac.in}
+
+\affil*[1]{\orgdiv{Department of Computer Science and Engineering, School of Engineering and Technology}, \orgname{MGM University}, \orgaddress{\city{Chhatrapati Sambhajinagar}, \postcode{431001}, \state{Maharashtra}, \country{India}}}
+
+\abstract{%
+Security Operations Centers (SOCs) increasingly manage endpoint and network threat analytics as portable Detection-as-Code in Sigma YAML, relying on the \texttt{pySigma} compiler ecosystem to transpile each rule into target query languages such as OpenSearch/Elasticsearch Lucene DSL, Splunk SPL, and embedded SQLite/DuckDB SQL. While syntactic compilation succeeds for 97.28\%--99.87\% of all 3,163 single-event SigmaHQ rules, we show that syntactic compilation does not preserve detection semantics. We present \sigaudit{}, an end-to-end differential verification framework combining an executable formal reference oracle (63/63 conformance, property, mutation, and reproducer tests passing), a schema-parity multi-engine execution harness over 2,925 AST-synthesized events and 7,113 real Windows Sysmon and Linux \texttt{auditd}/\texttt{Linux-Sysmon} traces from Open Threat Research Forge (OTRF), and delta-debugging witness minimization. Across 2,393 schema-covered real SigmaHQ rules executed with 100\% ingest parity, \textbf{460 unique real rules (463 rule-backend pairs)} silently diverge even under strict normalized baselines---including 9 \texttt{critical} (21.95\%) and 187 \texttt{high}-severity (26.45\%) rules---rising to 1,282 rules (83.52\%) under OpenSearch default dynamic mapping and 1,275/1,484 under DuckDB 2.0.1. Two-pass attribution reveals that 91.58\% (424/463) stem from compiler defects, 7.56\% from specification ambiguities, and 0.86\% from engine limitations, all persisting into latest PyPI backends and all six disclosed live on GitHub. Finally, a 0.053\,ms pre-deployment static verifier flags 100.0\% (463/463) of unsafe pairs with a 3.06\% clean false-block rate, while precondition-guarded bounded rewrites eliminate 100.0\% (446/446) of SQLite error rules and reduce errors across 87.03\% (1,114/1,280) of default OpenSearch rules.%
+}
+
+\keywords{Detection-as-Code, Sigma rules, SIEM transpilation, Differential testing, Semantic verification, OpenSearch, Splunk, SQLite}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Modern Security Operations Centers (SOCs) rely on portable Detection-as-Code rules to detect adversarial behavior across heterogeneous Security Information and Event Management (SIEM) and Security Data Lake platforms~\cite{vielberth2020soc,virkud2024attck}. Within open-source and enterprise blue teams, the Sigma ecosystem~\cite{sigmahq2026rules} functions as the \textit{de facto} intermediate representation for behavioral telemetry rules: analysts author a rule once in declarative YAML over standardized field names and value modifiers (e.g., \texttt{|contains}, \texttt{|re}, \texttt{|cidr}, \texttt{|windash}), and the \texttt{pySigma} transpiler lowers that rule into backend-specific queries for OpenSearch/Elasticsearch, Splunk, SQLite, DuckDB, and dozens of downstream SIEMs. Recent advances in LLM-driven and knowledge-grounded Sigma generation further accelerate rule volume~\cite{cai2026sigmerge,ghaffarzadegan2026autosigma,shukla2025rulegenie}, assuming that any rule accepted by a \texttt{pySigma} backend accurately preserves Sigma's intended detection logic at runtime.
+
+Our systematic empirical audit demonstrates that this portability assumption is fundamentally unsafe. Across all 3,163 single-event rules in the pinned SigmaHQ repository (commit \texttt{f4a212d3}), syntactic compilation succeeds cleanly for \textbf{99.65\%} in OpenSearch (3,152/3,163), \textbf{99.87\%} in Splunk (3,159/3,163), and \textbf{97.28\%} in SQLite (3,077/3,163), with zero YAML parse failures. Yet compiling cleanly provides no semantic guarantee. Because Sigma's specification delegates regular-expression dialects, case-folding rules, tokenizer pipelines, CIDR matching, and \texttt{null}/missing semantics to heterogeneous target execution engines, transpilation systematically introduces \textbf{silent semantic divergence}: rules that compile without warnings or errors, consume production compute, and yet silently drop true-positive adversary alerts (false negatives, FNs) or trigger benign alert floods (false positives, FPs).
+
+\begin{example}[Silent Blind Spots Across Three Production Engines]\label{ex:motivating}
+Consider three representative SigmaHQ detections observed in our audit:
+\begin{enumerate}[(1)]
+\item \textbf{Case-Sensitive Exact Equality in SQLite (\texttt{DISC-01}).} Under Sigma's default semantics, string matching is case-insensitive unless \texttt{|cased} is specified. However, for 411 activated rules containing exact string predicates without backslashes or wildcards (e.g., \texttt{GrantedAccess: '0x1400'} or lowercase command tokens), \texttt{pySigma-backend-sqlite} emits binary case-sensitive equality (\texttt{col='val'}) while emitting case-insensitive \texttt{LIKE} when backslashes appear. An attacker changing hexadecimal case or binary casing (\texttt{0X1400}) silently evades SQLite/Zircolite hunting while still triggering OpenSearch CI and Splunk.
+\item \textbf{Verbatim PCRE Shorthands and Escaped CIDRs in OpenSearch/Elasticsearch (\texttt{DISC-02}, \texttt{DISC-03}).} When compiling \texttt{CommandLine|re: '.*foo\textbackslash s+bar.*'}, both \texttt{pySigma-backend-opensearch} (\texttt{2.1.0}, \texttt{2.2.0}) and \texttt{pySigma-backend-elasticsearch} (\texttt{2.2.1}) emit Lucene \texttt{/.*(foo\textbackslash s+bar).*/}. Because Lucene's automaton engine has no PCRE \texttt{\textbackslash s} character class, \texttt{\textbackslash s} silently matches the literal character \texttt{'s'}, missing whitespace-obfuscated commands. Similarly, \texttt{DestinationIp|cidr: '172.16.0.0/12'} compiles to the escaped literal string \texttt{DestinationIp:172.16.0.0\textbackslash /12} on \texttt{keyword} mappings, yielding 0\% true-positive recall and false-positive explosions under negation.
+\item \textbf{JSON \texttt{null} Semantic Inversion in Splunk (\texttt{DISC-04}).} For rules testing explicit \texttt{null} attributes under exclusion filters (e.g., \texttt{ParentImage: null} inside \texttt{selection and not filter}), \texttt{pySigma-backend-splunk} emits \texttt{NOT ParentImage=*}. When Splunk ingests structured telemetry with \texttt{INDEXED\_EXTRACTIONS=json}, a JSON \texttt{"ParentImage": null} field satisfies \texttt{ParentImage=*}, causing \texttt{NOT ParentImage=*} to evaluate false and double negation \texttt{NOT NOT ParentImage=*} to misfire.
+\end{enumerate}
+\end{example}
+
+Prior SIEM security studies have examined log-field evasion through normalization discrepancies~\cite{uetz2024amides,tran2025evosiem}, ATT\&CK rule coverage gaps~\cite{virkud2024attck,holeman2026setc}, rule-set deduplication~\cite{shukla2025rulegenie}, and collector resource exhaustion~\cite{jiang2023nodrop}. Unlike evasion of a single fixed query, or purely syntactic linter checks, the semantic fidelity of \textit{Detection-as-Code transpilation itself} has never been rigorously measured via executable formal semantics and differential testing across live engines.
+
+To close this gap, we design and evaluate \sigaudit{}, a reproducible differential verification framework covering the complete Detection-as-Code pipeline from YAML authoring to live SIEM execution. Crucially, we maintain a disciplined engineering stance: we make \textbf{no soundness claim over all arbitrary future rules}. Instead, we formulate \textbf{Bounded Verification}---combining an executable reference semantics, empirical differential witnesses, a fast pre-deployment CI static gate grounded in verified defect patterns, and explicit precondition-checked bounded rewrites that refuse transformations when safety invariants cannot be guaranteed.
+
+\paragraph{Contributions.} This paper makes five main contributions:
+\begin{enumerate}[1.]
+\item \textbf{Formal Reference Semantics (\S\ref{sec:semantics}).} We formalize an executable reference semantics (\oracle{} \texttt{v1.0.0}) over a canonical five-state typed telemetry model (\texttt{MISSING}, \texttt{NULL}, \texttt{EMPTY\_STRING}, \texttt{EMPTY\_ARRAY}, typed scalars/arrays), resolving edge ambiguities explicitly and passing 63/63 conformance, property-based~\cite{maciver2019hypothesis}, mutation, modifier-composition, and disclosure-reproducer tests.
+\item \textbf{Schema-Parity Multi-Engine Harness and Delta Witness Minimizer (\S\ref{sec:methodology}).} We build a resource-bounded differential testbed across live Docker OpenSearch (\texttt{2.18.0}), Splunk Enterprise (\texttt{9.4.1}), SQLite (\texttt{3.54.1}), and DuckDB (\texttt{2.0.1}) enforcing 100\% ingest parity over 2,925 AST-synthesized events and 7,113 real Windows/Linux OTRF host traces, paired with a delta-debugging minimizer producing 480 minimal collector-feasible witnesses.
+\item \textbf{Exhaustive Empirical Audit and Operational Severity Impact (\S\ref{sec:findings}--\S\ref{sec:e9}).} Executing 2,393 schema-covered real SigmaHQ rules against 2,925 events uncovers \textbf{460 unique real rules (463 rule-backend pairs)} diverging under strict normalized baselines---spanning 9 \texttt{critical} (21.95\%) and 187 \texttt{high}-severity (26.45\%) detections---and up to 1,282 rules (83.52\%) under OpenSearch default mapping and 1,275/1,484 under DuckDB \texttt{2.0.1} (with 39 hard conversion crashes). Replaying 7,113 real OTRF events across Windows Sysmon, Linux \texttt{auditd}, and Linux-Sysmon confirms real blind spots on all three strict engines and 87 divergent rules under OpenSearch default mapping.
+\item \textbf{Root-Cause Accountability, Cross-Version Audit, and Live Disclosures (\S\ref{sec:disclosures}).} Through a two-pass rubric, we isolate 91.58\% of strict divergences to compiler defects (\texttt{Class A}), 7.56\% to specification gaps (\texttt{Class C}), and 0.86\% to engine constraints (\texttt{Class B}). We demonstrate that all six defects persist through the latest PyPI releases and filed six reproducible issues live on \texttt{SigmaHQ} repositories (\texttt{\#24}, \texttt{\#126}, \texttt{\#127}, \texttt{\#233}).
+\item \textbf{Sub-Millisecond CI Verifier and Bounded Rewriter (\S\ref{sec:defense}--\S\ref{sec:systems}).} Our pre-deployment static checker flags 100.0\% (463/463) of divergent real pairs in 0.053\,ms median (zero false blocks across 10 of 11 detector rules; 3.06\% overall on clean rules). Bounded rewrites completely eliminate 100.0\% (446/446) of SQLite rule divergences, fix 3/3 OpenSearch CIDR errors, reduce errors on 3/4 rewritable Splunk rules, and reduce error on 87.03\% (1,114/1,280) of default OpenSearch rules via \texttt{.keyword} targeting (while proving that \texttt{.keyword} alone leaves 90.70\% with single case-variant misses absent a \texttt{lowercase} normalizer).
+\end{enumerate}
+
+\section{Background and Complete Sigma Construct Taxonomy}\label{sec:background}
+
+\subsection{Sigma Rule Anatomy and Two-Stage \texttt{pySigma} Lowering}\label{subsec:anatomy}
+
+A Sigma rule is a YAML specification composed of metadata (\texttt{title}, \texttt{id}, \texttt{status}, \texttt{level}, MITRE ATT\&CK \texttt{tags}), a telemetry binding (\texttt{logsource} with \texttt{category}, \texttt{product}, \texttt{service}), and a \texttt{detection} block~\cite{sigmahq2026rules}. Within \texttt{detection}, named selection maps specify field-value predicates (or bare unfielded keyword lists) annotated with pipe-delimited modifiers such as \texttt{Field|contains|all}, \texttt{Field|startswith}, \texttt{Field|endswith}, \texttt{Field|re}, \texttt{Field|cidr}, \texttt{Field|windash}, \texttt{Field|exists}, \texttt{Field|cased}, and numeric comparators (\texttt{gt}, \texttt{gte}, \texttt{lt}, \texttt{lte}). A Boolean \texttt{condition} expression combines selections using \texttt{and}, \texttt{or}, \texttt{not}, and counting selectors (\texttt{1 of selection*} / \texttt{all of them}).
+
+The official \texttt{pySigma} compiler (\texttt{v2.5.0} pinned in this work) transpiles rules in two stages:
+\begin{enumerate}[1.]
+\item \textbf{Frontend YAML Parsing and Expansion:} \texttt{SigmaRule.from\_yaml} builds an abstract syntax tree (AST) of \texttt{ConditionItem} nodes over \texttt{SigmaDetectionItem} leaves and applies transformations such as \texttt{|windash} (\texttt{SigmaExpansion}) into disjunctions of typed values (\texttt{SigmaString}, \texttt{SigmaRegularExpression}, \texttt{SigmaCIDRExpression}, \texttt{SigmaNumber}, \texttt{SigmaBool}, \texttt{SigmaNull}, \texttt{SigmaExists}, \texttt{SigmaFieldReference}).
+\item \textbf{Backend Code Generation:} Target backend plugins visit the AST and lower leaves into engine-native syntax: Lucene \texttt{query\_string} JSON for OpenSearch/Elasticsearch, Search Processing Language (SPL) for Splunk, or SQL \texttt{SELECT ... WHERE} clauses for SQLite/DuckDB.
+\end{enumerate}
+
+\subsection{Heterogeneous Target Execution Models}\label{subsec:engines}
+
+Despite shared Sigma inputs, downstream SIEM engines execute queries over incompatible data models and string-matching primitives:
+
+\paragraph{OpenSearch (\texttt{2.18.0}) / Elasticsearch Lucene.} Lucene distinguishes full-text \texttt{text} fields (split by the \texttt{standard} analyzer on punctuation, paths, and whitespace, losing \texttt{\textbackslash}, \texttt{/}, and multi-token sequence adjacency)~\cite{gormley2015elasticsearch} from unanalyzed \texttt{keyword} fields. Crucially, Sigma expects case-insensitive matching by default alongside case-sensitive \texttt{|re} and \texttt{|cased}. Attaching an OpenSearch \texttt{lowercase} normalizer to \texttt{keyword} fixes default case-insensitivity (preventing 1,316 raw-keyword errors) but breaks case-sensitive \texttt{|re} and \texttt{|cased} rules---creating a structural normalizer dilemma. Meanwhile, OpenSearch \texttt{RegExp} compiles \texttt{/.../} to finite-state automata without backtracking~\cite{davis2019lingua}, rejecting \texttt{\textbackslash b} boundaries and treating unescaped PCRE shorthands (\texttt{\textbackslash s}, \texttt{\textbackslash d}, \texttt{\textbackslash w}) as literal characters.
+
+\paragraph{Splunk Enterprise (\texttt{9.4.1}).} Splunk's base search command matches fields case-insensitively with schema-on-read extraction, whereas streaming commands like \texttt{| where 'A'='B'} compare strings case-sensitively. Under structured JSON ingestion (\texttt{INDEXED\_EXTRACTIONS=json}), Splunk retains explicit JSON \texttt{null} values in the index in a state where \texttt{Field=*} evaluates true, distorting \texttt{NOT Field=*} and \texttt{NOT NOT Field=*}. Moreover, wildcard lists (\texttt{IN ("*-a*b*")}) use major-breaker segmentation optimizations, and escaped-wildcard keywords lower to \texttt{\_raw} regex pipelines (\texttt{| rex} / \texttt{| regex}) sensitive to raw JSON escaping.
+
+\paragraph{SQLite (\texttt{3.54.1}) and DuckDB (\texttt{2.0.1}).} Relational SQL backends compile rules over flat column tables using \texttt{=} and \texttt{LIKE ... ESCAPE '\textbackslash'}. SQLite \texttt{=} is binary case-sensitive by default while ASCII \texttt{LIKE} is case-insensitive; conversely, DuckDB's standard \texttt{LIKE} is case-sensitive unless \texttt{ILIKE} is used~\cite{raasveldt2019duckdb}. Furthermore, SQL's Kleene three-valued logic evaluates comparisons on \texttt{NULL} to \texttt{UNKNOWN}~\cite{guagliardo2017sql}, requiring explicit \texttt{COALESCE} wrappers inside negated filters, while flat SQL tables conflate \texttt{MISSING} and \texttt{NULL} and flatten JSON arrays into serialized text.
+
+\subsection{Compile-Matrix Assessment and Construct Support Inventory (E1)}\label{subsec:e1_matrix}
+
+Table~\ref{tab:e1_compile} and Fig.~\ref{fig:compile_vs_div} summarize our exhaustive compilation sweep over all 3,163 single-event SigmaHQ YAML files (0 correlation rules, 0 parse errors). Syntactic compilation succeeds for 99.65\% in OpenSearch, 99.87\% in Splunk, and 97.28\% in SQLite. Rejections are rare and explicit: SQLite rejects 86 unfielded keyword rules unless a \texttt{fulltext\_field} column is configured; OpenSearch rejects 11 rules (5 field-reference rules, 4 containing PCRE \texttt{\textbackslash b}, 1 \texttt{\textbackslash n} literal regex, and 1 regex template); Splunk rejects 4 ORed field-reference rules. Furthermore, \texttt{pySigma-backend-elasticsearch} (\texttt{2.2.1}) emits 100.0\% (3,152/3,152) byte-identical Lucene DSL to OpenSearch (\texttt{2.1.0}). Table~\ref{tab:support_matrix} inventories all 14 Sigma constructs examined in this work.
+
+\input{tables/table_e1_compile.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_compile_vs_divergent.pdf}
+\caption{Syntactic compile success across all 3,163 SigmaHQ rules versus activated real-rule semantic divergence rate across the exhaustive 2,393-rule differential run ($2,925$ canonical events). High compilation rates obscure widespread silent semantic divergence.}
+\label{fig:compile_vs_div}
+\end{figure}
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\caption{Complete Sigma Construct Coverage and Semantic Support Matrix Across Evaluated Backends.}
+\label{tab:support_matrix}
+\begin{tabular}{p{1.95cm}p{2.35cm}p{2.2cm}p{2.15cm}p{2.15cm}}
+\toprule
+Construct & Reference Oracle & OpenSearch (2.18) & Splunk (9.4.1 JSON) & SQLite (3.54.1) \\
+\midrule
+Keyword rules & Substring over non-null scalars & \texttt{query\_string} (needs CI kw.) & Base search + \texttt{\_raw} rex/regex & Unsupp. w/o \texttt{fulltext\_field} (86) \\
+Default equality & Unicode \texttt{casefold()} & Needs \texttt{lowercase\_norm} & Case-insens. base; CS \texttt{where} & \textbf{Defect}: CS \texttt{=} w/o \texttt{\textbackslash}/\texttt{*} \\
+\texttt{|cased} modifier & Exact case equality & Broken by \texttt{lowercase\_norm} & Backend rejects (unsupp.) & Backend rejects (unsupp.) \\
+\texttt{contains}/\allowbreak\texttt{starts}/\allowbreak\texttt{ends} & Preserves \texttt{\textbackslash}, \texttt{/}, \texttt{\textbackslash n} & Fails 91.1\% on \texttt{text} & Multi-\texttt{*} \texttt{IN()} token gap & ASCII CI \texttt{LIKE ESCAPE} \\
+Wildcards (\texttt{*}, \texttt{?}) & \texttt{re.DOTALL} matching & Fails under dynamic \texttt{text} & Base OK; escapes vary & \texttt{LIKE \%/\_ ESCAPE} \\
+Regex (\texttt{|re}, \texttt{|i}, \texttt{|s}) & Python \texttt{re} w/ timeout & No \texttt{\textbackslash b}; \texttt{\textbackslash s\textbackslash d\textbackslash w} lit.; \texttt{.} matches \texttt{\textbackslash n} & \texttt{| regex} / \texttt{| rex} escapes & Host \texttt{REGEXP} UDF req. \\
+\texttt{null} / \texttt{missing} / \texttt{""} / \texttt{[]} & Five explicit states & \texttt{\_exists\_} true for \texttt{""}, false \texttt{[]} & \textbf{Defect}: JSON \texttt{null} hits \texttt{=*} & Flat col conflates \texttt{MISSING}/\texttt{NULL} \\
+Negation (\texttt{NOT filter}) & Classical 2-valued \texttt{NOT} & Safe over absent fields & Fails when filter has \texttt{null} & Safe only w/ \texttt{COALESCE} \\
+CIDR IP (\texttt{|cidr}) & \texttt{ipaddress} check & \textbf{Defect}: literal string on \texttt{kw} & Native CIDR search & Prefix \texttt{LIKE} approx. \\
+Numeric \& Bool & Rejects bool in \texttt{lt/gt}; coerces \texttt{'true'} & Range queries; bool OK & Numeric + JSON bool OK & Bool col \texttt{1/0} misses \texttt{'true'} \\
+\texttt{|windash} chains & \texttt{SigmaExpansion} OR & Faithful on CI \texttt{keyword} & Faithful in base search & \texttt{LIKE} OR-group \\
+FieldRef (\texttt{|fieldref}) & CI field-to-field eq. & Unsupported (5 rules) & CS \texttt{| where}; OR unsupp. & CS column \texttt{=} \\
+\texttt{base64} / \texttt{offset} & Via \texttt{SigmaExpansion} & Expands to OR literals & Expands to OR literals & Expands to \texttt{LIKE} OR \\
+Correlation (E8) & Out of scope (0 in repo) & N/A & N/A & N/A \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Threat Model and Seven-Layer Architecture}\label{sec:threat}
+
+\subsection{Adversarial Threat Model}\label{subsec:threat_model}
+
+We model semantic evasion and alert degradation across two realistic failure classes in enterprise Detection-as-Code pipelines:
+\begin{itemize}
+\item \textbf{T1 (Attacker Event-Payload Evasion):} An adversary executing malicious processes or network connections manipulates telemetry attributes within legitimate collector constraints so that an event violates the transpiled backend query while still satisfying the canonical Sigma rule specification. Concrete \textbf{T1} vectors include changing executable or registry-key casing (\texttt{0x1400} vs.\ \texttt{0X1400}) against SQLite \texttt{=}; injecting tabs, multiple spaces, or embedded newlines (\texttt{\textbackslash n}) into command lines against Lucene PCRE shorthands and \texttt{.*}; emitting JSON \texttt{null} parent fields against Splunk \texttt{NOT Field=*}; or routing callbacks via IPv4 blocks misparsed by prefix \texttt{LIKE} or literal CIDRs.
+\item \textbf{T2 (SOC Pipeline and Schema Drift):} Well-meaning platform engineers deploy OpenSearch without explicit \texttt{keyword} normalizers (relying on dynamic mapping), ingest Splunk telemetry via \texttt{INDEXED\_EXTRACTIONS=json} without \texttt{null}-normalization, or migrate rules from SQLite to DuckDB/Elasticsearch without semantic gating, inadvertently inducing wide-scale blind spots (FNs) or analyst-fatiguing alert floods (FPs).
+\end{itemize}
+Collector-layer resource exhaustion (e.g., Super Producer \texttt{auditd} drops~\cite{jiang2023nodrop}), host-telemetry tampering, and stateful cross-event correlation windows (\texttt{E8}) are explicitly outside the scope of this single-event transpilation study. Crucially, every counterexample produced by our framework must satisfy \textbf{collector feasibility}: all fields, value types, and timestamps must conform to our frozen canonical telemetry schema (\texttt{canonical\_schema\_v1.json}).
+
+\subsection{Seven-Layer Verification Architecture}\label{subsec:arch}
+
+Figure~\ref{fig:arch} illustrates the seven-layer decomposition of \sigaudit{}. Layers \textbf{L1} (pinned SigmaHQ corpus) and \textbf{L2} (\texttt{pySigma} AST lowering and backend compilers) represent the Detection-as-Code frontend. Layers \textbf{L3} (explicit index mappings, Splunk \texttt{props.conf}, SQLite/DuckDB DDL) and \textbf{L4} (storage analyzers and query execution engines) capture target runtime behavior. Layers \textbf{L5} (\oracle{} and schema-parity differential runner), \textbf{L6} (collector-feasible delta witness minimizer and two-pass rubric), and \textbf{L7} (CI static verifier and precondition-guarded bounded rewriter) provide automated detection, minimal proof generation, and remediation before rules reach production SOC tiers.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_architecture_and_pipeline.pdf}
+\caption{Seven-layer Detection-as-Code verification architecture (\textbf{L1}--\textbf{L7}) and reproducible differential pipeline linking SigmaHQ compilation, pinned Docker SIEM execution, OTRF real telemetry replay (7,113 events), witness minimization, pre-deployment CI defense, and live \texttt{SigmaHQ} disclosures.}
+\label{fig:arch}
+\end{figure}
+
+\section{Formal Reference Semantics and Conformance Validation}\label{sec:semantics}
+
+Evaluating differential mismatches requires an authoritative semantic baseline independent of any vendor engine. To avoid circularity, we specify a formal denotational reference semantics $\mathcal{D}$ for single-event Sigma rules and implement it cleanly in \oracle{} (\texttt{v1.0.0}).
+
+\subsection{Canonical Five-State Telemetry Model}\label{subsec:five_state}
+
+Let $\mathcal{F}$ denote the finite set of canonical field names defined by schema $\Sigma_{\mathrm{schema}}$ (\texttt{canonical\_schema\_v1.json}). A collector-feasible canonical event $e$ maps each field $f \in \mathcal{F}$ to a discriminated state $\sigma_e(f)$ partitioned across five structural variants:
+\begin{equation}
+\sigma_e(f) \in \{\bot_{\mathrm{miss}},\; \bot_{\mathrm{null}},\; \varepsilon,\; [],\; v\}
+\end{equation}
+where $\bot_{\mathrm{miss}}$ denotes key absence, $\bot_{\mathrm{null}}$ denotes an explicit JSON \texttt{null} value, $\varepsilon$ denotes the empty string \texttt{""}, $[]$ denotes an empty array, and $v$ denotes a typed non-empty scalar (string, integer/float, boolean) or non-empty list $[v_1, \dots, v_k]$. Separating $\bot_{\mathrm{miss}}$, $\bot_{\mathrm{null}}$, $\varepsilon$, and $[]$ is essential because OpenSearch, Splunk, and SQLite collapse different subsets of these four empty/absent states.
+
+\subsection{Denotational Evaluation Semantics}\label{subsec:denotational}
+
+Given an event $e$, the Boolean condition tree $C$ of a Sigma rule evaluates under classical two-valued logic:
+\begin{align}
+\llbracket C_1 \land C_2 \rrbracket_{\mathcal{D}}(e) &= \llbracket C_1 \rrbracket_{\mathcal{D}}(e) \land \llbracket C_2 \rrbracket_{\mathcal{D}}(e) \\
+\llbracket C_1 \lor C_2 \rrbracket_{\mathcal{D}}(e) &= \llbracket C_1 \rrbracket_{\mathcal{D}}(e) \lor \llbracket C_2 \rrbracket_{\mathcal{D}}(e) \\
+\llbracket \neg C \rrbracket_{\mathcal{D}}(e) &= \neg \llbracket C \rrbracket_{\mathcal{D}}(e) \label{eq:classical_not}
+\end{align}
+Notice Eq.~\eqref{eq:classical_not}: if an exclusion filter tests an absent attribute (\texttt{filter} evaluates to \texttt{false} on $\bot_{\mathrm{miss}}$), $\neg \llbracket \text{filter} \rrbracket_{\mathcal{D}}(e) = \texttt{true}$, preventing missing exclusion attributes from suppressing positive alerts (unlike unguarded SQL three-valued \texttt{UNKNOWN}~\cite{guagliardo2017sql}). Counting conditions (\texttt{k of S}) evaluate $\sum_{s \in S} \mathbf{1}[\llbracket s \rrbracket_{\mathcal{D}}(e)] \ge k$.
+
+\paragraph{Atomic Predicate Semantics.} For a Sigma detection leaf $(f, p)$ over field $f$, value matching follows explicit state and modifier rules:
+\begin{itemize}
+\item \textbf{Null and Existence:} $\llbracket f \mapsto \mathtt{SigmaNull} \rrbracket_{\mathcal{D}}(e) = \texttt{true}$ iff $\sigma_e(f) \in \{\bot_{\mathrm{miss}}, \bot_{\mathrm{null}}\}$; $\varepsilon$ and $[]$ return \texttt{false}. Conversely, $\llbracket f \mapsto \mathtt{SigmaExists}(b) \rrbracket_{\mathcal{D}}(e)$ tests $b \iff (\sigma_e(f) \notin \{\bot_{\mathrm{miss}}, \bot_{\mathrm{null}}\})$, so structural presence of $\varepsilon$ or $[]$ satisfies \texttt{|exists:true}.
+\item \textbf{Wildcard and String Normalization:} Let $\mathrm{cf}(s)$ denote Unicode \texttt{str.casefold}. Unless \texttt{SigmaCasedString} (\texttt{|cased}) or \texttt{|re} is present, string comparison lower-folds both the pattern and candidate scalar string $s$ and evaluates wildcard tokens \texttt{*} ($\mapsto \texttt{.*}$) and \texttt{?} ($\mapsto \texttt{.}$) under \texttt{re.DOTALL} (so \texttt{*} and \texttt{?} match embedded newlines \texttt{\textbackslash n}) anchored across the full scalar string. Modifiers \texttt{|contains}, \texttt{|startswith}, and \texttt{|endswith} add implicit leading/trailing \texttt{*} wildcards before compilation while preserving punctuation and backslashes verbatim.
+\item \textbf{Regular Expressions (\texttt{|re}):} Compiled under Python \texttt{re} (PCRE-compatible anchors and classes \texttt{\textbackslash s}, \texttt{\textbackslash d}, \texttt{\textbackslash w}, \texttt{\textbackslash b}) with \texttt{search()} semantics, case-sensitive by default unless \texttt{|i} is set, with \texttt{.} excluding \texttt{\textbackslash n} unless \texttt{|s} is set, and bounded execution timeouts to prevent ReDoS stalls~\cite{shen2018rescue}.
+\item \textbf{CIDR Membership (\texttt{|cidr}):} Exact IPv4/IPv6 network containment via \texttt{ipaddress.ip\_address(x) in ip\_network(net, strict=False)}, rejecting malformed strings and non-IP scalars cleanly.
+\item \textbf{Arrays and Multi-Valued Fields:} If $\sigma_e(f) = [v_1, \dots, v_k]$ ($k \ge 1$), a positive scalar predicate holds iff it holds for at least one element $v_i$; if $v_i$ is JSON \texttt{null} inside an array, it satisfies \texttt{SigmaNull}.
+\item \textbf{Numeric and Boolean Coercion (\texttt{E3-DEC-01}):} Numeric comparisons (\texttt{lt}, \texttt{lte}, \texttt{gt}, \texttt{gte}) reject Python/JSON booleans (\texttt{true}/\texttt{false} are not treated as integers \texttt{1}/\texttt{0}). However, because 43 SigmaHQ network rules author \texttt{Initiated: 'true'} while Sysmon JSON collectors emit native boolean \texttt{true}, \oracle{} applies explicit documented \texttt{BOOL\_STRING\_COERCION} strictly when matching case-insensitive string literals \texttt{'true'}/\texttt{'false'} against a JSON boolean field.
+\end{itemize}
+
+\begin{proposition}[Strict Subsumption of Exact Equality vs.\ Casefold Semantics]\label{prop:casefold}
+For any Sigma exact-equality predicate $f{:}c$ without \texttt{|cased} where $c$ contains at least one ASCII alphabetic character, let $E_c$ denote the non-empty set of case-flipped collector-feasible events derived by toggling ASCII case in $c$. Binary byte equality ($=$) evaluates to $\mathtt{false}$ on every $e \in E_c$ while $\llbracket f{:}c \rrbracket_{\mathcal{D}}(e) = \mathtt{true}$, guaranteeing $|\text{FN}_{=}| \ge 1$ whenever $f$ is materialized as a binary column without \texttt{LOWER()} or \texttt{COLLATE NOCASE}.
+\end{proposition}
+
+\begin{proposition}[Three-Valued Negation Suppression]\label{prop:threeval}
+Let a rule condition take the form $S \land \neg F$ where $S$ matches event $e$ and filter predicate $F(f)$ tests field $f$ with $\sigma_e(f) = \bot_{\mathrm{miss}}$. Under SQL three-valued logic without \texttt{COALESCE}, $F(f)$ evaluates to \texttt{UNKNOWN}, $\neg \mathtt{UNKNOWN} = \mathtt{UNKNOWN}$, and SQL's outer \texttt{WHERE} clause discards the row, diverging from $\llbracket S \land \neg F \rrbracket_{\mathcal{D}}(e) = \mathtt{true}$. Wrapping $F$ in $\mathtt{COALESCE}(F, 0)$ restores two-valued agreement on $\bot_{\mathrm{miss}}$.
+\end{proposition}
+
+\subsection{Oracle Conformance, Property Testing, and Disagreement Log (E3)}\label{subsec:e3}
+
+Because $\mathcal{D}$ serves as our reference interpreter, we independently validate \oracle{} before any differential conclusion is drawn:
+\begin{enumerate}[1.]
+\item \textbf{Conformance, Property, and Mutation Suite:} Our test suite (\texttt{tests/}) executes \textbf{63 automated checks}, spanning unit conformance over all 5 state variants and 14 constructs, property-based Hypothesis invariants~\cite{claessen2000quickcheck,maciver2019hypothesis} (De Morgan identities, double negation, modifier composition, CIDR subnet transitivity), YAML round-trip stability, AST mutation invariants, and executable unit reproducers for every upstream disclosure (\texttt{DISC-01}--\texttt{DISC-06}). All \textbf{63/63 (100.0\%)} pass cleanly.
+\item \textbf{Disagreement Resolution Governance:} All four architectural disagreements surfaced during conformance validation---\texttt{E3-DEC-01} (\texttt{Initiated:'true'} coercion), \texttt{E3-DEC-02} (empty array \texttt{[]} under \texttt{|exists}), \texttt{E3-DEC-03} (classical two-valued \texttt{NOT}), and \texttt{E3-DEC-04} (explicit exclusion of \texttt{E8} correlation and \texttt{base64offset} from primary divergence tallies)---are permanently recorded in \texttt{docs/E3\_DISAGREEMENT\_LOG.md} rather than tuned post-hoc to match a vendor bug.
+\end{enumerate}
+
+\section{Methodology: Canonical Harness, Corpus Synthesis, and Two-Pass Attribution}\label{sec:methodology}
+
+\subsection{Resource-Bounded Sequential Testbed and Gate 0 Ingest Parity (E0)}\label{subsec:testbed}
+
+All live experiments execute on an Apple M1 host (8\,GB unified RAM, 256\,GB storage) running macOS with Docker Desktop and Python \texttt{3.12}. Running OpenSearch and Splunk concurrently under 8\,GB RAM triggers OOM kills; accordingly, our Docker harness (\texttt{docker/docker-compose.yml}) executes engines sequentially under strict single-profile memory caps: OpenSearch \texttt{2.18.0} capped at 2.5\,GB container RAM (\texttt{1g} JVM heap), Splunk Enterprise \texttt{9.4.1} (\texttt{linux/amd64} via Rosetta emulation) capped at 3.5\,GB RAM, and in-process SQLite \texttt{3.54.1} (plus DuckDB \texttt{2.0.1} for cross-engine validation) at native ARM64 speed.
+
+To isolate compilation and execution semantics from ETL/ingestion bugs, \textbf{Gate 0} enforces \textbf{100\% ingest parity} before running any rule: every event batch is ingested into all three OpenSearch index variants (\texttt{opensearch\_ci} with \texttt{keyword} + custom \texttt{lowercase} normalizer + \texttt{ip} mapping; \texttt{opensearch\_strict} with raw \texttt{keyword} + \texttt{ip}; \texttt{opensearch\_default} with dynamic \texttt{text}/\texttt{.keyword}), Splunk JSON HEC (\texttt{INDEXED\_EXTRACTIONS=json}), SQLite flat DDL, and DuckDB table schema, and verified by exact event-ID count and field-projection equality across 939 stratified events, 2,925 exhaustive events, and 7,113 OTRF events (100\% parity across every run).
+
+\subsection{Canonical Schema, AST-Guided Witness Synthesis, and Exhaustive Corpus (E2)}\label{subsec:corpus}
+
+Our frozen schema \texttt{canonical\_schema\_v1.json} defines 110+ canonical telemetry fields spanning Sysmon process creation, network connections, file/registry events, PowerShell ScriptBlock logs, DNS queries, and Linux \texttt{auditd}/\texttt{Linux-Sysmon} fields. Out of all 3,163 SigmaHQ rules, \textbf{2,393 real rules (75.66\%)} fall completely within this schema without unsupported field-reference or keyword-only rejections; the remaining 770 rules depend on unmodeled specialized SaaS/cloud/firewall fields or SQLite keyword full-text exclusions and are excluded transparently from dynamic execution.
+
+Instead of naive random event generation---which fails to satisfy multi-clause Sigma conjunctions~\cite{mckeeman1998diff,yang2011csmith}---our AST-guided synthesizer walks each rule's positive and negated \texttt{SigmaDetectionItem} clauses to construct both matching baseline events and targeted boundary variants (uppercase/lowercase toggles, embedded \texttt{\textbackslash n}, Windows backslashes, CIDR neighbors, \texttt{null}/\texttt{missing}/\texttt{""}/\texttt{[]} tuples, JSON booleans, and PCRE whitespace vs.\ literal \texttt{'s'}). We construct two synthetic corpora plus 38 diagnostic probes: (i) a fast \textbf{Stratified (\texttt{v2})} batch of 646 real rules × 939 events, and (ii) an \textbf{Exhaustive (\texttt{\_full})} batch covering all 2,393 schema-covered real rules + 38 probes × 2,925 canonical events.
+
+\subsection{Collector-Feasible Witness Delta Minimization}\label{subsec:minimizer}
+
+When an engine disagrees with \oracle{} on a rule-event batch, the original synthetic batch may contain unrelated fields. Inspired by Delta Debugging~\cite{zeller2002dd} and C-Reduce~\cite{regehr2012creduce}, Algorithm~\ref{alg:minimize} reduces any failing witness set to a \textbf{1-minimal collector-feasible canonical event}: a minimal event dictionary retaining \texttt{event\_id} and \texttt{event\_ts} whose predicate discrepancy persists on the live engine while removing any single optional field restores equivalence or violates collector validity. Applying Algorithm~\ref{alg:minimize} yields \textbf{480} saved minimal witnesses in \texttt{\_full} (446 SQLite, 15 OpenSearch, 19 Splunk) and \textbf{82} in \texttt{v2}, each stamped with a SHA-256 hash.
+
+\begin{algorithm}[t]
+\caption{Collector-Feasible Delta Witness Minimization (E2/L6)}\label{alg:minimize}
+\begin{algorithmic}[1]
+\REQUIRE Rule $R$, compiled query $Q_E$ for engine $E$, failing event $e_0$, schema $\Sigma_{\mathrm{schema}}$
+\ENSURE 1-minimal collector-feasible witness $e^*$ preserving $\llbracket R \rrbracket_{\mathcal{D}}(e^*) \neq \mathrm{Exec}_E(Q_E, e^*)$
+\STATE $e \gets \mathrm{Copy}(e_0)$; verify $\llbracket R \rrbracket_{\mathcal{D}}(e_0) \neq \mathrm{Exec}_E(Q_E, e_0)$
+\STATE $K \gets \mathrm{keys}(e) \setminus \{\mathtt{event\_id}, \mathtt{event\_ts}\}$
+\WHILE{$\text{changed}$}
+  \STATE $\text{changed} \gets \mathbf{false}$; $n \gets 2$
+  \WHILE{$n \le |K|$}
+    \FORALL{chunk $C \subseteq K$ of size $\lceil |K|/n \rceil$}
+      \STATE $e' \gets e \setminus C$
+      \IF{$\mathrm{SchemaValid}(e', \Sigma_{\mathrm{schema}}) \land \llbracket R \rrbracket_{\mathcal{D}}(e') \neq \mathrm{Exec}_E(Q_E, e')$}
+        \STATE $e \gets e'$; $K \gets K \setminus C$; $\text{changed} \gets \mathbf{true}$; \textbf{break}
+      \ENDIF
+    \ENDFOR
+    \STATE $n \gets 2n$
+  \ENDWHILE
+\ENDWHILE
+\RETURN $\mathrm{MinimizeFieldValues}(e, R, Q_E, \mathcal{D})$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Expanded Real Host Telemetry Pipeline (E9) and Two-Pass Accountability Rubric}\label{subsec:e9_rubric}
+
+To ensure our findings are not artifacts of synthetic probes, \textbf{E9} replays authentic attack traces pinned from Open Threat Research Forge (OTRF) Security-Datasets~\cite{rodriguez2020otrf} (commit \texttt{d9d40ef1}, 16 archives listed with SHA-256 hashes in \texttt{data/real\_telemetry/provenance.json}): 12 Windows Sysmon/Security/PowerShell attack captures (\textbf{6,984} events), 3 Linux \texttt{auditd}/\texttt{AUOMS\_EXECVE} captures (\textbf{53} events over 68 raw log lines), and 1 Linux-Sysmon capture (\textbf{76} events), totaling \textbf{7,113 canonical events}. Our normalizer (\texttt{e9\_replay.py}) maps raw Winlogbeat/Sysmon/auditd fields cleanly to canonical schema names and clamps nanosecond ISO timestamps via regex to microsecond OpenSearch/SQLite precision while retaining microsecond fidelity.
+
+Finally, every strict real-rule divergence undergoes a \textbf{Two-Pass Root-Cause Accountability Rubric} (\texttt{docs/ROOT\_CAUSE\_RUBRIC.md}), classifying each case deterministically as:
+\begin{itemize}
+\item \textbf{Class A (Transpiler / Compiler Defect):} Sigma semantics is unambiguous and the target engine natively supports the exact construct, yet \texttt{pySigma} generates a semantically incorrect query.
+\item \textbf{Class B (Engine Semantic Limitation):} The backend emits the best available target idiom, but architectural limits of the engine language (e.g., Lucene DFA lacking \texttt{\textbackslash b}/lookarounds or Splunk \texttt{where} case sensitivity) prevent faithful uniform execution.
+\item \textbf{Class C (Sigma Specification Ambiguity):} Legitimate implementations diverge because upstream Sigma rules or specifications leave edge cases underspecified (e.g., boolean-as-string \texttt{Initiated: 'true'} vs.\ typed collector booleans).
+\end{itemize}
+
+\section{Empirical Prevalence, Security Severity Impact, and Cross-Backend Generalization}\label{sec:findings}
+
+\subsection{Strict Normalized Baselines vs.\ Mapping/Normalizer Configurations}\label{subsec:gate1}
+
+Table~\ref{tab:gate1_summary} reports our complete exhaustive differential execution across all 2,393 schema-covered real SigmaHQ rules and 38 diagnostic probes over 2,925 canonical events (Gate 1). Under strict normalized baselines---\texttt{sqlite} (\texttt{3.54.1}), \texttt{opensearch\_ci} (\texttt{2.18.0} with \texttt{keyword} + \texttt{lowercase} normalizer + \texttt{ip} field mapping), and \texttt{splunk} (\texttt{9.4.1} JSON HEC)---\textbf{1,547 real rules} activate at least once in \oracle{}, and \textbf{460 unique real rules (463 rule-backend pairs, 29.73\% of activated rules)} silently diverge! Across individual strict baselines:
+\begin{itemize}
+\item \textbf{SQLite (\texttt{3.54.1}):} \textbf{446 / 1,484} activated real rules diverge (30.05\%: 443 FN, 3 FP, 0 execution errors), plus 4 probe divergences.
+\item \textbf{OpenSearch CI (\texttt{2.18.0}):} \textbf{6 / 1,539} activated real rules diverge silently (4 FN, 2 FP) alongside 4 runtime execution/clause-limit errors and 9 probe divergences.
+\item \textbf{Splunk (\texttt{9.4.1} JSON):} \textbf{11 / 1,547} activated real rules diverge silently (10 FN, 1 FP, 0 errors), plus 9 probe divergences.
+\end{itemize}
+
+Crucially, relaxing OpenSearch index governance triggers systemic collapse: removing the \texttt{lowercase} normalizer on \texttt{keyword} fields (\texttt{opensearch\_strict}) causes \textbf{1,316 / 1,539 (85.51\%)} activated real rules to diverge (1,314 FN, 3 FP), while using OpenSearch's out-of-the-box dynamic mapping (\texttt{opensearch\_default}, standard-analyzed \texttt{text} + \texttt{.keyword}) causes \textbf{1,282 / 1,535 (83.52\%)} real rules to diverge (1,236 FN, 54 FP, 8 runtime errors).
+
+\input{tables/table_gate1_summary.tex}
+
+Figure~\ref{fig:taxonomy} presents the complete matrix of engine configurations across secondary divergence classes alongside primary root-cause attribution. In the strict baseline cohort ($n=463$), silent failures span \textbf{8 distinct semantic classes} across real SigmaHQ rules (\textbf{12 classes} including probes): \texttt{case\_sensitivity} ($411$), \texttt{bool\_string\_coercion} ($35$), \texttt{escaping\_backslash} ($5$), \texttt{cidr\_ip} ($3$), \texttt{regex\_dialect} ($3$), \texttt{null\_missing\_empty\_negation} ($3$), \texttt{other\_semantic} ($2$), and \texttt{wildcard\_token\_boundary} ($1$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig_taxonomy_and_root_cause.pdf}
+\caption{Left: Real-rule semantic divergence counts across all five engine configurations and eight primary classes (log-colored heatmap). Right: Two-pass root-cause attribution across strict normalized pairs ($n=463$).}
+\label{fig:taxonomy}
+\end{figure}
+
+\subsection{Security Severity, Telemetry Category, and MITRE ATT\&CK Impact}\label{subsec:severity}
+
+Are silent translation failures confined to low-priority informational signatures? Table~\ref{tab:e2_severity} and Fig.~\ref{fig:severity_cat} refute this hypothesis using metadata extracted across all 3,163 SigmaHQ rules (\texttt{e2\_metadata\_impact\_breakdown.json}). Under strict normalized baselines, silent divergence strikes \textbf{9 of 41 activated \texttt{critical} rules (21.95\%)} and \textbf{187 of 707 activated \texttt{high}-severity rules (26.45\%)}, alongside 216 \texttt{medium} (33.86\%), 46 \texttt{low} (32.17\%), and 2 \texttt{informational} (11.11\%) rules. Rule maturity offers no immunity: 11 \texttt{stable} rules (of 77), 427 \texttt{test} rules, and 22 \texttt{experimental} rules diverge.
+
+Across platforms, Windows detections account for 433/1,341 (32.29\%) divergent rules, followed by Linux (17/119, 14.29\%), macOS (5/51, 9.80\%), Cisco AAA (4/14, 28.57\%), and generic rules (1/7). By telemetry category, \texttt{network\_connection} exhibits an extraordinary \textbf{77.55\% (38/49)} strict divergence rate---driven heavily by SQLite \texttt{Initiated: 'true'} bool-string coercion (\texttt{35} rules) and OpenSearch \texttt{|cidr} keyword lowering (\texttt{3} rules)---followed by \texttt{registry\_set} (\textbf{40.83\%}, 49/120), \texttt{process\_access} (\textbf{38.89\%}, 7/18), and \texttt{process\_creation} (\textbf{34.51\%}, 293/849). Mapped to ATT\&CK tags, silent translation loss hits \textbf{159} defense-evasion/stealth rules, \textbf{127} execution rules, \textbf{67} persistence rules, \textbf{65} privilege-escalation rules, and \textbf{52} command-and-control rules.
+
+\input{tables/table_e2_severity_impact.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_severity_and_category.pdf}
+\caption{Operational impact of strict-baseline silent divergences broken down by Sigma alert severity (left) and top activated telemetry categories (right). Critical (21.95\%) and high-severity (26.45\%) rules, as well as 77.55\% of network-connection detections, suffer silent blind spots.}
+\label{fig:severity_cat}
+\end{figure}
+
+\subsection{Forensic Case Studies and Minimized Collector-Feasible Witnesses}\label{subsec:witness_cases}
+
+Figure~\ref{fig:witness} displays three representative 1-minimal canonical witnesses produced by Algorithm~\ref{alg:minimize}, verified live across SQLite, OpenSearch, and Splunk. Listing~\ref{lst:forensic} provides verbatim compiled query excerpts from our differential artifacts illustrating the exact structural root cause in each engine, together with the Lucene \texttt{maxClauseCount} (\texttt{1024}) HTTP 500 failure mode (\texttt{lnx\_apt\_equationgroup\_lnx.yml}, \texttt{lnx\_shell\_susp\_commands.yml}, \texttt{lnx\_shell\_susp\_rev\_shells.yml}) and our 100\,KB node-safety resource guard trigger on \texttt{driver\_load\_win\_vuln\_drivers.yml} (\texttt{254,716} compiled bytes).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_witness_case_study.pdf}
+\caption{Verbatim 1-minimal collector-feasible witness events extracted by Algorithm~\ref{alg:minimize} showing exact query lowering and live Oracle-vs-SIEM verdict divergence across SQLite, OpenSearch, and Splunk.}
+\label{fig:witness}
+\end{figure}
+
+\begin{lstlisting}[caption={Verbatim Compiled Query Artifacts Producing Silent Divergence in Production Backends.},label={lst:forensic}]
+/* 1. SQLite (DISC-01, Class A): Binary '=' on exact literal without backslashes */
+SELECT event_id FROM logs WHERE GrantedAccess='0x1400'
+/* vs. backslash-containing sibling lowered to case-insensitive LIKE: */
+SELECT event_id FROM logs WHERE Image LIKE '%\cmd.exe' ESCAPE '\'
+
+/* 2. OpenSearch (DISC-02 & DISC-03, Class A/B): Literal \s and escaped CIDR */
+GET sigtrans_ci_v1/_search -> query_string: "CommandLine:/.*(foo\s+bar).*/"
+GET sigtrans_ci_v1/_search -> query_string: "DestinationIp:172.16.0.0\/12"
+
+/* 3. Splunk JSON HEC (DISC-04 & DISC-05, Class A/C): NULL star & _raw regex */
+search index=sigtrans_v2 ((NOT OriginalFileName=* CommandLine="*.exe tunnel"))
+search index=sigtrans_v2 (*) | regex _raw="(?i)select \\*"
+\end{lstlisting}
+
+\subsection{Cross-Backend Generalization: Elasticsearch 2.2.1 and DuckDB 2.0.1}\label{subsec:cross_backend}
+
+To verify whether our findings generalize beyond the three primary testbed engines, we audited two widely deployed sibling engines (summarized in Table~\ref{tab:cross_backend_version}):
+\begin{enumerate}[1.]
+\item \textbf{Elasticsearch Backend Equivalence (\texttt{pySigma-backend-elasticsearch 2.2.1}):} Compiling all 3,163 SigmaHQ rules yields 3,152 successful Elastic queries and 11 unsupported exclusions---an exact \textbf{3,152 / 3,152 (100.0\%) byte-for-byte identical Lucene DSL match} with \texttt{pySigma-backend-opensearch 2.1.0}. Both \texttt{DISC-02} (\texttt{\textbackslash s} passthrough) and \texttt{DISC-03} (\texttt{|cidr} escaped literal) reproduce identically in Elasticsearch.
+\item \textbf{DuckDB Analytical SQL Execution (\texttt{DuckDB 2.0.1}):} Executing all SQLite-compiled SigmaHQ rules against DuckDB \texttt{2.0.1} over the 2,925-event exhaustive batch (at 2,925/2,925 ingest parity) exposes an even wider chasm: \textbf{1,275 / 1,484 (85.92\%)} activated rules silently diverge from \oracle{} (1,273 FN, 2 FP), including \textbf{879 rules beyond SQLite} because DuckDB's standard SQL \texttt{LIKE} operator is case-sensitive rather than ASCII case-insensitive. Worse, DuckDB throws \textbf{39 hard execution crashes} (\texttt{Conversion Error: Could not convert string 'true'/'false' to INT32}) on typed boolean columns where SQLite silently returns zero rows.
+\end{enumerate}
+
+\input{tables/table_cross_backend_version.tex}
+
+\section{Real Host Telemetry Evaluation Across Windows and Linux (E9 / Gate 2)}\label{sec:e9}
+
+Synthetic probes alone cannot prove that real attackers or administrators emit inputs matching divergence triggers. Table~\ref{tab:e9_telemetry} reports \textbf{Gate 2} across \textbf{7,113 authentic host events} replayed from 16 pinned OTRF Security-Datasets~\cite{rodriguez2020otrf} (\texttt{6,984} Windows Sysmon, \texttt{53} Linux \texttt{auditd}/\texttt{AUOMS}, \texttt{76} Linux-Sysmon; 7,113/7,113 ingest parity). Notably, 57 real SigmaHQ rules activate on these genuine attack captures, and \textbf{all three strict baselines fail on live traces across both Windows and Linux}:
+\begin{itemize}
+\item \textbf{SQLite (\texttt{3.54.1}):} Misses live Windows event \texttt{e9\_win\_1720\_338570} on \texttt{proc\_access\_win\_susp\_all\_access\_uncommon\_target.yml} (1/53 strict FN due to case-sensitive \texttt{=} equality on process access masks).
+\item \textbf{OpenSearch CI (\texttt{2.18.0}):} Triggers a live false positive on Linux-Sysmon event \texttt{e9\_lnxsys\_0006\_245759} under \texttt{net\_connection\_win\_susp\_malware\_callback\_ports\_uncommon.yml} (1/57 due to \texttt{|cidr} exclusion failure), alongside 4 runtime regex/clause errors.
+\item \textbf{Splunk (\texttt{9.4.1} JSON):} Drops true-positive alerts across \textbf{4/57} rules spanning both Windows and Linux captures, including \texttt{cisco\_cli\_discovery.yml} (161 FN including Linux \texttt{auditd} \texttt{e9\_lnx\_0014}, \texttt{e9\_lnx\_0015}), \texttt{cisco\_cli\_file\_deletion.yml} (25 FN including Linux-Sysmon \texttt{e9\_lnxsys\_0050\_245817}), \texttt{cisco\_cli\_local\_accounts.yml} (44 FN), and \texttt{cisco\_cli\_moving\_data.yml} (3 FN).
+\end{itemize}
+Under OpenSearch default dynamic mapping (\texttt{opensearch\_default}), \textbf{87 real rules} fail on genuine host telemetry (44 FN, 43 FP, 8 runtime errors), including Linux detections such as \texttt{lnx\_auditd\_dd\_delete\_file.yml}, \texttt{net\_connection\_lnx\_\allowbreak back\_connect\_shell\_dev.yml}, \texttt{proc\_creation\_lnx\_\allowbreak base64\_decode.yml}, \texttt{proc\_creation\_lnx\_local\_groups.yml}, and \texttt{file\_event\_lnx\_\allowbreak triple\_cross\_rootkit\_lock\_file.yml}. Across the E9 strict batch, our \S\ref{sec:defense} CI verifier flags \textbf{6/6 (100.0\%)} divergent pairs prior to deployment, and SQLite's bounded rewrite fixes \texttt{1/1} (100\%) of the live Windows trace divergence.
+
+\input{tables/table_e9_telemetry.tex}
+
+\section{Root-Cause Accountability, Cross-Version Persistence, and Live E10 Disclosures}\label{sec:disclosures}
+
+\subsection{Two-Pass Accountability Distribution}\label{subsec:rubric_results}
+
+Executing our two-pass rubric across all 463 strict real-rule divergences yields \textbf{100.0\% (463/463)} rule-evidence grounding (\texttt{docs/CLASSIFICATION\_AUDIT\_LOG.md}):
+\begin{enumerate}[1.]
+\item \textbf{Class A --- Transpiler / Compiler Defects (424 pairs, 91.58\%):} Dominated by \texttt{pySigma-backend-sqlite} emitting binary \texttt{=} on 411 backslash-free exact literals when SQLite supports \texttt{LOWER()} and \texttt{LIKE}; plus OpenSearch \texttt{|cidr} keyword lowering (3), Lucene PCRE shorthands (2), OpenSearch \texttt{\textbackslash} escaping (1), Splunk JSON \texttt{null} negation (3), Splunk \texttt{\_raw} regex escaping (4).
+\item \textbf{Class C --- Sigma Specification Ambiguities (35 pairs, 7.56\%):} Driven by SigmaHQ rules authoring \texttt{Initiated: 'true'} against typed Sysmon boolean collectors and SQLite \texttt{INTEGER} schemas (\texttt{BOOL\_STRING\_COERCION} divergence), plus underspecified empty-array vs.\ null contracts.
+\item \textbf{Class B --- Engine Semantic Limitations (4 pairs, 0.86\%):} Intrinsic dialect limits across \texttt{opensearch\_ci} regex handling and Splunk's \texttt{IN ("*-a*b*")} multi-wildcard token boundary and streaming command case rules.
+\end{enumerate}
+
+\subsection{Cross-Version Persistence and Live \texttt{SigmaHQ} Disclosures (E10)}\label{subsec:e10}
+
+To rule out the possibility that these defects exist only in stale dependency pins, we evaluated all six disclosure reproducers (\texttt{DISC-01}--\texttt{DISC-06}) across three backend release eras (\texttt{results/e10\_cross\_version\_matrix.json}, Table~\ref{tab:cross_backend_version}): legacy (\texttt{pySigma 0.11.23/1.5.1}, \texttt{opensearch 1.0.4}, \texttt{sqlite 1.2.4}, \texttt{splunk 2.1.0}), our pinned study baseline, and latest PyPI releases (\texttt{opensearch 2.2.0}, \texttt{splunk 3.3.0}, \texttt{sqlite 2.3.0}). All six defects persist into the newest releases; notably, while \texttt{pySigma-backend-splunk} shifted \texttt{DISC-05} keyword lowering from raw quoting in \texttt{2.1.0} (\texttt{"select \textbackslash*"}) to \texttt{| regex \_raw="(?i)select \textbackslash\textbackslash*"} in \texttt{3.2.0}/\texttt{3.3.0}, the backslash escape mismatch against structured JSON logs remains unresolved.
+
+In accordance with responsible disclosure practices, we searched all target repositories for duplicate open tickets and submitted six self-contained minimal reproducer issues live on GitHub on December 19, 2026 under author account \texttt{DHANANJAY-2006} (Table~\ref{tab:disclosures}), backed by unit regression tests in \texttt{tests/test\_e10\_disclosure\_reproducers.py}. All six remain openly tracked pending upstream maintainer triage; no issue is claimed patched prior to maintainer commit confirmation.
+
+\input{tables/table_disclosures.tex}
+
+\section{Pre-Deployment Verification, Bounded Rewrites, and Per-Rule Ablation (E11)}\label{sec:defense}
+
+\subsection{Static Detector Set, Policy Modes, and Precondition-Guarded Rewrites}\label{subsec:defense_design}
+
+Because modifying upstream SIEM engines is impractical for SOC practitioners, we implement \textbf{Bounded Verification} (\texttt{src/sigtrans/defense.py}) as a drop-in CI/CD pre-deployment gate combining AST inspection, compiled-query pattern checks, and schema-contract validation. Our static verifier enforces \textbf{11 rule detectors} spanning three operational policy modes (\texttt{report}, \texttt{warn}, and \texttt{block}) so teams can differentiate high-confidence compiler hazards from heuristic low-volume warnings (\texttt{W\_SPLUNK\_IN\_MULTI\_WILDCARD}, \texttt{W\_KEYWORD\_TOKEN\_BOUNDARY}).
+
+When a rule-backend pair fails verification, Algorithm~\ref{alg:defense} applies \textbf{precondition-guarded bounded rewrites} for three tractable classes while explicitly refusing unsafe transformations when structural preconditions fail (e.g., Splunk multi-\texttt{\_raw} regex incompatibilities, SQLite \texttt{|cased}, or unmapped OpenSearch fields without \texttt{type: ip}):
+\begin{enumerate}[1.]
+\item \textbf{SQLite Exact Equality \& Bool-String Rewrite:} Rewrites unquoted binary exact comparisons \texttt{col='VAL'} to \texttt{LOWER(col)=LOWER('VAL')} and \texttt{Initiated='true'/'false'} on schema-registered integer-boolean columns to \texttt{col=1/0} (refusing if \texttt{|cased} or unsupported scalar types apply).
+\item \textbf{OpenSearch \texttt{.keyword} Targeting \& CIDR Range Rewrite:} Rewrites dynamic \texttt{text} field lookups to explicit \texttt{Field.keyword:...} subfields (preserving Lucene exact punctuation/slash boundaries) and translates \texttt{DestinationIp:net/mask} into inclusive numeric IP range predicates \texttt{DestinationIp:[lo TO hi]} strictly when schema declares \texttt{type: ip}.
+\item \textbf{Splunk JSON \texttt{null} \& \texttt{IN()} Expansion:} Rewrites \texttt{NOT Field=*} / \texttt{NOT NOT Field=*} over JSON-extracted events to explicit \texttt{(NOT Field=* OR Field="null")} clauses and expands multi-wildcard \texttt{Field IN (...)} lists into disjunctions \texttt{(Field="..." OR ...)} where token-boundary skipping fails.
+\end{enumerate}
+
+\begin{algorithm}[t]
+\caption{Pre-Deployment Bounded Verification and Precondition-Guarded Rewriter (L7)}\label{alg:defense}
+\begin{algorithmic}[1]
+\REQUIRE Sigma rule $R$, target engine $E$, compiled query $Q_E$, schema $\Sigma_{\mathrm{schema}}$, policy $\pi \in \{\mathtt{report}, \mathtt{warn}, \mathtt{block}\}$
+\ENSURE Verdict $(\mathrm{action}, \mathcal{W}, Q'_E \text{ or } \mathtt{REFUSED})$
+\STATE $\mathcal{W} \gets \emptyset$
+\FORALL{detector $d \in \mathcal{D}_{11}$}
+  \IF{$d.\mathrm{matches}(R.\mathrm{ast}, Q_E, \Sigma_{\mathrm{schema}})$}
+    \STATE $\mathcal{W} \gets \mathcal{W} \cup \{(d.\mathrm{code}, d.\mathrm{severity})\}$
+  \ENDIF
+\ENDFOR
+\IF{$\pi = \mathtt{block} \land \exists\, (\_, \mathtt{HIGH}) \in \mathcal{W}$}
+  \STATE attempt bounded rewrite $Q'_E \gets \mathrm{Rewrite}(E, R.\mathrm{ast}, Q_E, \Sigma_{\mathrm{schema}})$ if preconditions hold
+  \RETURN $(\mathtt{BLOCK\_AND\_PATCH}, \mathcal{W}, Q'_E)$ or $(\mathtt{REFUSED\_MANUAL\_REVIEW}, \mathcal{W}, \bot)$
+\ENDIF
+\RETURN $(\mathtt{PASS\_WITH\_WARNINGS}, \mathcal{W}, Q_E)$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Detection Recall, Clean False-Block Rate, and Full \texttt{.keyword} Sweep}\label{subsec:defense_eval}
+
+Table~\ref{tab:e11_defense} and Fig.~\ref{fig:defense} quantify defense performance over the complete exhaustive corpus (\textbf{463} divergent strict real pairs and \textbf{3,920} activated clean-safe real pairs, with $N{=}10$ live repetitions for 95\% bootstrap confidence intervals):
+\begin{itemize}
+\item \textbf{Recall and CI Latency:} Static verification flags \textbf{463 / 463 (100.0\%)} of unsafe strict real pairs in \textbf{0.053\,ms median} (0.191\,ms p95, 0.434\,ms p99), comfortably meeting CI/CD pull-request latency budgets.
+\item \textbf{Bounded Rewrite Efficacy:} In SQLite, our bounded rewrite eliminates residual divergences completely on \textbf{446 / 446 (100.00\%)} divergent real rules (zero residual FN or FP in \texttt{e11\_residual\_error\_audit.json}), at negligible latency delta (0.252\,ms to 0.304\,ms median). In OpenSearch, CIDR range rewriting fixes \textbf{3 / 3} \texttt{|cidr} real rules identically (3.206\,ms [3.051, 3.372] vs.\ 3.49\,ms [3.369, 3.633]). In Splunk, rewrites eliminate or reduce error on \textbf{3 / 4} rewritable real rules (\texttt{posh\_ps\_potential\_unconstrained\_delegation\_discovery.yml}, \texttt{proc\_creation\_win\_vscode\_tunnel\_execution.yml}, \texttt{proc\_creation\_win\_whoami\_parent\_anomaly.yml}; median 94.21\,ms [90.22, 96.27] vs.\ 90.01\,ms [86.13, 94.63]).
+\item \textbf{Exhaustive OpenSearch Default \texttt{.keyword} Sweep (Fig.~\ref{fig:ablation_sweep}, Right):} Running our \texttt{.keyword} rewriter live across \textbf{all 1,280 rewritable} rules out of 1,282 \texttt{opensearch\_default} divergent rules (2 regex/unfielded skipped, 0 execution errors) reduces total error counts on \textbf{1,114 / 1,280 (87.03\%)} rules (1,075 FN-reduced, 53 FP-reduced), with latency shifting minimally from 4.609\,ms ([4.410, 4.872]) to 4.823\,ms ([4.604, 5.048]). However, \textbf{only 119 / 1,280 (9.30\%)} achieve zero residual error because \texttt{.keyword} without a \texttt{lowercase} normalizer still misses single case-flipped events---providing rigorous quantitative proof that SOCs must pair \texttt{.keyword} subfield targeting with a \texttt{lowercase} index normalizer (\texttt{opensearch\_ci}).
+\end{itemize}
+
+\input{tables/table_e11_defense.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_defense_and_latency.pdf}
+\caption{Pre-deployment static verifier recall, clean-safe pass rate, bounded rewrite elimination rates (left), and sub-millisecond CI verification vs.\ live engine query latencies with 95\% confidence intervals (right).}
+\label{fig:defense}
+\end{figure}
+
+\subsection{Residual Error Audit and Per-Rule Ablation}\label{subsec:ablation}
+
+Our residual error audit (\texttt{results/e11\_residual\_error\_audit.json}) accounts transparently for every rule not fixed by rewrites:
+\begin{enumerate}[1.]
+\item \textbf{Splunk Non-Rewritable Rules (8 of 11):} \texttt{db\_anomalous\_query.yml} (47 FN from \texttt{| regex \_raw} backslash/JSON serialization), \texttt{lnx\_shell\_susp\_rev\_shells.yml} (1 FN), four \texttt{cisco\_cli\_*} unfielded keyword rules (6–14 FN from bare token vs.\ punctuation semantics), and \texttt{win\_exchange\_transportagent.yml} (2 FN) are explicitly refused for automatic rewrite and escalated for rule authoring review. One rewritable Splunk VS Code rule (\texttt{proc\_creation\_win\_vscode\_tunnel\_renamed\_execution.yml}) retained a non-zero complex wildcard/token residual beyond \texttt{null} rewriting.
+\item \textbf{Per-Rule Ablation Across Clean and Dormant Pairs (Table~\ref{tab:e11_ablation}, Fig.~\ref{fig:ablation_sweep} Left):} Across 3,920 activated clean-safe real pairs, \textbf{10 of 11 detector rules produce 0\% false blocks}. All 120 clean false blocks (3.06\%)---plus 291 dormant latent warnings on rules whose exact-equality literals simply happened not to be case-flipped in the witness batch---stem from \texttt{W\_SQLITE\_EXACT\_CASE\_SENSITIVE}. In \texttt{warn} policy mode, unsafe recall remains 463/463 (100.0\%) while clean false-blocks drop to \textbf{0/3,920 (0.00\%)} alongside 796 advisory warnings (dominated by \texttt{W\_SPLUNK\_IN\_MULTI\_WILDCARD} at 558 and \texttt{W\_KEYWORD\_TOKEN\_BOUNDARY} at 118).
+\end{enumerate}
+
+\input{tables/table_e11_ablation.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig_ablation_and_sweep.pdf}
+\caption{Left: Per-detector rule ablation comparing unsafe hits caught against clean-safe false blocks (10 of 11 rules exhibit zero false blocks). Right: Live OpenSearch \texttt{.keyword} rewrite sweep across all 1,280 rewritable default-dynamic rules.}
+\label{fig:ablation_sweep}
+\end{figure}
+
+\section{Systems Performance Benchmarks and Reproducibility Suite (E12, E13)}\label{sec:systems}
+
+\subsection{Compile Speed, Storage Footprint, Event Scaling, and Ingest Visibility Lag (E12)}\label{subsec:e12}
+
+Table~\ref{tab:e12_benchmarks} and Fig.~\ref{fig:scaling} summarize complete systems overhead across all 2,393 schema-covered rules on our 8\,GB Apple M1 platform:
+\begin{itemize}
+\item \textbf{Transpiler and Verifier Throughput:} Compiling real SigmaHQ rules takes 0.160\,ms median in OpenSearch (2,387 rules), 0.150\,ms in Splunk (2,393 rules), and 0.177\,ms in SQLite (2,329 rules), while static verification executes in 0.051\,ms--0.056\,ms median across the corpus (0.053\,ms on Splunk/overall CI check) and peaks at \textbf{179.59\,MiB} Python runner RSS.
+\item \textbf{Index Storage and Visibility Delay:} Indexing 2,925 canonical events in OpenSearch requires \textbf{334,982 bytes} under strict \texttt{keyword+CI} vs.\ \textbf{491,819 bytes} under default dynamic \texttt{text+.keyword} mapping (\textbf{+46.82\% storage bloat} alongside 83.52\% semantic divergence). Crucially, querying OpenSearch with \texttt{refresh=false} exhibits \textbf{0\% immediate visibility} and \textbf{1,052.3\,ms} average visibility delay until background segment refresh, whereas Splunk HEC ingestion stabilizes at \textbf{1.682\,s--1.749\,s} event-visibility lag across 100--2,925 events; naive differential runners without explicit refresh barriers risk spurious false-negative measurements.
+\item \textbf{Volume Scaling and Container Resources:} As shown in Fig.~\ref{fig:scaling}, SQLite warm query latency scales from 0.015\,ms (100 events) to 0.295\,ms (5,000 events, 1,585,152\,B DB); OpenSearch warm queries remain near 3--4\,ms across 100--2,925 docs under 1.502\,GiB RAM (5.21\% CPU); Splunk cold/warm searches stabilize near 80--100\,ms under 1.947\,GiB RAM (82.91\% CPU under Rosetta \texttt{amd64} translation).
+\end{itemize}
+
+\input{tables/table_e12_benchmarks.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_scaling_and_lag.pdf}
+\caption{Event-volume scaling and cold-vs-warm query latency across SQLite up to 5,000 events (left) and live OpenSearch and Splunk containers up to 2,925 events (right).}
+\label{fig:scaling}
+\end{figure}
+
+\subsection{Clean-Room Reproducibility Artifact (E13)}\label{subsec:e13}
+
+Every empirical table and vector PDF figure in this manuscript is programmatically generated from immutable JSON/JSONL artifacts via \texttt{scripts/build\_figures\_and\_tables.py} and validated against a cryptographic \texttt{results/manifest\_hashes.sha256} manifest (\texttt{scripts/verify\_clean\_checkout.sh}). Running \texttt{scripts/reproduce\_all.sh} executes all 63 unit/property/reproducer tests, full E1 compilation, sequential Docker runs across \texttt{v2}, \texttt{\_full}, and \texttt{E9} OTRF batches, extended cross-backend/ablation/sweep audits, Master Plan gate verification (\texttt{sigtrans.audit\_gates}), SHA-256 verification, and \LaTeX{} manuscript compilation end-to-end.
+
+\section{Discussion, Practical Guidance, and Threats to Validity}\label{sec:discussion}
+
+\subsection{Actionable Recommendations Across SOC Roles}\label{subsec:guidance}
+
+\paragraph{For \texttt{pySigma} Backend Maintainers.}
+(1) Replace binary \texttt{=} in \texttt{pySigma-backend-sqlite} with \texttt{LOWER(col)=LOWER('val')} or \texttt{LIKE} whenever \texttt{|cased} is absent (\texttt{DISC-01}); (2) emit explicit compiler errors or safe expansions when PCRE classes (\texttt{\textbackslash s}, \texttt{\textbackslash d}, \texttt{\textbackslash w}) or \texttt{|cidr} on non-IP fields are passed to Lucene \texttt{query\_string} (\texttt{DISC-02}, \texttt{DISC-03}); and (3) expose a JSON-ingestion dialect flag in \texttt{pySigma-backend-splunk} to distinguish JSON \texttt{null} from missing fields under negation (\texttt{DISC-04}).
+
+\paragraph{For Detection Engineers and SOC Platform Operators.}
+Never deploy Sigma rules to OpenSearch or Elasticsearch using dynamic \texttt{text+.keyword} defaults: doing so inflates index storage by 46.8\% while introducing semantic errors across 83.52\% of activated rules. Pair explicit \texttt{keyword} mappings + \texttt{lowercase} normalizers + \texttt{ip}-typed network fields with pre-deployment static gating (\sigaudit{} \texttt{warn} or \texttt{block} mode), and reserve \texttt{|cased}/\texttt{|re} rules for case-preserving subfields or engine-native detections. Avoid migrating SQLite Sigma queries directly to DuckDB without \texttt{ILIKE} and boolean schema alignment.
+
+\subsection{Threats to Validity and Explicit Limitations}\label{subsec:threats}
+
+\paragraph{Construct and Internal Validity.} Our oracle captures documented semantic decisions (\texttt{E3-DEC-01}--\texttt{04}), including explicit boolean-string coercion for \texttt{'true'}/\texttt{'false'} against JSON booleans. All results were cross-checked by independent 63-test conformance suites and 100\% Gate 0 ingest parity, and all timing metrics report median and 95\% bootstrap intervals over $N{=}10$ repeated engine sweeps after explicit refresh/ingest stabilization barriers.
+
+\paragraph{External Validity and Scope Boundaries.} Out of 3,163 SigmaHQ rules, 770 rules reference unmodeled cloud/appliance/full-text fields and were excluded from live execution; additionally, multi-event \textbf{E8 temporal correlation} (0 correlation rules present in the pinned corpus) and \texttt{|base64offset} transformations lie outside this single-event study. Our live host replay covers 7,113 OTRF Windows and Linux traces across 57 activated rules; proprietary enterprise EDR logs may surface additional collector-specific field coercions. Finally, our bounded verifier achieves 100.0\% recall over all empirically discovered strict real divergence families, which represents empirical coverage over known defect classes rather than a formal proof of absence over unseen future backend changes.
+
+\section{Related Work and Conclusion}\label{sec:related}\label{sec:conclusion}
+
+\paragraph{SIEM Rule Security, Coverage, and Operational Automation.} Uetz et al.~\cite{uetz2024amides} demonstrated adversary evasion of SIEM analytics via normalization gaps in enterprise pipelines, while Tran et al.~\cite{tran2025evosiem} evolved network rule evasions using feedback-guided generation. Shukla et al.~\cite{shukla2025rulegenie} (\textsc{RuleGenie}) optimized multi-SIEM rule redundancy, and Holeman et al.~\cite{holeman2026setc} benchmarked detection efficacy across logging standards. Virkud et al.~\cite{virkud2024attck} and Roy et al.~\cite{roy2023sokattck} exposed semantic disconnects between MITRE ATT\&CK mappings and endpoint detections, while Cai et al.~\cite{cai2026sigmerge} and Ghaffarzadegan et al.~\cite{ghaffarzadegan2026autosigma} automated Sigma rule synthesis from threat reports, and Vielberth et al.~\cite{vielberth2020soc} surveyed SOC alert bottlenecks. Orthogonal to collector auditing exhaustion~\cite{jiang2023nodrop}, \sigaudit{} is the first work to audit semantic equivalence across the \textit{Detection-as-Code compiler boundary itself}.
+
+\paragraph{Differential Compiler Testing, SQL Logic Bugs, and Regex Portability.} Our differential oracle and AST-guided corpus synthesis build on McKeeman's differential testing~\cite{mckeeman1998diff}, Csmith's undefined-behavior-free generation~\cite{yang2011csmith}, Equivalence Modulo Inputs~\cite{le2014emi}, and Delta Debugging/C-Reduce witness minimization~\cite{zeller2002dd,regehr2012creduce}. For relational query semantics, our analysis draws on Guagliardo and Libkin's formal SQL semantics~\cite{guagliardo2017sql}, DuckDB's analytical execution design~\cite{raasveldt2019duckdb}, and Rigger and Su's SQLancer methodologies---PQS~\cite{rigger2020pqs}, NoREC~\cite{rigger2020norec}, and TLP~\cite{rigger2020tlp}. On regular expressions and property testing, Davis et al.~\cite{davis2019lingua} showed that 15\% of cross-language regexes diverge semantically while Shen et al.~\cite{shen2018rescue} crafted ReDoS inputs; QuickCheck~\cite{claessen2000quickcheck} and Hypothesis~\cite{maciver2019hypothesis} underpin our conformance test suite.
+
+\paragraph{Conclusion.} Syntactic compilation of Sigma rules into SIEM queries creates a dangerous illusion of detection portability: 97.28\%--99.87\% of rules compile cleanly across OpenSearch, Splunk, and SQLite, yet \textbf{460 unique real rules (463 pairs)} silently diverge under strict normalized configurations---including critical and high-severity detections and genuine Windows/Linux OTRF attack traces---expanding above 83\% under default dynamic OpenSearch or DuckDB \texttt{2.0.1} execution. By uniting a conformance-tested formal reference oracle, schema-parity differential testing, delta-minimized collector witnesses, live \texttt{SigmaHQ} disclosures, and a 0.053\,ms pre-deployment verifier with precondition-guarded bounded rewrites, \sigaudit{} provides SOC teams with an immediate, practical, and completely reproducible defense against silent Detection-as-Code blind spots.
+
+\backmatter
+
+\bmhead{Acknowledgements}
+The authors thank the open-source contributors of SigmaHQ, \texttt{pySigma}, and Open Threat Research Forge (OTRF) Security-Datasets for maintaining public detection corpora and attack telemetry benchmarks.
+
+\section*{Declarations}
+
+\begin{itemize}
+\item \textbf{Funding:} This research received no external funding.
+\item \textbf{Competing interests:} The authors declare no competing interests.
+\item \textbf{Ethics approval and Responsible Disclosure:} All synthetic and real-telemetry experiments executed strictly inside isolated local Docker containers and in-process embedded databases without scanning external systems. All six discovered defects and ambiguities (\texttt{DISC-01}--\texttt{DISC-06}) were responsibly disclosed with minimal reproducers on public \texttt{SigmaHQ} GitHub issue trackers prior to manuscript submission (\texttt{pySigma-backend-sqlite\#24}, \texttt{pySigma-backend-opensearch\#126}, \texttt{\#127}, \texttt{pySigma-backend-splunk\#126}, \texttt{\#127}, and \texttt{sigma-specification\#233}).
+\item \textbf{Data and Code Availability:} All source code, pinned Dockerfiles, schema definitions, 480 minimized witnesses, 7,113 normalized OTRF telemetry provenance records, immutable raw outputs, SHA-256 verification manifests, and single-command reproduction scripts are publicly archived at \url{https://github.com/DHANANJAY-2006/SIGTRANS-AUDIT-Lost-in-Translation}.
+\item \textbf{Author contributions:} D.K.\ conceived the differential verification framework, implemented the reference oracle, Docker testbed, witness minimizer, and CI verifier, conducted all empirical runs, submitted the upstream disclosures, and drafted the manuscript. R.D.\ supervised the research methodology, validated the threat model and accountability rubric, and reviewed and edited the manuscript.
+\item \textbf{Generative AI Use Disclosure:} AI coding assistance was used for structured boilerplate generation, test scaffolding, and LaTeX formatting under direct author supervision. All formal definitions, root-cause classifications, statistical computations, live disclosure tickets, and empirical claims were independently executed and verified against immutable outputs on local hardware.
+\end{itemize}
+
+\bibliography{refs}
+
+\end{document}

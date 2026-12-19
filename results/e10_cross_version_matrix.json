@@ -1,0 +1,98 @@
+[
+  {
+    "pysigma": "1.5.1",
+    "backend": "1.2.4",
+    "disc01_sqlite_case_eq_present": true,
+    "disc06_sqlite_bool_str_literal": true,
+    "queries": {
+      "disc01": "SELECT * FROM <TABLE_NAME> WHERE CommandLine='foo'",
+      "disc06": "SELECT * FROM <TABLE_NAME> WHERE Initiated='true'"
+    },
+    "mode": "sqlite",
+    "era": "v1_legacy"
+  },
+  {
+    "pysigma": "2.5.0",
+    "backend": "2.3.0",
+    "disc01_sqlite_case_eq_present": true,
+    "disc06_sqlite_bool_str_literal": true,
+    "queries": {
+      "disc01": "SELECT * FROM logs WHERE CommandLine='foo'",
+      "disc06": "SELECT * FROM logs WHERE Initiated='true'"
+    },
+    "mode": "sqlite",
+    "era": "v2_pinned"
+  },
+  {
+    "pysigma": "0.11.23",
+    "backend": "1.0.4",
+    "disc02_opensearch_re_shorthand_present": true,
+    "disc03_opensearch_cidr_literal_present": true,
+    "queries": {
+      "disc02": "CommandLine:/foo\\s+bar/",
+      "disc03": "DestinationIp:172.16.0.0\\/12"
+    },
+    "mode": "opensearch",
+    "era": "v1_legacy"
+  },
+  {
+    "pysigma": "2.5.0",
+    "backend": "2.1.0",
+    "disc02_opensearch_re_shorthand_present": true,
+    "disc03_opensearch_cidr_literal_present": true,
+    "queries": {
+      "disc02": "CommandLine:/.*(foo\\s+bar).*/",
+      "disc03": "DestinationIp:172.16.0.0\\/12"
+    },
+    "mode": "opensearch",
+    "era": "v2_pinned"
+  },
+  {
+    "pysigma": "2.5.0",
+    "backend": "2.2.0",
+    "disc02_opensearch_re_shorthand_present": true,
+    "disc03_opensearch_cidr_literal_present": true,
+    "queries": {
+      "disc02": "CommandLine:/.*(foo\\s+bar).*/",
+      "disc03": "DestinationIp:172.16.0.0\\/12"
+    },
+    "mode": "opensearch",
+    "era": "v2_latest"
+  },
+  {
+    "pysigma": "1.5.1",
+    "backend": "2.1.0",
+    "disc04_splunk_not_star_null_present": true,
+    "disc05_splunk_rex_raw_present": false,
+    "queries": {
+      "disc04": "CommandLine=\"test\" NOT NOT ParentImage=*",
+      "disc05": "\"select \\*\""
+    },
+    "mode": "splunk",
+    "era": "v2_legacy"
+  },
+  {
+    "pysigma": "2.5.0",
+    "backend": "3.2.0",
+    "disc04_splunk_not_star_null_present": true,
+    "disc05_splunk_rex_raw_present": false,
+    "queries": {
+      "disc04": "CommandLine=\"test\" NOT NOT ParentImage=*",
+      "disc05": "*\n| regex _raw=\"(?i)select \\\\*\""
+    },
+    "mode": "splunk",
+    "era": "v3_pinned"
+  },
+  {
+    "pysigma": "2.5.0",
+    "backend": "3.3.0",
+    "disc04_splunk_not_star_null_present": true,
+    "disc05_splunk_rex_raw_present": false,
+    "queries": {
+      "disc04": "CommandLine=\"test\" NOT NOT ParentImage=*",
+      "disc05": "*\n| regex _raw=\"(?i)select \\\\*\""
+    },
+    "mode": "splunk",
+    "era": "v3_latest"
+  }
+]

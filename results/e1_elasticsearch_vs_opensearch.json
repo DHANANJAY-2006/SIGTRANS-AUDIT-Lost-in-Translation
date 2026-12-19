@@ -1,0 +1,18 @@
+{
+  "versions": {
+    "pysigma": "2.5.0",
+    "pysigma-backend-opensearch": "2.1.0",
+    "pysigma-backend-elasticsearch": "2.2.1"
+  },
+  "total_rules": 3163,
+  "opensearch_compiled_ok": 3152,
+  "elasticsearch_compiled_ok": 3152,
+  "elasticsearch_unsupported": 11,
+  "both_compiled_ok": 3152,
+  "byte_identical_dsl_count": 3152,
+  "byte_identical_dsl_pct": 100.0,
+  "different_dsl_samples": [],
+  "disc02_es_emitted_regex": "CommandLine:/.*(foo\\s+bar).*/",
+  "disc03_es_emitted_cidr": "DestinationIp:172.16.0.0\\/12",
+  "disc02_and_disc03_identical_bug_in_elasticsearch": true
+}

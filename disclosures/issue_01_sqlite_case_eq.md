@@ -1,7 +1,7 @@
 # Issue Draft DISC-01: `pySigma-backend-sqlite` emits case-sensitive `=` for backslash-free exact strings
 
-- **Target:** `SigmaHQ/pySigma-backend-sqlite` (`v2.3.0`)
-- **Severity:** High (Silent False Negatives across 46+ SigmaHQ rules)
+- **Target:** `SigmaHQ/pySigma-backend-sqlite` (verified across `v1.2.4` and latest `v2.3.0` with `pySigma v2.5.0`)
+- **Severity:** High (Silent False Negatives across **411** SigmaHQ rules in schema-covered differential execution)
 - **Root Cause:** Class A (Transpiler / Backend Compiler Defect)
 
 ## Minimal Reproducer

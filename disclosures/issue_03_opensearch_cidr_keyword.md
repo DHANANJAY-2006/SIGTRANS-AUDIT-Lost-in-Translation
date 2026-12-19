@@ -1,7 +1,7 @@
 # Issue Draft DISC-03: `pySigma-backend-opensearch` compiles `|cidr` to literal string instead of IP range
 
-- **Target:** `SigmaHQ/pySigma-backend-opensearch` (`v2.1.0`)
-- **Severity:** High (0% recall on CIDR rules over `keyword` fields)
+- **Target:** `SigmaHQ/pySigma-backend-opensearch` (verified across `v1.0.4`, `v2.1.0`, and latest `v2.2.0`) / `SigmaHQ/pySigma-backend-elasticsearch` (`v2.2.1`)
+- **Severity:** High (0% recall on positive CIDR rules and false positives on negated CIDR rules over `keyword` IP fields, including live OTRF `Linux-Sysmon` EventID 3 telemetry)
 - **Root Cause:** Class A / B (Compiler emits `Field:net\/mask` string literal)
 
 ## Minimal Reproducer
