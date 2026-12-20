@@ -493,11 +493,11 @@ On the live host batch, our \S\ref{sec:defense} verifier flags and eliminates th
 Engine Configuration & Act. & Div. & FN & FP & Err \\
 \midrule
 SQLite (3.54.1, typed DDL) & 46 & 1 & 1 & 0 & 0 \\
-OpenSearch (2.18.0, keyword+CI) & 46 & 0 & 0 & 0 & 3 \\
+OpenSearch CI (2.18.0, keyword+CI) & 46 & 0 & 0 & 0 & 3 \\
 Splunk (9.4.1, JSON HEC) & 46 & 0 & 0 & 0 & 0 \\
 \midrule
-OpenSearch (keyword, no CI) & 46 & 9 & 7 & 2 & 3 \\
-OpenSearch (default dynamic) & 46 & 73 & 35 & 38 & 6 \\
+OpenSearch No-CI & 46 & 9 & 7 & 2 & 3 \\
+OpenSearch Default Dynamic & 46 & 73 & 35 & 38 & 6 \\
 \bottomrule
 \multicolumn{6}{@{}p{\textwidth}@{}}{\scriptsize \textit{Note:} Sigma \texttt{logsource} routing filters out non-host rules (e.g., Cisco, macOS, unrelated Windows channels) prior to differential comparison. On mapping controls, \textit{Div.} can exceed oracle \textit{Act.} because non-activated rules fire spurious false positives.} \\
 \end{tabular*}

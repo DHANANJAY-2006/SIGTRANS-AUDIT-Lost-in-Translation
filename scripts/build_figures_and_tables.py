@@ -555,10 +555,10 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
         e9_rows = []
         for k, lbl in [
             ("sqlite", "SQLite (3.54.1, typed DDL)"),
-            ("opensearch_ci", "OpenSearch (2.18.0, keyword+CI)"),
+            ("opensearch_ci", "OpenSearch CI (2.18.0, keyword+CI)"),
             ("splunk", "Splunk (9.4.1, JSON HEC)"),
-            ("opensearch_strict", "OpenSearch (keyword, no CI)"),
-            ("opensearch_default", "OpenSearch (default dynamic)"),
+            ("opensearch_strict", "OpenSearch No-CI"),
+            ("opensearch_default", "OpenSearch Default Dynamic"),
         ]:
             p = e9_diff["per_engine"][k]
             e9_rows.append(
