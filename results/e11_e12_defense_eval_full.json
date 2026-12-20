@@ -7,7 +7,7 @@
     "clean_safe_false_blocks": 0,
     "clean_safe_false_block_rate_pct": 0.0,
     "all_non_divergent_activated_pairs": 5571,
-    "latent_hazard_blocks_on_non_divergent": 66
+    "latent_hazard_blocks_on_non_divergent": 57
   },
   "sqlite_bounded_rewrite": {
     "divergent_real_rules": 641,
@@ -16,27 +16,27 @@
     "fn_elimination_pct_of_rewritable": 99.84
   },
   "latency_benchmarks_ms": {
-    "ci_verify_median_ms": 0.06,
-    "ci_verify_iqr_ms": 0.0732,
+    "ci_verify_median_ms": 0.0596,
+    "ci_verify_iqr_ms": 0.0752,
     "ci_verify_median_ci95_ms": [
-      0.0587,
-      0.0611
+      0.0583,
+      0.0608
     ],
-    "ci_verify_p95_ms": 0.2495,
-    "ci_verify_p99_ms": 0.7441,
-    "sqlite_orig_median_ms": 0.6035,
-    "sqlite_orig_iqr_ms": 0.4447,
+    "ci_verify_p95_ms": 0.2662,
+    "ci_verify_p99_ms": 0.851,
+    "sqlite_orig_median_ms": 0.6115,
+    "sqlite_orig_iqr_ms": 0.4558,
     "sqlite_orig_median_ci95_ms": [
-      0.6017,
-      0.6051
+      0.6087,
+      0.6143
     ],
-    "sqlite_orig_p95_ms": 2.0396,
-    "sqlite_rew_median_ms": 0.7327,
-    "sqlite_rew_iqr_ms": 0.486,
+    "sqlite_orig_p95_ms": 2.0574,
+    "sqlite_rew_median_ms": 0.7401,
+    "sqlite_rew_iqr_ms": 0.5292,
     "sqlite_rew_median_ci95_ms": [
-      0.73,
-      0.7344
+      0.7378,
+      0.7438
     ],
-    "sqlite_rew_p95_ms": 2.372
+    "sqlite_rew_p95_ms": 2.3667
   }
 }

@@ -49,12 +49,12 @@
       "dormant_high_raw_triggers": 37
     },
     {
-      "rule_code": "W_LUCENE_REGEX_SHORTHAND",
+      "rule_code": "W_LUCENE_REGEX_COMPLEXITY",
       "unsafe_divergent_hits": 2,
       "activated_clean_high_blocks": 0,
       "activated_clean_medium_warns": 0,
-      "dormant_unactivated_latent_blocks": 10,
-      "dormant_high_raw_triggers": 10
+      "dormant_unactivated_latent_blocks": 1,
+      "dormant_high_raw_triggers": 1
     },
     {
       "rule_code": "W_OPENSEARCH_CASE_REGEX_VS_NORMALIZER",
@@ -140,7 +140,7 @@
       "activated_nondiv_risky_total": 215,
       "activated_nondiv_risky_blocked": 0,
       "activated_nondiv_risky_rewritten": 0,
-      "activated_nondiv_risky_warned": 111,
+      "activated_nondiv_risky_warned": 102,
       "dormant_latent_blocked": 0,
       "dormant_total": 864
     },
@@ -154,7 +154,7 @@
       "activated_nondiv_risky_total": 215,
       "activated_nondiv_risky_blocked": 0,
       "activated_nondiv_risky_rewritten": 0,
-      "activated_nondiv_risky_warned": 111,
+      "activated_nondiv_risky_warned": 102,
       "dormant_latent_blocked": 0,
       "dormant_total": 864
     },
@@ -166,10 +166,10 @@
       "activated_clean_warned": 131,
       "activated_clean_total": 5356,
       "activated_nondiv_risky_total": 215,
-      "activated_nondiv_risky_blocked": 66,
+      "activated_nondiv_risky_blocked": 57,
       "activated_nondiv_risky_rewritten": 32,
       "activated_nondiv_risky_warned": 13,
-      "dormant_latent_blocked": 23,
+      "dormant_latent_blocked": 19,
       "dormant_total": 864
     }
   }

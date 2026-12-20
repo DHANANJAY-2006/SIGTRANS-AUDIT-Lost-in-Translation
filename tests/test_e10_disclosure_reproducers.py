@@ -34,18 +34,20 @@ detection:
     assert "d1" not in res.matched_ids
 
 
-def test_disc02_opensearch_regex_shorthand_passthrough():
+def test_disc02_opensearch_regex_complexity_and_normalizer():
+    # OpenSearch 2.18.0 (Lucene 9.12.0) supports \s/\d on keyword fields, but wraps multi-quantifier
+    # patterns in /.*(...).*/ (degrading silently to MatchNoDocsQuery) and lowercases case-sensitive regexes.
     yml = """title: DISC-02 Repro
 logsource:
   category: process_creation
   product: windows
 detection:
   sel:
-    CommandLine|re: '\\$ShellId\\[\\s*\\d{1,3}\\s*\\]'
+    ScriptBlockText|re: '(Copy-Item|cpi) .{2,128} -Destination .{1,32}\\\\Windows\\\\(System32|SysWOW64)'
   condition: sel
 """
     q = OpensearchLuceneBackend().convert_rule(SigmaRule.from_yaml(yml))[0]
-    assert "\\s*" in q and "\\d{1,3}" in q
+    assert ".{2,128}" in q and "/.*(" in q
 
 
 def test_disc03_opensearch_cidr_literal_lowering():

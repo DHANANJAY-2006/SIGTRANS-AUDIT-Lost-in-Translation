@@ -1,0 +1,204 @@
+{
+  "chainsaw_version": "chainsaw 2.18.1",
+  "contested_sampled": 63,
+  "contested_supported": 44,
+  "contested_agreed": 32,
+  "contested_disagreements": [
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_domain_cloudflared_communication.yml",
+      "class": "bool_string_coercion",
+      "oracle": {
+        "ev_full_2186": true,
+        "ev_full_2187": true
+      },
+      "chainsaw": {
+        "ev_full_2186": false,
+        "ev_full_2187": false
+      }
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_imewdbld.yml",
+      "class": "bool_string_coercion",
+      "oracle": {
+        "ev_full_2228": true,
+        "ev_full_2229": true
+      },
+      "chainsaw": {
+        "ev_full_2228": false,
+        "ev_full_2229": false
+      }
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_domain_vscode_tunnel_connection.yml",
+      "class": "bool_string_coercion",
+      "oracle": {
+        "ev_full_2221": true,
+        "ev_full_2222": true
+      },
+      "chainsaw": {
+        "ev_full_2221": false,
+        "ev_full_2222": false
+      }
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_domain_portmap.yml",
+      "class": "bool_string_coercion",
+      "oracle": {
+        "ev_full_2215": true,
+        "ev_full_2216": true
+      },
+      "chainsaw": {
+        "ev_full_2215": false,
+        "ev_full_2216": false
+      }
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_remote_access_tools_anydesk_incoming_connection.yml",
+      "class": "bool_string_coercion",
+      "oracle": {
+        "ev_full_2246": true,
+        "ev_full_2247": true
+      },
+      "chainsaw": {
+        "ev_full_2246": false,
+        "ev_full_2247": false
+      }
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_certutil_initiated_connection.yml",
+      "class": "bool_string_coercion",
+      "oracle": {
+        "ev_full_2175": true,
+        "ev_full_2176": true
+      },
+      "chainsaw": {
+        "ev_full_2175": false,
+        "ev_full_2176": false
+      }
+    },
+    {
+      "rule_key": "rules/windows/process_access/proc_access_win_svchost_susp_access_request.yml",
+      "class": "case_sensitivity",
+      "oracle": {
+        "ev_full_2893": true,
+        "ev_full_2892": true
+      },
+      "chainsaw": {
+        "ev_full_2893": false,
+        "ev_full_2892": false
+      }
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_mstsc_remote_connection.yml",
+      "class": "case_sensitivity",
+      "oracle": {
+        "ev_full_4164": true,
+        "ev_full_4163": true
+      },
+      "chainsaw": {
+        "ev_full_4164": false,
+        "ev_full_4163": false
+      }
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_msbuild_susp_parent_process.yml",
+      "class": "case_sensitivity",
+      "oracle": {
+        "ev_full_4084": true,
+        "ev_full_2249": true
+      },
+      "chainsaw": {
+        "ev_full_4084": false,
+        "ev_full_2249": false
+      }
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_susp_add_user_remote_desktop_group.yml",
+      "class": "case_unicode",
+      "oracle": {
+        "ev_full_5520": true
+      },
+      "chainsaw": {
+        "ev_full_5520": false
+      }
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_susp_child_process_as_system_.yml",
+      "class": "case_unicode",
+      "oracle": {
+        "ev_full_5551": true,
+        "ev_full_5550": true
+      },
+      "chainsaw": {
+        "ev_full_5551": false,
+        "ev_full_5550": false
+      }
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_vscode_tunnel_renamed_execution.yml",
+      "class": "null_missing_empty_negation",
+      "oracle": {
+        "ev_full_6086": true
+      },
+      "chainsaw": {
+        "ev_full_6086": false
+      }
+    }
+  ],
+  "per_class_loaded": {
+    "bool_string_coercion": 6,
+    "case_sensitivity": 20,
+    "case_unicode": 2,
+    "escaping_backslash": 4,
+    "null_missing_empty_negation": 3,
+    "regex_dialect": 8,
+    "wildcard_token_boundary": 1
+  },
+  "per_class_agreed": {
+    "bool_string_coercion": 0,
+    "case_sensitivity": 17,
+    "case_unicode": 0,
+    "escaping_backslash": 4,
+    "null_missing_empty_negation": 2,
+    "regex_dialect": 8,
+    "wildcard_token_boundary": 1
+  },
+  "clean_sampled": 50,
+  "clean_supported": 50,
+  "clean_agreed": 47,
+  "clean_disagreements": [
+    {
+      "rule_key": "rules/windows/image_load/image_load_side_load_vivaldi_elf.yml",
+      "oracle": {
+        "ev_full_2114": true,
+        "ev_full_2115": true
+      },
+      "chainsaw": {
+        "ev_full_2114": false,
+        "ev_full_2115": false
+      }
+    },
+    {
+      "rule_key": "rules/windows/registry/registry_set/registry_set_sip_persistence.yml",
+      "oracle": {
+        "ev_full_6843": true,
+        "ev_full_6844": true
+      },
+      "chainsaw": {
+        "ev_full_6843": false,
+        "ev_full_6844": false
+      }
+    },
+    {
+      "rule_key": "rules/windows/file/file_event/file_event_win_gup_uncommon_file_creation.yml",
+      "oracle": {
+        "ev_full_1370": true,
+        "ev_full_1371": true
+      },
+      "chainsaw": {
+        "ev_full_1370": false,
+        "ev_full_1371": false
+      }
+    }
+  ]
+}

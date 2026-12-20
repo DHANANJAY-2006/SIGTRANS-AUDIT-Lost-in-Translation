@@ -133,3 +133,35 @@ detection:
     rep_re = verify_and_rewrite(r_re, "opensearch", os_re, policy_mode="block")
     assert rep_re.status == "BLOCK"
     assert any(rw.action == "REFUSED_UNFAITHFUL" for rw in rep_re.rewrites)
+
+
+def test_backtick_sqlite_eq_and_lucene_complexity_d05():
+    from sigma.backends.sqlite import sqliteBackend
+    yml_bt = """title: Backtick Dotted Field
+logsource:
+  category: cloud
+detection:
+  sel:
+    userIdentity.type: 'AssumedRole'
+  condition: sel
+"""
+    r_bt = SigmaRule.from_yaml(yml_bt)
+    sql_bt = sqliteBackend().convert_rule(r_bt)[0]
+    rep_bt = verify_and_rewrite(r_bt, "sqlite", sql_bt, policy_mode="block")
+    assert rep_bt.status == "REWRITTEN"
+    assert any("LOWER(`userIdentity.type`)=LOWER('AssumedRole')" in (rw.rewritten_query or "") for rw in rep_bt.rewrites)
+
+    yml_comp = """title: Lucene Determinization Limit
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  sel:
+    ScriptBlockText|re: '(Copy-Item|cpi) .{2,128} -Destination x'
+  condition: sel
+"""
+    r_c = SigmaRule.from_yaml(yml_comp)
+    os_c = OpensearchLuceneBackend().convert_rule(r_c)[0]
+    rep_c = verify_and_rewrite(r_c, "opensearch", os_c, policy_mode="block")
+    assert rep_c.status == "BLOCK"
+    assert any(f.code == "W_LUCENE_REGEX_COMPLEXITY" and f.severity == "HIGH" for f in rep_c.findings)

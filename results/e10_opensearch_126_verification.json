@@ -1,0 +1,86 @@
+{
+  "opensearch_version": "2.18.0 (lucene 9.12.0)",
+  "results": {
+    "kw_plain": {
+      "shellid_sd": {
+        "hits": [
+          "$ShellId[1]"
+        ],
+        "explain": "+kw_plain:/.*(\\$ShellId\\[\\s*\\d{1,3}\\s*\\]).*/"
+      },
+      "rack_sd": {
+        "hits": [
+          "rack[7]",
+          "rack[ 12 ]"
+        ],
+        "explain": "+kw_plain:/.*(rack\\[\\s*\\d{1,3}\\s*\\]).*/"
+      },
+      "copy_item_128": {
+        "hits": [],
+        "explain": "+MatchNoDocsQuery(\"failed [kw_plain] query, caused by too_complex_to_determinize_exception:[Determinizing .*((Copy-Item|cpi) .{2,128} -Destination .{1,32}\\\\Windows\\\\(System32|SysWOW64)).* would require more than 10000 effort.]\")"
+      },
+      "copy_item_10": {
+        "hits": [
+          "Copy-Item xx -Destination x\\Windows\\System32"
+        ],
+        "explain": "+kw_plain:/.*(Copy-Item .{2,10}).*/"
+      },
+      "wsass_full": {
+        "hits": [],
+        "explain": "+MatchNoDocsQuery(\"failed [kw_plain] query, caused by too_complex_to_determinize_exception:[Determinizing .*(\\.[eE][xX][eE][\\\"']?\\s+[^\\\"]{0,64}[wW][eE][rR][fF][aA][uU][lL][tT][sS][eE][cC][uU][rR][eE]\\.[eE][xX][eE][\\\"']?\\s+\\d{2,10}).* would require more than 10000 effort.]\")"
+      }
+    },
+    "kw_ci": {
+      "shellid_sd": {
+        "hits": [
+          "$ShellId[1]",
+          "$sHELLiD[1]"
+        ],
+        "explain": "+kw_ci:/.*(\\$shellid\\[\\s*\\d{1,3}\\s*\\]).*/"
+      },
+      "rack_sd": {
+        "hits": [
+          "rack[7]",
+          "rack[ 12 ]"
+        ],
+        "explain": "+kw_ci:/.*(rack\\[\\s*\\d{1,3}\\s*\\]).*/"
+      },
+      "copy_item_128": {
+        "hits": [],
+        "explain": "+MatchNoDocsQuery(\"failed [kw_ci] query, caused by too_complex_to_determinize_exception:[Determinizing .*((copy-item|cpi) .{2,128} -destination .{1,32}\\\\windows\\\\(system32|syswow64)).* would require more than 10000 effort.]\")"
+      },
+      "copy_item_10": {
+        "hits": [
+          "Copy-Item xx -Destination x\\Windows\\System32"
+        ],
+        "explain": "+kw_ci:/.*(copy-item .{2,10}).*/"
+      },
+      "wsass_full": {
+        "hits": [],
+        "explain": "+MatchNoDocsQuery(\"failed [kw_ci] query, caused by too_complex_to_determinize_exception:[Determinizing .*(\\.[ee][xx][ee][\\\"']?\\s+[^\\\"]{0,64}[ww][ee][rr][ff][aa][uu][ll][tt][ss][ee][cc][uu][rr][ee]\\.[ee][xx][ee][\\\"']?\\s+\\d{2,10}).* would require more than 10000 effort.]\")"
+      }
+    },
+    "txt": {
+      "shellid_sd": {
+        "hits": [],
+        "explain": "+txt:/.*(\\$shellid\\[\\s*\\d{1,3}\\s*\\]).*/"
+      },
+      "rack_sd": {
+        "hits": [],
+        "explain": "+txt:/.*(rack\\[\\s*\\d{1,3}\\s*\\]).*/"
+      },
+      "copy_item_128": {
+        "hits": [],
+        "explain": "+MatchNoDocsQuery(\"failed [txt] query, caused by too_complex_to_determinize_exception:[Determinizing .*((copy-item|cpi) .{2,128} -destination .{1,32}\\\\windows\\\\(system32|syswow64)).* would require more than 10000 effort.]\")"
+      },
+      "copy_item_10": {
+        "hits": [],
+        "explain": "+txt:/.*(copy-item .{2,10}).*/"
+      },
+      "wsass_full": {
+        "hits": [],
+        "explain": "+MatchNoDocsQuery(\"failed [txt] query, caused by too_complex_to_determinize_exception:[Determinizing .*(\\.[ee][xx][ee][\\\"']?\\s+[^\\\"]{0,64}[ww][ee][rr][ff][aa][uu][ll][tt][ss][ee][cc][uu][rr][ee]\\.[ee][xx][ee][\\\"']?\\s+\\d{2,10}).* would require more than 10000 effort.]\")"
+      }
+    }
+  }
+}

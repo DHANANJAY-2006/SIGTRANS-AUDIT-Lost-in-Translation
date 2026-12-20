@@ -337,7 +337,7 @@ def compute_e11_ablation(results_dir: Path) -> dict[str, Any]:
         "W_CIDR_LITERAL_ON_KEYWORD",
         "W_SPLUNK_NULL_PRESENCE",
         "W_SPLUNK_NEGATED_NULL_MATCH",
-        "W_LUCENE_REGEX_SHORTHAND",
+        "W_LUCENE_REGEX_COMPLEXITY",
         "W_OPENSEARCH_CASE_REGEX_VS_NORMALIZER",
         "W_SPLUNK_IN_MULTI_WILDCARD",
         "W_REGEX_DOT_NEWLINE",

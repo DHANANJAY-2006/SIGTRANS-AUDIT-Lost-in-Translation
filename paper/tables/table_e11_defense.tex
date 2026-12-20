@@ -1,22 +1,25 @@
 \begin{table}[t]
-\centering\scriptsize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
-\caption{Pre-Deployment Verification Coverage, Generalization, Bounded Rewrites, Exhaustive \texttt{.keyword} Sweep, and Live Query Latency (Medians with 95\% Bootstrap CIs).}
+\centering\scriptsize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.13}
+\caption{Static Gate Auditing Coverage, Non-Circular Held-Out Dynamic Validation, Bounded Rewrites, \texttt{.keyword} Sweep, and Query Latency (Medians with 95\% Bootstrap CIs).}
 \label{tab:e11_defense}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}p{4.8cm}@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}p{5.0cm}@{}}
 \toprule
 Evaluation Metric & Measured Value \\
 \midrule
 Audit-set unsafe strict pairs flagged (in-sample) & 674/674 (100.00\%) \\
-Out-of-corpus precision (770 excluded rules, 2,279 pairs) & 522/522 (100.00\%) \\
-Unseen synthetic mutated rules detected / clean false-alarm & 14/14 (100.0\%) / 0.0\% \\
+In-sample category check (non-\texttt{process\_creation}) & 201/201 (100.00\%) \\
+Out-of-corpus structural precision (770 excluded rules, 2,279 pairs) & 596/596 (100.00\%) \\
+OOC discovery (\texttt{seed=42}) / unseen disjoint (\texttt{seed=43}, 144/200 act.) & 10/41 (24.39\%) / 0/144 (0.00\%) \\
+Unseen \texttt{seed=43} flagged precision / SQLite rewrite exact zero & 41/42 (97.62\%) / 41/41 (100.00\%) \\
+600 unseen synthetic events (oracle stability): SQLite / OS CIDR & 640/640 queries / 3/3 (exact 0) \\
+Synthetic AST/event mutations detected / clean false-alarm & 14/14 (100.0\%) / 0.0\% \\
 Construct-clean activated pairs false-blocked (\texttt{block} / \texttt{warn}) & 0/5,356 (0.00\%) / 0 (0.00\%) \\
-All non-divergent activated pairs preventive blocks (\texttt{block}) & 66/5,571 (1.18\%) \\
+All non-divergent activated pairs preventive blocks (\texttt{block}) & 57/5,571 (1.02\%) \\
 SQLite divergent rules eliminated (0 residual via \texttt{REWRITTEN}) & 639/640 (99.84\%) \\
 OpenSearch \texttt{.keyword} error reduced / exact zero (1,836 rules) & 1,769 (96.35\%) / 66 (3.59\%) \\
-OpenSearch \texttt{ip}-mapped CIDR rewrite fixed & 3/3 (100.00\%) \\
-Splunk bounded rewrite (3/3 null exact zero, 0/1 IN reduced) & 3/4 (75.00\%) \\
-CI check latency: audit-set / 2,393-rule sweep (med., 95\% CI) & 0.060 [0.059, 0.061] / 0.066 ms \\
-SQLite query latency orig / rew (med., 95\% CI) & 0.604 [0.602, 0.605] / 0.733 [0.730, 0.734] ms \\
+OpenSearch \texttt{ip}-mapped CIDR / Splunk null bounded rewrites & 3/3 (100\%) / 3/4 (75.0\%) \\
+Static check runtime overhead: audit-set / 2,393-rule sweep (med.) & 0.060 [0.058, 0.061] / 0.066 ms \\
+SQLite query latency orig / rew (med., 95\% CI) & 0.612 [0.609, 0.614] / 0.740 [0.738, 0.744] ms \\
 OpenSearch CIDR latency orig / rew (med., 95\% CI) & 1.997 [1.919, 2.077] / 2.365 [2.263, 2.518] ms \\
 OpenSearch \texttt{.keyword} sweep orig / rew (med., 95\% CI) & 3.787 [3.638, 3.998] / 4.240 [4.050, 4.422] ms \\
 Splunk live latency orig / rew (med., 95\% CI) & 95.55 [93.41, 96.72] / 90.29 [88.19, 94.39] ms \\

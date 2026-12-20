@@ -7,7 +7,7 @@
 ID & Target Component & Defect or Specification Gap Summary & Pairs & Reference \\
 \midrule
 \texttt{DISC-01} & \texttt{pySigma-backend-sqlite} & Binary case-sensitive \texttt{=} emitted for backslash-free exact strings vs.\ \texttt{LIKE} (Class~A) & 604 & \texttt{\#24} \\
-\texttt{DISC-02} & \texttt{pySigma-backend-opensearch} & Lucene regex shorthand passthrough (\texttt{\textbackslash s}, \texttt{\textbackslash d}) and lowercase normalizer regex interaction (Class~A/B) & 3 & \texttt{\#126} \\
+\texttt{DISC-02} & \texttt{pySigma-backend-opensearch} & Lucene regex determinization limit (\texttt{MatchNoDocsQuery}) and lowercase normalizer interaction (Class~A/B) & 3 & \texttt{\#126} \\
 \texttt{DISC-03} & \texttt{pySigma-backend-opensearch} & \texttt{|cidr} compiles to escaped literal string on \texttt{keyword}-mapped IP fields (Class~A) & 3 & \texttt{\#127} \\
 \texttt{DISC-04} & \texttt{pySigma-backend-splunk} & JSON \texttt{null} satisfies \texttt{Field=*}, inverting \texttt{NOT} and \texttt{NOT NOT} filters (Class~A) & 3 & \texttt{\#126} \\
 \texttt{DISC-05} & \texttt{pySigma-backend-splunk} & Unfielded or wildcard escaped literals lower to \texttt{\_raw}/\texttt{| regex} with backslash mismatch (Class~A) & 5 & \texttt{\#127} \\

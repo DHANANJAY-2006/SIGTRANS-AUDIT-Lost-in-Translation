@@ -1,0 +1,217 @@
+{
+  "pre_fix_backtick_blindspot_discovery_seed42": {
+    "flagged_tested": 50,
+    "flagged_activated": 42,
+    "flagged_diverged": 41,
+    "flagged_rewrites_fixed": 36,
+    "unflagged_tested": 50,
+    "unflagged_activated": 41,
+    "unflagged_diverged": 10,
+    "empirical_ooc_precision_pct": 97.62,
+    "unflagged_fn_leak_rate_pct": 24.39
+  },
+  "post_fix_seed42": {
+    "seed": 42,
+    "excluded_compilable_sqlite_pools": {
+      "flagged_high": 491,
+      "safe": 250
+    },
+    "heldout_flagged_dynamic": {
+      "tested": 50,
+      "activated": 41,
+      "diverged": 39,
+      "rewritable_diverged": 39,
+      "fixed_to_zero_error": 39,
+      "exec_errors": 0,
+      "samples": [
+        {
+          "rule_key": "rules/network/zeek/zeek_smb_converted_win_atsvc_task.yml",
+          "status": "REWRITTEN",
+          "activated": false,
+          "div": false,
+          "fixed": null
+        },
+        {
+          "rule_key": "rules/cloud/aws/cloudtrail/aws_cloudtrail_imds_malicious_usage.yml",
+          "status": "REWRITTEN",
+          "activated": false,
+          "div": false,
+          "fixed": null
+        },
+        {
+          "rule_key": "rules/application/bitbucket/audit/bitbucket_audit_user_login_failure_via_ssh_detected.yml",
+          "status": "REWRITTEN",
+          "activated": true,
+          "div": true,
+          "fixed": true
+        },
+        {
+          "rule_key": "rules/windows/builtin/security/win_security_aadhealth_mon_agent_regkey_access.yml",
+          "status": "REWRITTEN",
+          "activated": false,
+          "div": false,
+          "fixed": null
+        },
+        {
+          "rule_key": "rules/cloud/azure/audit_logs/azure_ad_certificate_based_authencation_enabled.yml",
+          "status": "REWRITTEN",
+          "activated": true,
+          "div": true,
+          "fixed": true
+        },
+        {
+          "rule_key": "rules/cloud/azure/activity_logs/azure_kubernetes_service_account_modified_or_deleted.yml",
+          "status": "REWRITTEN",
+          "activated": true,
+          "div": true,
+          "fixed": true
+        },
+        {
+          "rule_key": "rules/cloud/azure/activity_logs/azure_firewall_rule_collection_modified_or_deleted.yml",
+          "status": "REWRITTEN",
+          "activated": true,
+          "div": true,
+          "fixed": true
+        },
+        {
+          "rule_key": "rules/cloud/aws/cloudtrail/aws_disable_bucket_versioning.yml",
+          "status": "REWRITTEN",
+          "activated": true,
+          "div": true,
+          "fixed": true
+        },
+        {
+          "rule_key": "rules/windows/builtin/security/account_management/win_security_susp_privesc_kerberos_relay_over_ldap.yml",
+          "status": "REWRITTEN",
+          "activated": false,
+          "div": false,
+          "fixed": null
+        },
+        {
+          "rule_key": "rules/cloud/aws/cloudtrail/aws_cloudtrail_bucket_deleted.yml",
+          "status": "REWRITTEN",
+          "activated": true,
+          "div": true,
+          "fixed": true
+        }
+      ]
+    },
+    "heldout_unflagged_safe_dynamic": {
+      "tested": 50,
+      "activated": 39,
+      "diverged": 0,
+      "rewritable_diverged": 0,
+      "fixed_to_zero_error": 0,
+      "exec_errors": 0,
+      "samples": [
+        {
+          "rule_key": "rules/windows/powershell/powershell_module/posh_pm_active_directory_module_dll_import.yml",
+          "status": "SAFE",
+          "activated": false,
+          "div": false,
+          "fixed": null
+        },
+        {
+          "rule_key": "rules/web/proxy_generic/proxy_susp_flash_download_loc.yml",
+          "status": "SAFE",
+          "activated": true,
+          "div": false,
+          "fixed": null
+        },
+        {
+          "rule_key": "rules/windows/builtin/security/win_security_susp_computer_name.yml",
+          "status": "SAFE",
+          "activated": false,
+          "div": false,
+          "fixed": null
+        },
+        {
+          "rule_key": "rules/identity/onelogin/onelogin_assumed_another_user.yml",
+          "status": "SAFE",
+          "activated": true,
+          "div": false,
+          "fixed": null
+        },
+        {
+          "rule_key": "rules/windows/powershell/powershell_classic/posh_pc_download_via_webclient.yml",
+          "status": "SAFE",
+          "activated": false,
+          "div": false,
+          "fixed": null
+        },
+        {
+          "rule_key": "rules/application/github/audit/github_ssh_certificate_config_changed.yml",
+          "status": "SAFE",
+          "activated": true,
+          "div": false,
+          "fixed": null
+        },
+        {
+          "rule_key": "rules/windows/builtin/wmi/win_wmi_activity_nteventlogfile_cleareventlog.yml",
+          "status": "SAFE",
+          "activated": false,
+          "div": false,
+          "fixed": null
+        },
+        {
+          "rule_key": "rules/windows/builtin/bits_client/win_bits_client_new_transfer_via_uncommon_tld.yml",
+          "status": "SAFE",
+          "activated": true,
+          "div": false,
+          "fixed": null
+        },
+        {
+          "rule_key": "rules/windows/builtin/security/win_security_adcs_certificate_template_configuration_vulnerability_eku.yml",
+          "status": "SAFE",
+          "activated": false,
+          "div": false,
+          "fixed": null
+        },
+        {
+          "rule_key": "rules/application/opencanary/opencanary_snmp_cmd.yml",
+          "status": "SAFE",
+          "activated": true,
+          "div": false,
+          "fixed": null
+        }
+      ]
+    },
+    "empirical_ooc_precision_pct": 95.12,
+    "empirical_ooc_unflagged_fn_leak_rate_pct": 0.0
+  },
+  "post_fix_disjoint_heldout_seed43": {
+    "seed": 43,
+    "excluded_compilable_sqlite_pools": {
+      "flagged_high": 441,
+      "safe": 200
+    },
+    "heldout_flagged_dynamic": {
+      "tested": 50,
+      "activated": 42,
+      "diverged": 41,
+      "rewritable_diverged": 41,
+      "fixed_to_zero_error": 41,
+      "exec_errors": 0
+    },
+    "heldout_unflagged_safe_dynamic": {
+      "tested": 200,
+      "activated": 144,
+      "diverged": 0,
+      "rewritable_diverged": 0,
+      "fixed_to_zero_error": 0,
+      "exec_errors": 0
+    },
+    "empirical_ooc_precision_pct": 97.62,
+    "empirical_ooc_unflagged_fn_leak_rate_pct": 0.0
+  },
+  "heldout_unseen_events_rewrites": {
+    "heldout_events_count": 600,
+    "sqlite_rewritable_tested": 640,
+    "sqlite_activated_on_heldout": 194,
+    "sqlite_orig_diverged_on_heldout": 103,
+    "sqlite_rew_zero_residual_on_heldout": 640,
+    "sqlite_rew_residual_details": [],
+    "opensearch_cidr_heldout_tested": 3,
+    "opensearch_cidr_heldout_zero_residual": 3
+  }
+}

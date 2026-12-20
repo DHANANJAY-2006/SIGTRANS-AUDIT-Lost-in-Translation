@@ -10,13 +10,13 @@ Compilation latency OS / SPL / SQL (median) & 0.165 / 0.155 / 0.180 ms \\
 Full-corpus CI check across 2,393 rules: OS / SQL / SPL (med.) & 0.052 / 0.065 / 0.066 ms \\
 OpenSearch 6,957-doc index (CI / No-CI / Def.) & 665,344 / 673,293 / 969,219 B \\
 SQLite 5,000-event DB / warm query latency (95\% CI) & 1,634,304 B / 0.303 ms [0.299, 0.369] \\
-OpenSearch 6,957-doc warm query (N=30, workload IQR / 95\% CI) & 13.816 ms (IQR 385.5; [9.84, 15.61]) \\
+OpenSearch 6,957-doc warm query (N=30, IQR / 95\% CI) & 13.816 ms (IQR 385.5; [9.84, 15.61]) \\
 Splunk 6,957-doc warm query (workload IQR / 95\% CI) & 97.06 ms (IQR 17.15; [94.92, 98.89]) \\
 OpenSearch \texttt{refresh=false} visibility delay & 1,046.22 ms (0 immed.) \\
 Splunk HEC 6,957-event ingestion visibility lag & 1.737 s \\
 OpenSearch container RAM / CPU utilization & 1.573\,GiB / 2.5\,GiB (1.40\%) \\
 Splunk container RAM / CPU (Rosetta \texttt{amd64} emulation) & 1.678\,GiB / 3.5\,GiB (15.20\%) \\
-Python verifier runner peak RSS & 172.41 MiB \\
+Python static-runner peak RSS & 172.41 MiB \\
 \bottomrule
 \end{tabularx}
 \end{table}

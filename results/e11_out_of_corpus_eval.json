@@ -6,19 +6,19 @@
     "opensearch": 5,
     "splunk": 4
   },
-  "elapsed_total_ms": 1019.16,
-  "per_pair_mean_ms": 0.4472,
+  "elapsed_total_ms": 945.2,
+  "per_pair_mean_ms": 0.4147,
   "status_by_engine": {
     "sqlite": {
-      "SAFE": 326,
-      "REWRITTEN": 410,
+      "REWRITTEN": 487,
+      "SAFE": 250,
       "BLOCK": 4,
-      "WARN": 8
+      "WARN": 7
     },
     "opensearch": {
-      "SAFE": 722,
+      "SAFE": 724,
       "WARN": 21,
-      "BLOCK": 22
+      "BLOCK": 20
     },
     "splunk": {
       "SAFE": 709,
@@ -29,14 +29,13 @@
   },
   "detector_counts_by_engine": {
     "sqlite": {
-      "W_SQLITE_EXACT_CASE_SENSITIVE": 690,
+      "W_SQLITE_EXACT_CASE_SENSITIVE": 839,
       "W_FIELDREF_UNSUPPORTED": 4,
       "W_REGEX_DOT_NEWLINE": 5,
       "W_CIDR_PREFIX_APPROX": 9
     },
     "opensearch": {
       "W_KEYWORD_TOKEN_BOUNDARY": 21,
-      "W_LUCENE_REGEX_SHORTHAND": 9,
       "W_OPENSEARCH_CASE_REGEX_VS_NORMALIZER": 11,
       "W_REGEX_DOT_NEWLINE": 5,
       "W_CIDR_LITERAL_ON_KEYWORD": 9
@@ -50,14 +49,14 @@
       "W_SPLUNK_REX_BACKSLASH": 4
     }
   },
-  "total_flagged_pairs": 522,
-  "all_flagged_verified_hazards": 522,
+  "total_flagged_pairs": 596,
+  "all_flagged_verified_hazards": 596,
   "all_flagged_verified_precision_pct": 100.0,
-  "block_or_rewritten_total": 463,
-  "block_or_rewritten_verified": 463,
+  "block_or_rewritten_total": 538,
+  "block_or_rewritten_verified": 538,
   "block_or_rewritten_precision_pct": 100.0,
-  "warn_only_total": 59,
-  "warn_only_verified": 59,
+  "warn_only_total": 58,
+  "warn_only_verified": 58,
   "warn_only_precision_pct": 100.0,
   "stratified_audit_sample_size": 60,
   "stratified_audit_verified_hazards": 60,
@@ -78,12 +77,12 @@
   },
   "audit_sample_items": [
     {
-      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_change_admission_controller.yml",
+      "rule_key": "rules/application/bitbucket/audit/bitbucket_audit_full_data_export_triggered.yml",
       "engine": "sqlite",
       "status": "REWRITTEN",
       "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
       "primary_severity": "HIGH",
-      "field": "verb",
+      "field": "auditType.category",
       "verified_hazard": true,
       "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
     },
@@ -108,122 +107,122 @@
       "audit_reason": "pySigma SQLite lowers non-octet /cidr to LIKE prefix or literal ="
     },
     {
-      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_cronjob_modification.yml",
+      "rule_key": "rules/application/bitbucket/audit/bitbucket_audit_global_permissions_change_detected.yml",
       "engine": "sqlite",
       "status": "REWRITTEN",
       "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
       "primary_severity": "HIGH",
-      "field": "verb",
+      "field": "auditType.category",
       "verified_hazard": true,
       "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
     },
     {
-      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_deployment_deleted.yml",
+      "rule_key": "rules/application/bitbucket/audit/bitbucket_audit_global_secret_scanning_rule_deleted.yml",
       "engine": "sqlite",
       "status": "REWRITTEN",
       "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
       "primary_severity": "HIGH",
-      "field": "verb",
+      "field": "auditType.category",
       "verified_hazard": true,
       "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
     },
     {
-      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_events_deleted.yml",
+      "rule_key": "rules/application/bitbucket/audit/bitbucket_audit_global_ssh_settings_change_detected.yml",
       "engine": "sqlite",
       "status": "REWRITTEN",
       "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
       "primary_severity": "HIGH",
-      "field": "verb",
+      "field": "auditType.category",
       "verified_hazard": true,
       "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
     },
     {
-      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_exec_into_container.yml",
+      "rule_key": "rules/application/bitbucket/audit/bitbucket_audit_log_configuration_update_detected.yml",
       "engine": "sqlite",
       "status": "REWRITTEN",
       "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
       "primary_severity": "HIGH",
-      "field": "verb",
+      "field": "auditType.category",
       "verified_hazard": true,
       "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
     },
     {
-      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_hostpath_mount.yml",
+      "rule_key": "rules/application/bitbucket/audit/bitbucket_audit_project_secret_scanning_allowlist_added.yml",
       "engine": "sqlite",
       "status": "REWRITTEN",
       "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
       "primary_severity": "HIGH",
-      "field": "verb",
+      "field": "auditType.category",
       "verified_hazard": true,
       "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
     },
     {
-      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_pod_in_system_namespace.yml",
+      "rule_key": "rules/application/bitbucket/audit/bitbucket_audit_secret_scanning_exempt_repository_detected.yml",
       "engine": "sqlite",
       "status": "REWRITTEN",
       "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
       "primary_severity": "HIGH",
-      "field": "verb",
+      "field": "auditType.category",
       "verified_hazard": true,
       "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
     },
     {
-      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_privileged_pod_creation.yml",
+      "rule_key": "rules/application/bitbucket/audit/bitbucket_audit_secret_scanning_rule_deleted.yml",
       "engine": "sqlite",
       "status": "REWRITTEN",
       "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
       "primary_severity": "HIGH",
-      "field": "verb",
+      "field": "auditType.category",
       "verified_hazard": true,
       "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
     },
     {
-      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_rbac_permisions_listing.yml",
+      "rule_key": "rules/application/bitbucket/audit/bitbucket_audit_unauthorized_access_detected.yml",
       "engine": "sqlite",
       "status": "REWRITTEN",
       "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
       "primary_severity": "HIGH",
-      "field": "verb",
+      "field": "auditType.category",
       "verified_hazard": true,
       "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
     },
     {
-      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_rolebinding_modification.yml",
+      "rule_key": "rules/application/bitbucket/audit/bitbucket_audit_unauthorized_full_data_export_triggered.yml",
       "engine": "sqlite",
       "status": "REWRITTEN",
       "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
       "primary_severity": "HIGH",
-      "field": "verb",
+      "field": "auditType.category",
       "verified_hazard": true,
       "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
     },
     {
-      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_secrets_enumeration.yml",
+      "rule_key": "rules/application/bitbucket/audit/bitbucket_audit_user_details_export_attempt_detected.yml",
       "engine": "sqlite",
       "status": "REWRITTEN",
       "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
       "primary_severity": "HIGH",
-      "field": "verb",
+      "field": "auditType.category",
       "verified_hazard": true,
       "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
     },
     {
-      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_secrets_modified_or_deleted.yml",
+      "rule_key": "rules/application/bitbucket/audit/bitbucket_audit_user_login_failure_detected.yml",
       "engine": "sqlite",
       "status": "REWRITTEN",
       "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
       "primary_severity": "HIGH",
-      "field": "verb",
+      "field": "auditType.category",
       "verified_hazard": true,
       "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
     },
     {
-      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_serviceaccount_creation.yml",
+      "rule_key": "rules/application/bitbucket/audit/bitbucket_audit_user_login_failure_via_ssh_detected.yml",
       "engine": "sqlite",
       "status": "REWRITTEN",
       "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
       "primary_severity": "HIGH",
-      "field": "verb",
+      "field": "auditType.category",
       "verified_hazard": true,
       "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
     }

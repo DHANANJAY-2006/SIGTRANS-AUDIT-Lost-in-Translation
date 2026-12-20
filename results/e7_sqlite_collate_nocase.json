@@ -1,0 +1,107 @@
+{
+  "activated_compiled_rules": 2041,
+  "compile_or_exec_errors": 0,
+  "divergent_rules_with_collate_nocase": 38,
+  "divergent_samples": [
+    {
+      "rule_key": "rules/linux/network_connection/net_connection_lnx_domain_localtonet_tunnel.yml",
+      "fn": 4,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/linux/network_connection/net_connection_lnx_susp_malware_callback_port.yml",
+      "fn": 4,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_addinutil_initiated.yml",
+      "fn": 2,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_certutil_initiated_connection.yml",
+      "fn": 4,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_cmstp_initiated_connection.yml",
+      "fn": 2,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_dialer_initiated_connection.yml",
+      "fn": 2,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_domain_btunnels.yml",
+      "fn": 3,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_domain_cloudflared_communication.yml",
+      "fn": 4,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_domain_dead_drop_resolvers.yml",
+      "fn": 5,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_domain_devtunnels.yml",
+      "fn": 3,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_domain_dropbox_api.yml",
+      "fn": 4,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_domain_localtonet_tunnel.yml",
+      "fn": 4,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_domain_mega_nz.yml",
+      "fn": 4,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_domain_ngrok.yml",
+      "fn": 4,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_domain_portmap.yml",
+      "fn": 3,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_domain_vscode_tunnel_connection.yml",
+      "fn": 3,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_finger.yml",
+      "fn": 2,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_imewdbld.yml",
+      "fn": 2,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_office_uncommon_ports.yml",
+      "fn": 4,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/network_connection/net_connection_win_rdp_reverse_tunnel.yml",
+      "fn": 3,
+      "fp": 0
+    }
+  ]
+}

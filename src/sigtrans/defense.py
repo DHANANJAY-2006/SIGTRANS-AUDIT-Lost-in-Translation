@@ -310,7 +310,11 @@ def verify_and_rewrite(
         if engine == "sqlite" and isinstance(val, SigmaString) and not isinstance(val, SigmaCasedString):
             if not any(isinstance(p, SpecialChars) for p in val.s):
                 plain = val.to_plain()
-                pat_eq = re.compile(rf"\b{re.escape(fld or '')}='([^']*)'")
+                fld_s = fld or ""
+                esc_fld = re.escape(fld_s)
+                # Handle both unquoted columns and backtick-quoted columns (e.g. dotted/hyphenated cloud/proxy fields)
+                pat_eq = re.compile(rf"(?:`{esc_fld}`|(?<![A-Za-z0-9_`.]){esc_fld})='([^']*)'")
+                sql_col = f"`{fld_s}`" if ("`" + fld_s + "`") in current_query else fld_s
                 if pat_eq.search(current_query):
                     ce = {"event_id": "ce_case", "event_ts": FIXED_TS, fld: plain.upper()}
                     add_finding(
@@ -323,13 +327,13 @@ def verify_and_rewrite(
                     if plain.lower() in ("true", "false") and fld in schema_bool_fields:
                         num_val = "1" if plain.lower() == "true" else "0"
                         rewritten = pat_eq.sub(
-                            rf"({fld}={num_val} OR LOWER({fld})=LOWER('\1'))",
+                            rf"({sql_col}={num_val} OR LOWER({sql_col})=LOWER('\1'))",
                             current_query,
                         )
                         rid = "R_SQLITE_BOOL_AND_CASE_EQ"
                     else:
                         rewritten = pat_eq.sub(
-                            rf"LOWER({fld})=LOWER('\1')",
+                            rf"LOWER({sql_col})=LOWER('\1')",
                             current_query,
                         )
                         rid = "R_SQLITE_CASE_INSENSITIVE_EQ"
@@ -379,31 +383,39 @@ def verify_and_rewrite(
             pat = str(val.regexp)
             ce = {"event_id": "ce_re", "event_ts": FIXED_TS, fld: "line1\nline2"}
             if engine == "opensearch":
-                if re.search(r"(?<!\\)(?:\\\\)*\\[bsdwSDW]", pat):
+                if re.search(r"\{[0-9]+,\s*(?:[2-9][0-9]|[1-9][0-9]{2,})\}|(?<!\\)(?:\\\\)*\\b", pat):
                     add_finding(
-                        "W_LUCENE_REGEX_SHORTHAND",
+                        "W_LUCENE_REGEX_COMPLEXITY",
                         "HIGH",
                         fld,
-                        f"Lucene RegExp on '{fld}' treats PCRE shorthands (\\s, \\d, \\w, \\b) as literal letters.",
+                        f"Lucene RegExp on '{fld}' hits bounded-quantifier determinization limits (>10,000 states -> MatchNoDocsQuery) or unsupported '\\b'.",
                         ce,
                     )
                     rewrites.append(
                         BoundedRewrite(
                             rule_id="R_REFUSE_UNFAITHFUL",
                             engine=engine,
-                            preconditions="Lucene RegExp automata do not support PCRE shorthand classes.",
-                            invariants_preserved="Refuse silent false negatives; rewrite regex using explicit [0-9] / [ \\t] classes or substrings.",
+                            preconditions="Lucene RegExp rejects \\b and silently degrades complex bounded quantifiers to MatchNoDocsQuery.",
+                            invariants_preserved="Refuse silent false negatives; simplify bounded quantifiers or use substring predicates.",
                             original_query=current_query,
                             rewritten_query=None,
                             action="REFUSED_UNFAITHFUL",
                         )
+                    )
+                elif assumed_mapping == "default_dynamic" and re.search(r"(?<!\\)(?:\\\\)*\\[sdwSDW]", pat):
+                    add_finding(
+                        "W_LUCENE_REGEX_COMPLEXITY",
+                        "MEDIUM",
+                        fld,
+                        f"Analyzed text field '{fld}' strips delimiters before matching PCRE shorthands (\\s, \\d, \\w) cleanly on OpenSearch.",
+                        ce,
                     )
                 if any(ch.isupper() for ch in pat) and SigmaRegularExpressionFlag.IGNORECASE not in val.flags:
                     add_finding(
                         "W_OPENSEARCH_CASE_REGEX_VS_NORMALIZER",
                         "HIGH",
                         fld,
-                        f"Case-sensitive regex on '{fld}' interacts unpredictably with lowercase index normalizers.",
+                        f"Case-sensitive regex on '{fld}' interacts with lowercase normalizers (dropping matches or false-matching mixed case).",
                         ce,
                     )
                     rewrites.append(
@@ -411,7 +423,7 @@ def verify_and_rewrite(
                             rule_id="R_REFUSE_UNFAITHFUL",
                             engine=engine,
                             preconditions="Requires normalizer-free raw subfield (absent in strict keyword+lowercase schema).",
-                            invariants_preserved="Refuses silent uppercase regex misses under lowercase normalizers.",
+                            invariants_preserved="Refuses case-normalizer regex divergence.",
                             original_query=current_query,
                             rewritten_query=None,
                             action="REFUSED_UNFAITHFUL",

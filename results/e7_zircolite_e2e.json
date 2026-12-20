@@ -1,0 +1,24 @@
+{
+  "zircolite_version": "4.11.0",
+  "zircolite_commit": "b5e15df",
+  "sqlite_divergent_tested": 641,
+  "sqlite_divergent_mitigated_evtx_envelope": 639,
+  "sqlite_divergent_mitigated_flat_jsonl": 590,
+  "flat_jsonl_provider_name_artifact_count": 49,
+  "sqlite_divergent_still_divergent": [
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_susp_add_user_remote_desktop_group.yml",
+      "fn": 1,
+      "fp": 0
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_susp_child_process_as_system_.yml",
+      "fn": 1,
+      "fp": 0
+    }
+  ],
+  "clean_controls_tested": 150,
+  "clean_controls_exact_agreement_with_oracle": 150,
+  "clean_controls_disagreements": [],
+  "e9_live_sqlite_miss_caught_by_zircolite": true
+}

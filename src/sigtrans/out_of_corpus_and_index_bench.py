@@ -66,9 +66,10 @@ def _walk(node: Any, in_not: bool = False):
 def _audit_flag_ground_truth(rule: SigmaRule, engine: str, compiled_query: str, code: str, field: str | None) -> tuple[bool, str]:
     """Independent semantic/query verification checking whether a flagged finding truly reflects a compiler/engine hazard on the compiled query."""
     if code == "W_SQLITE_EXACT_CASE_SENSITIVE":
-        # True bug if compiled SQL uses `field='literal'` without NOCASE/LOWER (binary exact equality)
-        pat = re.compile(rf"\b{re.escape(field or '')}='[^']*'")
-        ok = bool(field and pat.search(compiled_query) and f"LOWER({field})" not in compiled_query)
+        # True bug if compiled SQL uses `field='literal'` (possibly backtick-quoted) without NOCASE/LOWER (binary exact equality)
+        esc = re.escape(field or "")
+        pat = re.compile(rf"(?:`{esc}`|\b{esc})='[^']*'")
+        ok = bool(field and pat.search(compiled_query) and f"LOWER({field})" not in compiled_query and f"LOWER(`{field}`)" not in compiled_query)
         return ok, "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
     if code == "W_CIDR_PREFIX_APPROX":
         ok = "LIKE '" in compiled_query or f"{field or ''}='" in compiled_query
@@ -76,9 +77,9 @@ def _audit_flag_ground_truth(rule: SigmaRule, engine: str, compiled_query: str, 
     if code == "W_CIDR_LITERAL_ON_KEYWORD":
         ok = bool(field and f"{field}:" in compiled_query)
         return ok, "OpenSearch Lucene emits string/wildcard literal instead of IP range query"
-    if code == "W_LUCENE_REGEX_SHORTHAND":
-        ok = bool(re.search(r"/.+/", compiled_query) and re.search(r"(?<!\\)(?:\\\\)*\\[bsdwSDW]", compiled_query))
-        return ok, "Lucene /.../ regex preserves PCRE shorthand class verbatim"
+    if code == "W_LUCENE_REGEX_COMPLEXITY":
+        ok = bool(re.search(r"/.+/", compiled_query) and re.search(r"\{[0-9]+,\s*(?:[2-9][0-9]|[1-9][0-9]{2,})\}|\\[bB]|\\[sdwSDW]", compiled_query))
+        return ok, "Lucene /.../ regex exceeds maxDeterminizedStates or uses \\b / analyzed shorthands"
     if code == "W_OPENSEARCH_CASE_REGEX_VS_NORMALIZER":
         ok = "/(?i)" not in compiled_query and "/." in compiled_query or bool(re.search(r":/[^/]*[A-Z][^/]*/", compiled_query))
         return ok, "case-sensitive uppercase regex runs against lowercase keyword normalizer"
