@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.2.0 (2026-12-21)
+- Minted permanent Zenodo archive DOI: <https://doi.org/10.5281/zenodo.25460660>.
+- Expanded corpus batch to 6,957 synthetic events (`674` strict divergent pairs across `664` unique / `663` activated rules, `691` 1-minimal witnesses) and added end-to-end EVTX-structured **Zircolite `v4.11.0`** (`b5e15df`) + independent Rust **Chainsaw `v2.18.1`** cross-checks (`results/e7_zircolite_e2e.json`, `results/e3_chainsaw_crosscheck.json`).
+- Refined `D01` (optional SQLite backtick quoting for dotted/hyphenated cloud/proxy columns) and `D05` (`W_LUCENE_REGEX_COMPLEXITY` bounded-quantifier determinization cap proxy `n >= 20` and `\b`), verified live against `OpenSearch 2.18.0` / `Lucene 9.12.0` (`results/e10_opensearch_126_verification.json`) and held-out `seed=43` + `600`-event validations (`results/e11_heldout_dynamic_eval.json`).
+- Updated 42-page *SN Computer Science* manuscript (`paper/manuscript.tex` / `paper/manuscript.pdf`), Appendices A–C (including Appendix C `DISC-02` verbatim reproducer), **66/66** `pytest` suite, and `results/manifest_hashes.sha256`.
+
 ## v1.1.0 (2026-12-19)
 - Rebuilt manuscript into a 35-page *SN Computer Science* journal article (`paper/manuscript.tex` and `paper/manuscript.pdf`) using official `sn-jnl.cls` / `sn-mathphys-num.bst`, with verified conference locations in `paper/refs.bib` (42 references), formal `Proof.` blocks on Propositions 1–3, expanded Related Work comparison matrix (`Table 12`), and zero `???` placeholders or TeX overfull errors.
 - Fixed differential semantic-class attribution (`src/sigtrans/analyzer.py`, `src/sigtrans/classification_audit.py`) to isolate `1,312` pure `case_sensitivity` failures on `opensearch_strict` and `670` `analyzer_tokenization` + `608` `case_sensitivity` failures on `opensearch_default` (`463/463` consistent structural verification; strict pairs reconciled: `418` Class A, `36` Class C, `9` Class B).
