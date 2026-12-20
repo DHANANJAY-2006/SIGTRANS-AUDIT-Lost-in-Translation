@@ -22,6 +22,13 @@
       "warm_p95_ms": 925.381
     },
     {
+      "event_count": 500,
+      "store_bytes": 68680,
+      "cold_median_ms": 104.272,
+      "warm_median_ms": 100.636,
+      "warm_p95_ms": 543.619
+    },
+    {
       "event_count": 1000,
       "store_bytes": 121729,
       "cold_median_ms": 6.751,

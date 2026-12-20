@@ -6,21 +6,24 @@
   "fn_reduced_rules": 1075,
   "fp_reduced_rules": 53,
   "total_error_reduced_rules": 1114,
+  "partial_error_reduced_rules": 995,
+  "unchanged_error_rules": 156,
+  "worsened_error_rules": 10,
   "total_error_reduced_pct": 87.03,
   "exact_zero_error_rules": 119,
   "exact_zero_error_pct": 9.3,
-  "orig_median_ms": 4.609,
+  "orig_median_ms": 5.414,
   "orig_median_ci95_ms": [
-    4.4096,
-    4.8721
+    5.1541,
+    5.6078
   ],
-  "orig_p95_ms": 22.124,
-  "rew_median_ms": 4.823,
+  "orig_p95_ms": 25.693,
+  "rew_median_ms": 5.561,
   "rew_median_ci95_ms": [
-    4.6035,
-    5.0477
+    5.3405,
+    5.748
   ],
-  "rew_p95_ms": 23.287,
+  "rew_p95_ms": 24.77,
   "residual_nonzero_samples": [
     {
       "rule_key": "rules/linux/auditd/execve/lnx_auditd_chattr_immutable_removal.yml",

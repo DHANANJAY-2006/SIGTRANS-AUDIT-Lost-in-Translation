@@ -325,7 +325,7 @@ def verify_and_rewrite(
             pat = str(val.regexp)
             ce = {"event_id": "ce_re", "event_ts": FIXED_TS, fld: "line1\nline2"}
             if engine == "opensearch":
-                if any(tok in pat for tok in ("\\b", "\\s", "\\d", "\\w", "\\S", "\\D", "\\W")):
+                if re.search(r"(?<!\\)(?:\\\\)*\\[bsdwSDW]", pat):
                     add_finding(
                         "W_LUCENE_REGEX_SHORTHAND",
                         "HIGH",

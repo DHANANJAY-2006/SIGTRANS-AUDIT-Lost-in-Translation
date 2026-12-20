@@ -12,7 +12,8 @@ Negated filter clause overlap with synthesized payload & 165 & 19.5\% & 6.9\% \\
 Required field omitted across disjunctive AND-branch traversal & 87 & 10.3\% & 3.6\% \\
 Complex/multi-clause regex inversion mismatch & 25 & 3.0\% & 1.0\% \\
 \midrule
-\textbf{Total Dormant Rules} (Static-Scan Risky Constructs: 538 feature flags) & \textbf{846} & 100.0\% & 35.4\% \\
+\textbf{Total Dormant Rules} (Construct Flags: 538 non-exclusive) & \textbf{846} & 100.0\% & 35.4\% \\
 \bottomrule
+\multicolumn{4}{@{}p{\textwidth}@{}}{\scriptsize \textit{Note:} Across the 846 dormant rules, AST static inspection counts 470 rules using \texttt{|all}, 39 using \texttt{null}, and 29 using \texttt{|re} (538 construct flags total).} \\
 \end{tabularx}
 \end{table}

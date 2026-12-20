@@ -1,81 +1,132 @@
 {
   "per_rule_ablation": [
     {
-      "rule_code": "W_CIDR_LITERAL_ON_KEYWORD",
-      "unsafe_divergent_hits": 3,
-      "activated_clean_high_blocks": 0,
+      "rule_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
+      "unsafe_divergent_hits": 446,
+      "activated_clean_high_blocks": 120,
       "activated_clean_medium_warns": 0,
-      "dormant_unactivated_latent_blocks": 0
+      "dormant_unactivated_latent_blocks": 0,
+      "dormant_high_raw_triggers": 334
     },
     {
       "rule_code": "W_CIDR_PREFIX_APPROX",
       "unsafe_divergent_hits": 10,
       "activated_clean_high_blocks": 0,
       "activated_clean_medium_warns": 0,
-      "dormant_unactivated_latent_blocks": 0
+      "dormant_unactivated_latent_blocks": 0,
+      "dormant_high_raw_triggers": 0
     },
     {
       "rule_code": "W_KEYWORD_TOKEN_BOUNDARY",
       "unsafe_divergent_hits": 8,
       "activated_clean_high_blocks": 0,
       "activated_clean_medium_warns": 118,
-      "dormant_unactivated_latent_blocks": 0
+      "dormant_unactivated_latent_blocks": 0,
+      "dormant_high_raw_triggers": 0
     },
     {
-      "rule_code": "W_LUCENE_REGEX_SHORTHAND",
-      "unsafe_divergent_hits": 2,
+      "rule_code": "W_CIDR_LITERAL_ON_KEYWORD",
+      "unsafe_divergent_hits": 3,
       "activated_clean_high_blocks": 0,
       "activated_clean_medium_warns": 0,
-      "dormant_unactivated_latent_blocks": 0
-    },
-    {
-      "rule_code": "W_OPENSEARCH_CASE_REGEX_VS_NORMALIZER",
-      "unsafe_divergent_hits": 2,
-      "activated_clean_high_blocks": 0,
-      "activated_clean_medium_warns": 0,
-      "dormant_unactivated_latent_blocks": 0
-    },
-    {
-      "rule_code": "W_REGEX_DOT_NEWLINE",
-      "unsafe_divergent_hits": 1,
-      "activated_clean_high_blocks": 0,
-      "activated_clean_medium_warns": 3,
-      "dormant_unactivated_latent_blocks": 0
-    },
-    {
-      "rule_code": "W_SPLUNK_IN_MULTI_WILDCARD",
-      "unsafe_divergent_hits": 1,
-      "activated_clean_high_blocks": 0,
-      "activated_clean_medium_warns": 0,
-      "dormant_unactivated_latent_blocks": 0
-    },
-    {
-      "rule_code": "W_SPLUNK_KEYWORD_RAW_REX",
-      "unsafe_divergent_hits": 1,
-      "activated_clean_high_blocks": 0,
-      "activated_clean_medium_warns": 0,
-      "dormant_unactivated_latent_blocks": 0
-    },
-    {
-      "rule_code": "W_SPLUNK_NEGATED_NULL_MATCH",
-      "unsafe_divergent_hits": 1,
-      "activated_clean_high_blocks": 0,
-      "activated_clean_medium_warns": 0,
-      "dormant_unactivated_latent_blocks": 0
+      "dormant_unactivated_latent_blocks": 0,
+      "dormant_high_raw_triggers": 0
     },
     {
       "rule_code": "W_SPLUNK_NULL_PRESENCE",
       "unsafe_divergent_hits": 3,
       "activated_clean_high_blocks": 0,
       "activated_clean_medium_warns": 0,
-      "dormant_unactivated_latent_blocks": 0
+      "dormant_unactivated_latent_blocks": 38,
+      "dormant_high_raw_triggers": 38
     },
     {
-      "rule_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
-      "unsafe_divergent_hits": 446,
-      "activated_clean_high_blocks": 120,
+      "rule_code": "W_SPLUNK_NEGATED_NULL_MATCH",
+      "unsafe_divergent_hits": 1,
+      "activated_clean_high_blocks": 0,
       "activated_clean_medium_warns": 0,
-      "dormant_unactivated_latent_blocks": 291
+      "dormant_unactivated_latent_blocks": 38,
+      "dormant_high_raw_triggers": 38
+    },
+    {
+      "rule_code": "W_LUCENE_REGEX_SHORTHAND",
+      "unsafe_divergent_hits": 1,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 15,
+      "dormant_high_raw_triggers": 15
+    },
+    {
+      "rule_code": "W_OPENSEARCH_CASE_REGEX_VS_NORMALIZER",
+      "unsafe_divergent_hits": 2,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 14,
+      "dormant_high_raw_triggers": 14
+    },
+    {
+      "rule_code": "W_SPLUNK_IN_MULTI_WILDCARD",
+      "unsafe_divergent_hits": 1,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 0,
+      "dormant_high_raw_triggers": 0
+    },
+    {
+      "rule_code": "W_REGEX_DOT_NEWLINE",
+      "unsafe_divergent_hits": 1,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 3,
+      "dormant_unactivated_latent_blocks": 0,
+      "dormant_high_raw_triggers": 0
+    },
+    {
+      "rule_code": "W_SPLUNK_REX_BACKSLASH",
+      "unsafe_divergent_hits": 0,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 10,
+      "dormant_high_raw_triggers": 10
+    },
+    {
+      "rule_code": "W_SPLUNK_KEYWORD_RAW_REX",
+      "unsafe_divergent_hits": 1,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 0,
+      "dormant_high_raw_triggers": 0
+    },
+    {
+      "rule_code": "W_OPENSEARCH_ANALYZER_TOKENIZATION",
+      "unsafe_divergent_hits": 0,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 0,
+      "dormant_high_raw_triggers": 0
+    },
+    {
+      "rule_code": "W_SQLITE_NEGATION_THREE_VALUED",
+      "unsafe_divergent_hits": 0,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 0,
+      "dormant_high_raw_triggers": 0
+    },
+    {
+      "rule_code": "W_ARRAY_NULL_SEMANTICS",
+      "unsafe_divergent_hits": 0,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 0,
+      "dormant_high_raw_triggers": 0
+    },
+    {
+      "rule_code": "W_FIELDREF_UNSUPPORTED",
+      "unsafe_divergent_hits": 0,
+      "activated_clean_high_blocks": 0,
+      "activated_clean_medium_warns": 0,
+      "dormant_unactivated_latent_blocks": 0,
+      "dormant_high_raw_triggers": 0
     }
   ],
   "policy_modes": {
@@ -86,6 +137,10 @@
       "activated_clean_rewritten": 0,
       "activated_clean_warned": 241,
       "activated_clean_total": 3920,
+      "activated_nondiv_risky_total": 192,
+      "activated_nondiv_risky_blocked": 0,
+      "activated_nondiv_risky_rewritten": 0,
+      "activated_nondiv_risky_warned": 101,
       "dormant_latent_blocked": 0,
       "dormant_total": 2534
     },
@@ -96,6 +151,10 @@
       "activated_clean_rewritten": 0,
       "activated_clean_warned": 241,
       "activated_clean_total": 3920,
+      "activated_nondiv_risky_total": 192,
+      "activated_nondiv_risky_blocked": 0,
+      "activated_nondiv_risky_rewritten": 0,
+      "activated_nondiv_risky_warned": 101,
       "dormant_latent_blocked": 0,
       "dormant_total": 2534
     },
@@ -106,6 +165,10 @@
       "activated_clean_rewritten": 120,
       "activated_clean_warned": 121,
       "activated_clean_total": 3920,
+      "activated_nondiv_risky_total": 192,
+      "activated_nondiv_risky_blocked": 79,
+      "activated_nondiv_risky_rewritten": 9,
+      "activated_nondiv_risky_warned": 13,
       "dormant_latent_blocked": 69,
       "dormant_total": 2534
     }

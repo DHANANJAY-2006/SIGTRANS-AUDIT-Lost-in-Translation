@@ -10,6 +10,6 @@
   "duckdb_varchar_ddl": {
     "divergent_real_rules": 1306,
     "exec_errors": 1,
-    "extra_like_case_divergences_beyond_sqlite_text": 865
+    "extra_like_case_divergences_beyond_sqlite_text": 896
   }
 }

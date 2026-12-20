@@ -323,10 +323,29 @@ def compute_e11_ablation(results_dir: Path) -> dict[str, Any]:
         r["rule_key"]: r
         for r in (json.loads(l) for l in (results_dir / "raw_oracle_full.jsonl").read_text().splitlines() if l.strip())
     }
+    all_detector_codes = [
+        "W_SQLITE_EXACT_CASE_SENSITIVE",
+        "W_CIDR_PREFIX_APPROX",
+        "W_KEYWORD_TOKEN_BOUNDARY",
+        "W_CIDR_LITERAL_ON_KEYWORD",
+        "W_SPLUNK_NULL_PRESENCE",
+        "W_SPLUNK_NEGATED_NULL_MATCH",
+        "W_LUCENE_REGEX_SHORTHAND",
+        "W_OPENSEARCH_CASE_REGEX_VS_NORMALIZER",
+        "W_SPLUNK_IN_MULTI_WILDCARD",
+        "W_REGEX_DOT_NEWLINE",
+        "W_SPLUNK_REX_BACKSLASH",
+        "W_SPLUNK_KEYWORD_RAW_REX",
+        "W_OPENSEARCH_ANALYZER_TOKENIZATION",
+        "W_SQLITE_NEGATION_THREE_VALUED",
+        "W_ARRAY_NULL_SEMANTICS",
+        "W_FIELDREF_UNSUPPORTED",
+    ]
     rule_tp: collections.Counter[str] = collections.Counter()
     rule_clean_block_activated: collections.Counter[str] = collections.Counter()
     rule_clean_warn_activated: collections.Counter[str] = collections.Counter()
-    rule_dormant_block: collections.Counter[str] = collections.Counter()
+    rule_dormant_high_raw: collections.Counter[str] = collections.Counter()
+    rule_dormant_block_net: collections.Counter[str] = collections.Counter()
     policy_counts = {
         m: {
             "unsafe_flagged": 0,
@@ -335,6 +354,10 @@ def compute_e11_ablation(results_dir: Path) -> dict[str, Any]:
             "activated_clean_rewritten": 0,
             "activated_clean_warned": 0,
             "activated_clean_total": 0,
+            "activated_nondiv_risky_total": 0,
+            "activated_nondiv_risky_blocked": 0,
+            "activated_nondiv_risky_rewritten": 0,
+            "activated_nondiv_risky_warned": 0,
             "dormant_latent_blocked": 0,
             "dormant_total": 0,
         }
@@ -373,9 +396,20 @@ def compute_e11_ablation(results_dir: Path) -> dict[str, Any]:
                     rule_clean_block_activated[c] += 1
                 for c in (codes_all - codes_high):
                     rule_clean_warn_activated[c] += 1
-            elif is_clean and not is_activated:
+            elif not is_activated:
                 for c in codes_high:
-                    rule_dormant_block[c] += 1
+                    rule_dormant_high_raw[c] += 1
+                if rep_blk.status == "BLOCK":
+                    # Attribute net dormant blocks to unmitigated HIGH detectors on this blocked pair.
+                    rewritten_ids = {rw.rule_id for rw in rep_blk.rewrites if rw.action == "REWRITTEN"}
+                    for c in codes_high:
+                        if c == "W_SQLITE_EXACT_CASE_SENSITIVE" and "R_SQLITE_NOCASE_EQ" in rewritten_ids:
+                            continue
+                        if c == "W_CIDR_PREFIX_APPROX" and "R_CIDR_PREFIX_RANGE" in rewritten_ids:
+                            continue
+                        if c == "W_CIDR_LITERAL_ON_KEYWORD" and "R_OPENSEARCH_CIDR_RANGE" in rewritten_ids:
+                            continue
+                        rule_dormant_block_net[c] += 1
 
             for mode in ("report", "warn", "block"):
                 rep = verify_and_rewrite(sr, eng_label, q, policy_mode=mode)
@@ -391,12 +425,20 @@ def compute_e11_ablation(results_dir: Path) -> dict[str, Any]:
                         policy_counts[mode]["activated_clean_rewritten"] += 1
                     elif rep.status == "WARN":
                         policy_counts[mode]["activated_clean_warned"] += 1
+                elif is_activated and not is_clean:
+                    policy_counts[mode]["activated_nondiv_risky_total"] += 1
+                    if rep.status == "BLOCK":
+                        policy_counts[mode]["activated_nondiv_risky_blocked"] += 1
+                    elif rep.status == "REWRITTEN":
+                        policy_counts[mode]["activated_nondiv_risky_rewritten"] += 1
+                    elif rep.status == "WARN":
+                        policy_counts[mode]["activated_nondiv_risky_warned"] += 1
                 elif not is_activated:
                     policy_counts[mode]["dormant_total"] += 1
                     if rep.status == "BLOCK":
                         policy_counts[mode]["dormant_latent_blocked"] += 1
 
-    all_codes = sorted(set(rule_tp) | set(rule_clean_block_activated) | set(rule_clean_warn_activated) | set(rule_dormant_block))
+    all_codes = list(dict.fromkeys(all_detector_codes + sorted(set(rule_tp) | set(rule_clean_block_activated) | set(rule_clean_warn_activated) | set(rule_dormant_high_raw))))
     out = {
         "per_rule_ablation": [
             {
@@ -404,7 +446,8 @@ def compute_e11_ablation(results_dir: Path) -> dict[str, Any]:
                 "unsafe_divergent_hits": rule_tp[c],
                 "activated_clean_high_blocks": rule_clean_block_activated[c],
                 "activated_clean_medium_warns": rule_clean_warn_activated[c],
-                "dormant_unactivated_latent_blocks": rule_dormant_block[c],
+                "dormant_unactivated_latent_blocks": rule_dormant_block_net[c],
+                "dormant_high_raw_triggers": rule_dormant_high_raw[c],
             }
             for c in all_codes
         ],

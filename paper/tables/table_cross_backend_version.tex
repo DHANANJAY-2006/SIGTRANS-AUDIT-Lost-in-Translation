@@ -8,7 +8,7 @@ Target Backend / Ablation & Version(s) & Verified Empirical Outcome \\
 \midrule
 Elasticsearch Backend & 2.2.1 & 3,152/3,152 (100.0\%) byte-identical Lucene DSL to OpenSearch \texttt{2.1.0}; \texttt{DISC-02} and \texttt{DISC-03} reproduce identically \\
 DuckDB (Typed DDL, SQLite SQL) & 2.0.1 & 1,275/1,484 activated rules diverge (879 beyond SQLite due to case-sensitive \texttt{LIKE}) plus 39 bool-to-INT32 conversion crashes \\
-Zircolite \texttt{TEXT}/\texttt{VARCHAR} Ablation & 2.0.1 & Eliminates all 36 SQLite bool divergences and 39 DuckDB INT32 crashes (0 bool divergences remaining, 1 DuckDB regex error), leaving 410 SQLite \texttt{=} and 1,306 DuckDB \texttt{LIKE}/case divergences intact \\
+Zircolite \texttt{TEXT}/\texttt{VARCHAR} Ablation & 3.54.1 / 2.0.1 & Eliminates all 36 SQLite bool divergences and 39 DuckDB INT32 crashes (0 bool divergences remaining, 1 DuckDB regex error), leaving 410 SQLite \texttt{=} and 1,306 DuckDB \texttt{LIKE}/case divergences (896 beyond SQLite \texttt{TEXT}) intact \\
 SQLite Persistence & \texttt{1.2.4}, \texttt{2.3.0} & \texttt{DISC-01} (binary \texttt{=}) and \texttt{DISC-06} (bool-string) persist identically across legacy v1 and latest PyPI release \\
 OpenSearch Persistence & \texttt{1.0.4}, \texttt{2.1.0}, \texttt{2.2.0} & \texttt{DISC-02} (PCRE \texttt{\textbackslash s}) and \texttt{DISC-03} (\texttt{|cidr}) persist unchanged from legacy v1 through latest PyPI \texttt{2.2.0} \\
 Splunk Persistence & \texttt{2.1.0}, \texttt{3.2.0}, \texttt{3.3.0} & \texttt{DISC-04} (\texttt{NOT NOT *}) and \texttt{DISC-05} (v3 \texttt{| regex \_raw}) persist into latest PyPI \texttt{3.3.0} \\

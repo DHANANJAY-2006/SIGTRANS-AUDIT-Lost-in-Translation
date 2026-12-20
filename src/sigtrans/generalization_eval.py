@@ -175,19 +175,21 @@ def compute_sqlite_text_ddl_ablation(results_dir: Path) -> dict[str, Any]:
         o_set = oracle.get(rkey, set())
         if not q:
             continue
+        sq_text_diverged = False
         # SQLite TEXT run
         try:
             sq_m = {r[0] for r in sq_conn.execute(q).fetchall()}
             if sq_m != o_set:
+                sq_text_diverged = True
                 sq_text_div += 1
-                if re.search(r"\bInitiated='(?:true|false)'", q, re.IGNORECASE) and all(sq_conn.execute(q).fetchall() for _ in [0]):
-                    # Check if bool mismatch vanished on TEXT DDL!
+                if re.search(r"\bInitiated='(?:true|false)'", q, re.IGNORECASE):
                     sq_bool_div += 1
                 elif re.search(r"\b[A-Za-z0-9_]+='[^']*'", q):
                     sq_case_div += 1
                 else:
                     sq_other_div += 1
         except Exception:
+            sq_text_diverged = True
             sq_err += 1
 
         # DuckDB VARCHAR run
@@ -196,7 +198,7 @@ def compute_sqlite_text_ddl_ablation(results_dir: Path) -> dict[str, Any]:
             dm = {r[0] for r in duck_conn.execute(dq).fetchall()}
             if dm != o_set:
                 duck_text_div += 1
-                if o_set == (set(raw_sqlite[rkey]["matched_ids"])) and dm != o_set:
+                if not sq_text_diverged:
                     duck_like_extra += 1
         except Exception:
             duck_err += 1

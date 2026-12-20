@@ -1,0 +1,230 @@
+{
+  "excluded_rules_total": 770,
+  "compiled_pairs_total": 2279,
+  "compile_errors_by_engine": {
+    "sqlite": 22,
+    "opensearch": 5,
+    "splunk": 4
+  },
+  "elapsed_total_ms": 893.83,
+  "per_pair_mean_ms": 0.3922,
+  "status_by_engine": {
+    "sqlite": {
+      "SAFE": 326,
+      "REWRITTEN": 410,
+      "BLOCK": 4,
+      "WARN": 8
+    },
+    "opensearch": {
+      "SAFE": 722,
+      "WARN": 21,
+      "BLOCK": 22
+    },
+    "splunk": {
+      "SAFE": 710,
+      "WARN": 29,
+      "BLOCK": 27
+    }
+  },
+  "detector_counts_by_engine": {
+    "sqlite": {
+      "W_SQLITE_EXACT_CASE_SENSITIVE": 690,
+      "W_FIELDREF_UNSUPPORTED": 4,
+      "W_REGEX_DOT_NEWLINE": 5,
+      "W_CIDR_PREFIX_APPROX": 9
+    },
+    "opensearch": {
+      "W_KEYWORD_TOKEN_BOUNDARY": 21,
+      "W_LUCENE_REGEX_SHORTHAND": 9,
+      "W_OPENSEARCH_CASE_REGEX_VS_NORMALIZER": 11,
+      "W_REGEX_DOT_NEWLINE": 5,
+      "W_CIDR_LITERAL_ON_KEYWORD": 9
+    },
+    "splunk": {
+      "W_KEYWORD_TOKEN_BOUNDARY": 22,
+      "W_SPLUNK_NULL_PRESENCE": 23,
+      "W_REGEX_DOT_NEWLINE": 11,
+      "W_SPLUNK_KEYWORD_RAW_REX": 2,
+      "W_SPLUNK_NEGATED_NULL_MATCH": 14,
+      "W_SPLUNK_REX_BACKSLASH": 4
+    }
+  },
+  "total_flagged_pairs": 521,
+  "all_flagged_verified_hazards": 521,
+  "all_flagged_verified_precision_pct": 100.0,
+  "block_or_rewritten_total": 463,
+  "block_or_rewritten_verified": 463,
+  "block_or_rewritten_precision_pct": 100.0,
+  "warn_only_total": 58,
+  "warn_only_verified": 58,
+  "warn_only_precision_pct": 100.0,
+  "stratified_audit_sample_size": 60,
+  "stratified_audit_verified_hazards": 60,
+  "stratified_audit_precision_pct": 100.0,
+  "stratified_audit_by_engine": {
+    "sqlite": {
+      "checked": 20,
+      "verified": 20
+    },
+    "opensearch": {
+      "checked": 20,
+      "verified": 20
+    },
+    "splunk": {
+      "checked": 20,
+      "verified": 20
+    }
+  },
+  "audit_sample_items": [
+    {
+      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_change_admission_controller.yml",
+      "engine": "sqlite",
+      "status": "REWRITTEN",
+      "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
+      "primary_severity": "HIGH",
+      "field": "verb",
+      "verified_hazard": true,
+      "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
+    },
+    {
+      "rule_key": "rules/identity/okta/okta_password_in_alternateid_field.yml",
+      "engine": "sqlite",
+      "status": "WARN",
+      "primary_code": "W_REGEX_DOT_NEWLINE",
+      "primary_severity": "MEDIUM",
+      "field": "actor.alternateId",
+      "verified_hazard": true,
+      "audit_reason": "dot metacharacter matches/skips newlines depending on engine flags"
+    },
+    {
+      "rule_key": "rules/network/zeek/zeek_rdp_public_listener.yml",
+      "engine": "sqlite",
+      "status": "WARN",
+      "primary_code": "W_CIDR_PREFIX_APPROX",
+      "primary_severity": "MEDIUM",
+      "field": "id.orig_h",
+      "verified_hazard": true,
+      "audit_reason": "pySigma SQLite lowers non-octet /cidr to LIKE prefix or literal ="
+    },
+    {
+      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_cronjob_modification.yml",
+      "engine": "sqlite",
+      "status": "REWRITTEN",
+      "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
+      "primary_severity": "HIGH",
+      "field": "verb",
+      "verified_hazard": true,
+      "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
+    },
+    {
+      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_deployment_deleted.yml",
+      "engine": "sqlite",
+      "status": "REWRITTEN",
+      "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
+      "primary_severity": "HIGH",
+      "field": "verb",
+      "verified_hazard": true,
+      "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
+    },
+    {
+      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_events_deleted.yml",
+      "engine": "sqlite",
+      "status": "REWRITTEN",
+      "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
+      "primary_severity": "HIGH",
+      "field": "verb",
+      "verified_hazard": true,
+      "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
+    },
+    {
+      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_exec_into_container.yml",
+      "engine": "sqlite",
+      "status": "REWRITTEN",
+      "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
+      "primary_severity": "HIGH",
+      "field": "verb",
+      "verified_hazard": true,
+      "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
+    },
+    {
+      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_hostpath_mount.yml",
+      "engine": "sqlite",
+      "status": "REWRITTEN",
+      "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
+      "primary_severity": "HIGH",
+      "field": "verb",
+      "verified_hazard": true,
+      "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
+    },
+    {
+      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_pod_in_system_namespace.yml",
+      "engine": "sqlite",
+      "status": "REWRITTEN",
+      "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
+      "primary_severity": "HIGH",
+      "field": "verb",
+      "verified_hazard": true,
+      "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
+    },
+    {
+      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_privileged_pod_creation.yml",
+      "engine": "sqlite",
+      "status": "REWRITTEN",
+      "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
+      "primary_severity": "HIGH",
+      "field": "verb",
+      "verified_hazard": true,
+      "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
+    },
+    {
+      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_rbac_permisions_listing.yml",
+      "engine": "sqlite",
+      "status": "REWRITTEN",
+      "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
+      "primary_severity": "HIGH",
+      "field": "verb",
+      "verified_hazard": true,
+      "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
+    },
+    {
+      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_rolebinding_modification.yml",
+      "engine": "sqlite",
+      "status": "REWRITTEN",
+      "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
+      "primary_severity": "HIGH",
+      "field": "verb",
+      "verified_hazard": true,
+      "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
+    },
+    {
+      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_secrets_enumeration.yml",
+      "engine": "sqlite",
+      "status": "REWRITTEN",
+      "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
+      "primary_severity": "HIGH",
+      "field": "verb",
+      "verified_hazard": true,
+      "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
+    },
+    {
+      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_secrets_modified_or_deleted.yml",
+      "engine": "sqlite",
+      "status": "REWRITTEN",
+      "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
+      "primary_severity": "HIGH",
+      "field": "verb",
+      "verified_hazard": true,
+      "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
+    },
+    {
+      "rule_key": "rules/application/kubernetes/audit/kubernetes_audit_serviceaccount_creation.yml",
+      "engine": "sqlite",
+      "status": "REWRITTEN",
+      "primary_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
+      "primary_severity": "HIGH",
+      "field": "verb",
+      "verified_hazard": true,
+      "audit_reason": "compiled SQL emits case-sensitive '=' without LOWER()/NOCASE"
+    }
+  ]
+}

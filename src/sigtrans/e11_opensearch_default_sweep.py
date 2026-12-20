@@ -56,6 +56,8 @@ def run_full_default_sweep(results_dir: Path, batch_path: Path) -> dict[str, Any
     fp_eliminated = 0
     err_reduced = 0
     exact_zero_err = 0
+    unchanged_err = 0
+    worsened_err = 0
     exec_errors = 0
     orig_lats: list[float] = []
     rew_lats: list[float] = []
@@ -95,6 +97,10 @@ def run_full_default_sweep(results_dir: Path, batch_path: Path) -> dict[str, Any
             fp_eliminated += 1
         if new_err < old_err:
             err_reduced += 1
+        elif new_err == old_err:
+            unchanged_err += 1
+        else:
+            worsened_err += 1
         if new_err == 0:
             exact_zero_err += 1
         elif len(residual_samples) < 12:
@@ -116,6 +122,9 @@ def run_full_default_sweep(results_dir: Path, batch_path: Path) -> dict[str, Any
         "fn_reduced_rules": fn_reduced,
         "fp_reduced_rules": fp_eliminated,
         "total_error_reduced_rules": err_reduced,
+        "partial_error_reduced_rules": err_reduced - exact_zero_err,
+        "unchanged_error_rules": unchanged_err,
+        "worsened_error_rules": worsened_err,
         "total_error_reduced_pct": round(100.0 * err_reduced / max(1, tested), 2),
         "exact_zero_error_rules": exact_zero_err,
         "exact_zero_error_pct": round(100.0 * exact_zero_err / max(1, tested), 2),
