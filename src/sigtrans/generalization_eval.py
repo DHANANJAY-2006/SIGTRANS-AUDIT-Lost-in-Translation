@@ -413,7 +413,7 @@ def compute_oracle_mutation_summary(results_dir: Path, sigma_root: Path) -> dict
             break
 
     out = {
-        "conformance_unit_checks": 63,
+        "conformance_unit_checks": 65,
         "hypothesis_property_1_examples": 80,
         "hypothesis_property_2_examples": 40,
         "systematic_ast_mutations": {

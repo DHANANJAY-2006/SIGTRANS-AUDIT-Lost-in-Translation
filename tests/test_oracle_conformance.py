@@ -387,3 +387,12 @@ def test_mutation_sensitivity():
     # Mutate modifier: endswith -> startswith
     mut_rule_2 = _rule("  sel:\n    Image|startswith: '\\\\powershell.exe'\n  condition: sel")
     assert ORACLE.evaluate_yaml(mut_rule_2, base_event).matched is False
+
+
+def test_keyword_scan_ignores_harness_metadata():
+    """Unfielded keyword patterns must not match non-payload event_id or event_ts."""
+    rule_yml = _rule("  keywords:\n    - ':'\n  condition: keywords")
+    ev = {"event_id": "ev:01", "event_ts": "2026-12-15T12:00:00Z", "CommandLine": "rsync foo bar"}
+    assert ORACLE.evaluate_yaml(rule_yml, ev).matched is False
+    ev_with_colon = {"event_id": "ev_02", "event_ts": "2026-12-15T12:00:00Z", "CommandLine": "rsync host:file"}
+    assert ORACLE.evaluate_yaml(rule_yml, ev_with_colon).matched is True

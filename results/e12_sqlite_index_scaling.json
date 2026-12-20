@@ -1,5 +1,5 @@
 {
-  "n_reps": 15,
+  "n_reps": 30,
   "sqlite_version": "3.54.1",
   "scaling_rows": [
     {
@@ -11,15 +11,38 @@
       "plan_lower_unindexed": "SCAN logs",
       "plan_lower_expr_indexed": "SEARCH logs USING INDEX idx_image_lower (<expr>=?)",
       "plan_nocase_indexed": "SEARCH logs USING INDEX idx_image_nocase (Image=?)",
-      "btree_eq_median_ms": 0.009,
-      "btree_eq_p95_ms": 0.019,
-      "lower_unindexed_median_ms": 0.562,
-      "lower_unindexed_p95_ms": 0.624,
+      "cold_btree_eq_ms": 0.063,
+      "cold_lower_expr_ms": 0.024,
+      "cold_nocase_ms": 0.017,
+      "btree_eq_median_ms": 0.007,
+      "btree_eq_iqr_ms": 0.0,
+      "btree_eq_ci95_ms": [
+        0.0066,
+        0.0067
+      ],
+      "btree_eq_p95_ms": 0.007,
+      "lower_unindexed_median_ms": 0.529,
+      "lower_unindexed_iqr_ms": 0.034,
+      "lower_unindexed_ci95_ms": [
+        0.5197,
+        0.5439
+      ],
+      "lower_unindexed_p95_ms": 0.565,
       "lower_expr_indexed_median_ms": 0.008,
-      "lower_expr_indexed_p95_ms": 0.009,
+      "lower_expr_indexed_iqr_ms": 0.0,
+      "lower_expr_indexed_ci95_ms": [
+        0.0078,
+        0.0079
+      ],
+      "lower_expr_indexed_p95_ms": 0.008,
       "nocase_indexed_median_ms": 0.008,
+      "nocase_indexed_iqr_ms": 0.0,
+      "nocase_indexed_ci95_ms": [
+        0.0079,
+        0.008
+      ],
       "nocase_indexed_p95_ms": 0.008,
-      "expr_index_build_ms": 2.08
+      "expr_index_build_ms": 2.21
     },
     {
       "rows": 50000,
@@ -30,15 +53,38 @@
       "plan_lower_unindexed": "SCAN logs",
       "plan_lower_expr_indexed": "SEARCH logs USING INDEX idx_image_lower (<expr>=?)",
       "plan_nocase_indexed": "SEARCH logs USING INDEX idx_image_nocase (Image=?)",
-      "btree_eq_median_ms": 0.047,
-      "btree_eq_p95_ms": 0.092,
-      "lower_unindexed_median_ms": 6.146,
-      "lower_unindexed_p95_ms": 8.921,
+      "cold_btree_eq_ms": 0.111,
+      "cold_lower_expr_ms": 0.076,
+      "cold_nocase_ms": 0.041,
+      "btree_eq_median_ms": 0.016,
+      "btree_eq_iqr_ms": 0.0,
+      "btree_eq_ci95_ms": [
+        0.0158,
+        0.016
+      ],
+      "btree_eq_p95_ms": 0.017,
+      "lower_unindexed_median_ms": 5.78,
+      "lower_unindexed_iqr_ms": 0.669,
+      "lower_unindexed_ci95_ms": [
+        5.5784,
+        6.112
+      ],
+      "lower_unindexed_p95_ms": 6.599,
       "lower_expr_indexed_median_ms": 0.026,
+      "lower_expr_indexed_iqr_ms": 0.001,
+      "lower_expr_indexed_ci95_ms": [
+        0.0255,
+        0.0261
+      ],
       "lower_expr_indexed_p95_ms": 0.027,
       "nocase_indexed_median_ms": 0.027,
+      "nocase_indexed_iqr_ms": 0.001,
+      "nocase_indexed_ci95_ms": [
+        0.0268,
+        0.0271
+      ],
       "nocase_indexed_p95_ms": 0.028,
-      "expr_index_build_ms": 33.22
+      "expr_index_build_ms": 22.22
     },
     {
       "rows": 100000,
@@ -49,15 +95,38 @@
       "plan_lower_unindexed": "SCAN logs",
       "plan_lower_expr_indexed": "SEARCH logs USING INDEX idx_image_lower (<expr>=?)",
       "plan_nocase_indexed": "SEARCH logs USING INDEX idx_image_nocase (Image=?)",
-      "btree_eq_median_ms": 0.106,
-      "btree_eq_p95_ms": 0.162,
-      "lower_unindexed_median_ms": 12.022,
-      "lower_unindexed_p95_ms": 12.421,
-      "lower_expr_indexed_median_ms": 0.048,
-      "lower_expr_indexed_p95_ms": 0.05,
-      "nocase_indexed_median_ms": 0.05,
-      "nocase_indexed_p95_ms": 0.053,
-      "expr_index_build_ms": 46.14
+      "cold_btree_eq_ms": 0.148,
+      "cold_lower_expr_ms": 0.124,
+      "cold_nocase_ms": 0.061,
+      "btree_eq_median_ms": 0.026,
+      "btree_eq_iqr_ms": 0.0,
+      "btree_eq_ci95_ms": [
+        0.0257,
+        0.0258
+      ],
+      "btree_eq_p95_ms": 0.028,
+      "lower_unindexed_median_ms": 11.548,
+      "lower_unindexed_iqr_ms": 0.342,
+      "lower_unindexed_ci95_ms": [
+        11.4197,
+        11.6782
+      ],
+      "lower_unindexed_p95_ms": 12.016,
+      "lower_expr_indexed_median_ms": 0.046,
+      "lower_expr_indexed_iqr_ms": 0.0,
+      "lower_expr_indexed_ci95_ms": [
+        0.0456,
+        0.0457
+      ],
+      "lower_expr_indexed_p95_ms": 0.046,
+      "nocase_indexed_median_ms": 0.048,
+      "nocase_indexed_iqr_ms": 0.0,
+      "nocase_indexed_ci95_ms": [
+        0.0478,
+        0.0479
+      ],
+      "nocase_indexed_p95_ms": 0.048,
+      "expr_index_build_ms": 43.47
     },
     {
       "rows": 250000,
@@ -68,15 +137,38 @@
       "plan_lower_unindexed": "SCAN logs",
       "plan_lower_expr_indexed": "SEARCH logs USING INDEX idx_image_lower (<expr>=?)",
       "plan_nocase_indexed": "SEARCH logs USING INDEX idx_image_nocase (Image=?)",
-      "btree_eq_median_ms": 0.229,
-      "btree_eq_p95_ms": 0.323,
-      "lower_unindexed_median_ms": 30.659,
-      "lower_unindexed_p95_ms": 31.706,
-      "lower_expr_indexed_median_ms": 0.121,
-      "lower_expr_indexed_p95_ms": 0.128,
-      "nocase_indexed_median_ms": 0.126,
-      "nocase_indexed_p95_ms": 0.131,
-      "expr_index_build_ms": 106.37
+      "cold_btree_eq_ms": 0.292,
+      "cold_lower_expr_ms": 0.291,
+      "cold_nocase_ms": 0.139,
+      "btree_eq_median_ms": 0.059,
+      "btree_eq_iqr_ms": 0.0,
+      "btree_eq_ci95_ms": [
+        0.0594,
+        0.0595
+      ],
+      "btree_eq_p95_ms": 0.062,
+      "lower_unindexed_median_ms": 28.716,
+      "lower_unindexed_iqr_ms": 0.223,
+      "lower_unindexed_ci95_ms": [
+        28.6611,
+        28.7774
+      ],
+      "lower_unindexed_p95_ms": 29.334,
+      "lower_expr_indexed_median_ms": 0.112,
+      "lower_expr_indexed_iqr_ms": 0.002,
+      "lower_expr_indexed_ci95_ms": [
+        0.112,
+        0.1123
+      ],
+      "lower_expr_indexed_p95_ms": 0.12,
+      "nocase_indexed_median_ms": 0.118,
+      "nocase_indexed_iqr_ms": 0.001,
+      "nocase_indexed_ci95_ms": [
+        0.1174,
+        0.1177
+      ],
+      "nocase_indexed_p95_ms": 0.122,
+      "expr_index_build_ms": 101.53
     }
   ]
 }

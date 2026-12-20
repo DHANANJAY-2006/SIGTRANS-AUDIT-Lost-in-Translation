@@ -1,46 +1,70 @@
 {
   "index_storage_2925_events": {
     "sigtrans_ci_v1": {
-      "docs_count": 2925,
-      "store_bytes": 334982
+      "docs_count": 6957,
+      "store_bytes": 665344
     },
     "sigtrans_strict_v1": {
-      "docs_count": 2925,
-      "store_bytes": 371830
+      "docs_count": 6957,
+      "store_bytes": 673293
     },
     "sigtrans_default_v1": {
-      "docs_count": 2925,
-      "store_bytes": 491819
+      "docs_count": 6957,
+      "store_bytes": 969219
     }
   },
   "opensearch_scaling": [
     {
       "event_count": 100,
-      "store_bytes": 36503,
-      "cold_median_ms": 6.724,
-      "warm_median_ms": 6.925,
-      "warm_p95_ms": 925.381
+      "store_bytes": 36651,
+      "n_warm_reps": 30,
+      "cold_median_ms": 11.868,
+      "warm_median_ms": 10.48,
+      "warm_iqr_ms": 385.792,
+      "warm_median_ci95_ms": [
+        8.1389,
+        12.2332
+      ],
+      "warm_p95_ms": 2111.672
     },
     {
       "event_count": 500,
-      "store_bytes": 68680,
-      "cold_median_ms": 104.272,
-      "warm_median_ms": 100.636,
-      "warm_p95_ms": 543.619
+      "store_bytes": 69237,
+      "n_warm_reps": 30,
+      "cold_median_ms": 11.627,
+      "warm_median_ms": 11.004,
+      "warm_iqr_ms": 386.795,
+      "warm_median_ci95_ms": [
+        8.3492,
+        12.4465
+      ],
+      "warm_p95_ms": 2107.518
     },
     {
       "event_count": 1000,
-      "store_bytes": 121729,
-      "cold_median_ms": 6.751,
-      "warm_median_ms": 7.433,
-      "warm_p95_ms": 925.938
+      "store_bytes": 110565,
+      "n_warm_reps": 30,
+      "cold_median_ms": 11.95,
+      "warm_median_ms": 10.917,
+      "warm_iqr_ms": 384.202,
+      "warm_median_ci95_ms": [
+        7.8751,
+        11.8865
+      ],
+      "warm_p95_ms": 2118.911
     },
     {
-      "event_count": 2925,
-      "store_bytes": 334982,
-      "cold_median_ms": 8.054,
-      "warm_median_ms": 7.525,
-      "warm_p95_ms": 928.474
+      "event_count": 6957,
+      "store_bytes": 665344,
+      "n_warm_reps": 30,
+      "cold_median_ms": 11.037,
+      "warm_median_ms": 13.816,
+      "warm_iqr_ms": 385.498,
+      "warm_median_ci95_ms": [
+        9.843,
+        15.6066
+      ],
+      "warm_p95_ms": 2122.246
     }
   ]
 }

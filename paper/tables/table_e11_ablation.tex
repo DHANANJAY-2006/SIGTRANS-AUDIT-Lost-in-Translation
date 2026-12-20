@@ -1,30 +1,30 @@
 \begin{table}[t]
-\centering\scriptsize\setlength{\tabcolsep}{2.8pt}\renewcommand{\arraystretch}{1.12}
-\caption{Per-Detector Ablation Across All 16 Detectors Over 463 Unsafe Pairs, 3,920 Construct-Clean Activated Pairs, and 2,534 Dormant Pairs (192 Non-Divergent Risky Activated Pairs Tracked Separately).}
+\centering\scriptsize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.14}
+\caption{Per-Detector Ablation Across All 16 Detectors Over 674 Unsafe Pairs, 5,356 Construct-Clean Activated Pairs, and 864 Dormant Pairs (215 Non-Divergent Risky Activated Pairs Tracked Separately: 66 Preventive Blocks).}
 \label{tab:e11_ablation}
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xrrrr@{}}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xrrrrr@{}}
 \toprule
-ID & Detector Hazard & Unsafe & High(Cl.) & Warn/Rew & Dormant Blk \\
+ID & Detector Hazard & Unsafe & Cl.\ Blk & Cl.\ Rew & Cl.\ Warn & Dorm.\ Blk \\
 \midrule
-\texttt{D01} & SQLite binary \texttt{=} without \texttt{LOWER()} & 446 & 120 & 0 & 0 (334 rw) \\
-\texttt{D04} & SQLite non-octet \texttt{|cidr} prefix \texttt{LIKE} & 10 & 0 & 0 & 0 \\
-\texttt{D14} & Unfielded keyword tokenizer boundary & 8 & 0 & 118 & 0 \\
-\texttt{D09} & Splunk \texttt{NOT Field=*} on JSON \texttt{null} & 3 & 0 & 0 & 38 \\
-\texttt{D03} & OpenSearch \texttt{|cidr} on \texttt{keyword} field & 3 & 0 & 0 & 0 \\
-\texttt{D06} & OpenSearch CS \texttt{|re} vs.\ lowercase norm. & 2 & 0 & 0 & 14 \\
-\texttt{D10} & Splunk \texttt{NOT NOT Field=*} on JSON \texttt{null} & 1 & 0 & 0 & 38 \\
-\texttt{D05} & OpenSearch Lucene PCRE shorthand & 1 & 0 & 0 & 15 \\
-\texttt{D08} & Unflagged \texttt{.*} newline dialect gap & 1 & 0 & 3 & 0 \\
-\texttt{D11} & Splunk escaped keyword \texttt{\_raw} regex & 1 & 0 & 0 & 0 \\
-\texttt{D13} & Splunk \texttt{IN} major-breaker wildcard & 1 & 0 & 0 & 0 \\
-\texttt{D12} & Splunk \texttt{| rex}/\texttt{| regex} backslash escape & 0 & 0 & 0 & 10 \\
-\texttt{D02} & SQLite unguarded \texttt{NOT} over \texttt{NULL} & 0 & 0 & 0 & 0 \\
-\texttt{D07} & OpenSearch default \texttt{text} without \texttt{.keyword} & 0 & 0 & 0 & 0 \\
-\texttt{D15} & Array \texttt{null} element state conflation & 0 & 0 & 0 & 0 \\
-\texttt{D16} & Cross-field \texttt{|fieldref} unsupported & 0 & 0 & 0 & 0 \\
+\texttt{D01} & SQLite binary \texttt{=} without \texttt{LOWER()} & 641 & 0 & 127 & 5 & 0$^{\dagger}$ \\
+\texttt{D14} & Unfielded keyword tokenizer boundary & 14 & 0 & 0 & 121 & 0 \\
+\texttt{D08} & Unflagged \texttt{.*} newline dialect gap & 10 & 0 & 0 & 5 & 0 \\
+\texttt{D04} & SQLite non-octet \texttt{|cidr} prefix \texttt{LIKE} & 10 & 0 & 0 & 0 & 0 \\
+\texttt{D03} & OpenSearch \texttt{|cidr} on \texttt{keyword} field & 3 & 0 & 0 & 0 & 0 \\
+\texttt{D05} & OpenSearch Lucene PCRE shorthand & 2 & 0 & 0 & 0 & 10 \\
+\texttt{D06} & OpenSearch CS \texttt{|re} vs.\ lowercase norm. & 2 & 0 & 0 & 0 & 10 \\
+\texttt{D09} & Splunk \texttt{NOT Field=*} on JSON \texttt{null} & 2 & 0 & 0 & 0 & 0 \\
+\texttt{D10} & Splunk \texttt{NOT NOT Field=*} on JSON \texttt{null} & 1 & 0 & 0 & 0 & 0$^{\ddagger}$ \\
+\texttt{D11} & Splunk escaped keyword \texttt{\_raw} regex & 1 & 0 & 0 & 0 & 0 \\
+\texttt{D13} & Splunk \texttt{IN} major-breaker wildcard & 1 & 0 & 0 & 0 & 0 \\
+\texttt{D12} & Splunk \texttt{| rex}/\texttt{| regex} backslash escape & 0 & 0 & 0 & 0 & 8 \\
+\texttt{D02} & SQLite unguarded \texttt{NOT} over \texttt{NULL} & 0 & 0 & 0 & 0 & 0 \\
+\texttt{D07} & OpenSearch default \texttt{text} without \texttt{.keyword} & 0 & 0 & 0 & 0 & 0 \\
+\texttt{D15} & Array \texttt{null} element state conflation & 0 & 0 & 0 & 0 & 0 \\
+\texttt{D16} & Cross-field \texttt{|fieldref} unsupported & 0 & 0 & 0 & 0 & 0 \\
 \midrule
-\multicolumn{2}{@{}l}{Combined (\texttt{block}/\texttt{warn})} & 463/463 & 0/0 blk & 120rw+121w / 241w & 69/0 blk \\
+\multicolumn{2}{@{}l}{Combined (\texttt{block} / \texttt{warn})} & 674/674 & 0/0 & 127/0 & 131/258 & 23/0 \\
 \bottomrule
-\multicolumn{6}{@{}p{\textwidth}@{}}{\scriptsize \textit{Note:} IDs \texttt{D01}--\texttt{D16} map 1-to-1 to full symbols in Appendix Table~\ref{tab:app_detectors}. \textit{Unsafe} counts sum above 463 due to multi-detector co-occurrence on the same failing rule (e.g., all 36 boolean-literal rules and 10 SQLite CIDR rules also carry exact \texttt{=} predicates). In \texttt{block} mode, all 120 activated \texttt{D01} triggers and all 334 dormant \texttt{D01} triggers transition to \texttt{REWRITTEN} (0 blocked), leaving 69 unique blocked dormant pairs across unmitigated HIGH detectors (\texttt{D05}, \texttt{D06}, \texttt{D09}, \texttt{D10}, \texttt{D12}).} \\
+\multicolumn{7}{@{}p{\textwidth}@{}}{\scriptsize \textit{Note:} IDs \texttt{D01}--\texttt{D16} map 1-to-1 to Appendix Table~\ref{tab:app_detectors}. \textit{Unsafe} counts sum above 674 due to multi-detector co-occurrence on the same failing rule. In \texttt{block} mode, all 127 construct-clean \texttt{D01} triggers, all 131 dormant \texttt{D01} triggers ($\dagger$), and all 37 dormant \texttt{D10} triggers ($\ddagger$) transition to \texttt{REWRITTEN} (0 blocked), leaving 23 unique blocked dormant pairs across unmitigated/refused HIGH detectors (\texttt{D05}, \texttt{D06}, \texttt{D12}).} \\
 \end{tabularx}
 \end{table}

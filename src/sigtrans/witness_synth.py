@@ -171,6 +171,62 @@ def _synth_value(expected: Any, field_name: str, schema_spec: dict[str, Any], va
     return "sample"
 
 
+def _strip_outer_wildcards(s: SigmaString, *, case_flip: bool = False, newline: bool = False) -> tuple[bool, bool, str]:
+    """Return (has_leading_wild, has_trailing_wild, core_concrete_text) for a SigmaString."""
+    items = list(s.s)
+    lead = bool(items and items[0] == SpecialChars.WILDCARD_MULTI)
+    trail = bool(items and items[-1] == SpecialChars.WILDCARD_MULTI)
+    core_items = items[1:] if lead else items
+    if trail and core_items:
+        core_items = core_items[:-1]
+    parts: list[str] = []
+    for item in core_items:
+        if item == SpecialChars.WILDCARD_MULTI:
+            parts.append("line1\nline2_" if newline else "arg_")
+        elif item == SpecialChars.WILDCARD_SINGLE:
+            parts.append("x")
+        elif isinstance(item, str):
+            parts.append(item.swapcase() if case_flip else item)
+    return lead, trail, "".join(parts)
+
+
+def _merge_field_strings(
+    existing: str,
+    expected: SigmaString,
+    field_name: str,
+    *,
+    case_flip: bool = False,
+    newline: bool = False,
+) -> str:
+    """Combine multiple conjunctive SigmaString constraints on the same string field."""
+    lead, trail, core = _strip_outer_wildcards(expected, case_flip=case_flip, newline=newline)
+    if not core:
+        return existing
+    if core.casefold() in existing.casefold():
+        return existing
+    if not lead and trail:
+        # startswith constraint: prepend cleanly
+        sep = "" if (core.endswith(("\\", "/")) or existing.startswith(("\\", "/"))) else " "
+        return f"{core}{sep}{existing}"
+    if lead and not trail:
+        # endswith constraint: append cleanly
+        sep = "" if (existing.endswith(("\\", "/")) or core.startswith(("\\", "/"))) else " "
+        return f"{existing}{sep}{core}"
+    if lead and trail:
+        # contains constraint: insert inside existing string so outer prefix/suffix remain intact
+        if "\\" in existing:
+            head, tail = existing.rsplit("\\", 1)
+            return f"{head}\\{core}_{tail}"
+        if "/" in existing:
+            head, tail = existing.rsplit("/", 1)
+            return f"{head}/{core}_{tail}"
+        if "." in existing and " " not in existing:
+            head, tail = existing.rsplit(".", 1)
+            return f"{head}_{core}.{tail}"
+        return f"{existing} {core}"
+    return existing
+
+
 def _collect_assignments(
     node: Any,
     schema_fields: dict[str, Any],
@@ -180,7 +236,18 @@ def _collect_assignments(
     in_neg: bool = False,
 ) -> None:
     if isinstance(node, ConditionAND):
-        for a in node.args:
+        # Process exact/startswith/endswith constraints first, then contains so prefixes/suffixes stay anchored
+        def _sort_key(a: Any) -> int:
+            if isinstance(a, ConditionFieldEqualsValueExpression) and isinstance(a.value, SigmaString):
+                s = a.value.s
+                if s and s[0] != SpecialChars.WILDCARD_MULTI:
+                    return 0
+                if s and s[-1] != SpecialChars.WILDCARD_MULTI:
+                    return 1
+                return 2
+            return 3
+
+        for a in sorted(node.args, key=_sort_key):
             _collect_assignments(a, schema_fields, ev, neg_fields, variant, in_neg)
     elif isinstance(node, ConditionOR):
         if node.args:
@@ -206,6 +273,19 @@ def _collect_assignments(
             ev.pop(node.field, None)
         elif node.field not in ev:
             ev[node.field] = val
+        elif (
+            isinstance(ev[node.field], str)
+            and isinstance(val, str)
+            and isinstance(node.value, SigmaString)
+            and not isinstance(node.value, SigmaCasedString)
+        ):
+            ev[node.field] = _merge_field_strings(
+                ev[node.field],
+                node.value,
+                node.field,
+                case_flip=(variant == 1),
+                newline=(variant == 2),
+            )
     elif isinstance(node, ConditionValueExpression):
         if not in_neg and isinstance(node.value, SigmaString):
             txt = _synth_string(node.value, "CommandLine")

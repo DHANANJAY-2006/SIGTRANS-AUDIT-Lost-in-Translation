@@ -2,72 +2,76 @@
   "opensearch": {
     "docker_stats": {
       "container": "sigtrans_opensearch",
-      "cpu_pct": "5.21%",
-      "mem_usage": "1.502GiB / 2.5GiB",
-      "mem_pct": "60.08%"
+      "cpu_pct": "1.40%",
+      "mem_usage": "1.573GiB / 2.5GiB",
+      "mem_pct": "62.93%"
     },
-    "refresh_false_1000_bulk_ack_ms": 145.53,
+    "refresh_false_1000_bulk_ack_ms": 31.12,
     "refresh_false_immediate_visible_count": 0,
-    "refresh_false_until_visible_ms": 1052.33,
-    "refresh_wait_for_2925_events_ms": 6289.68,
-    "observed_full_count": 2925
+    "refresh_false_until_visible_ms": 1046.22,
+    "refresh_wait_for_2925_events_ms": 14389.21,
+    "observed_full_count": 6957
   },
   "splunk": {
     "docker_stats": {
       "container": "sigtrans_splunk",
-      "cpu_pct": "82.91%",
-      "mem_usage": "1.947GiB / 3.5GiB",
-      "mem_pct": "55.62%"
+      "cpu_pct": "15.20%",
+      "mem_usage": "1.678GiB / 3.5GiB",
+      "mem_pct": "47.95%"
     },
     "n_queries": 8,
     "splunk_volume_scaling_and_lag": [
       {
         "event_count": 100,
         "observed_count": 100,
-        "ingest_lag_seconds": 1.736,
-        "cold_median_ms": 104.32,
-        "warm_median_ms": 94.23,
+        "ingest_lag_seconds": 1.891,
+        "cold_median_ms": 103.1,
+        "warm_median_ms": 92.73,
+        "warm_iqr_ms": 9.73,
         "warm_median_ci95_ms": [
-          90.9638,
-          96.8375
+          89.1181,
+          93.7563
         ],
-        "warm_p95_ms": 109.86
+        "warm_p95_ms": 106.92
       },
       {
         "event_count": 500,
         "observed_count": 500,
-        "ingest_lag_seconds": 1.749,
-        "cold_median_ms": 110.52,
-        "warm_median_ms": 96.07,
+        "ingest_lag_seconds": 1.738,
+        "cold_median_ms": 107.54,
+        "warm_median_ms": 91.14,
+        "warm_iqr_ms": 7.57,
         "warm_median_ci95_ms": [
-          93.711,
-          97.5655
+          90.6975,
+          93.8824
         ],
-        "warm_p95_ms": 105.67
+        "warm_p95_ms": 109.24
       },
       {
         "event_count": 1000,
         "observed_count": 1000,
-        "ingest_lag_seconds": 1.689,
-        "cold_median_ms": 103.91,
-        "warm_median_ms": 95.49,
+        "ingest_lag_seconds": 1.685,
+        "cold_median_ms": 122.17,
+        "warm_median_ms": 94.56,
+        "warm_iqr_ms": 10.05,
         "warm_median_ci95_ms": [
-          94.0533,
-          96.7622
+          89.8605,
+          95.5516
         ],
-        "warm_p95_ms": 107.7
+        "warm_p95_ms": 108.04
       },
       {
-        "event_count": 2925,
-        "observed_count": 2925,
-        "ingest_lag_seconds": 1.682,
-        "cold_median_ms": 98.6,
-        "warm_median_ms": 93.74,
+        "event_count": 6957,
+        "observed_count": 6957,
+        "ingest_lag_seconds": 1.737,
+        "cold_median_ms": 113.57,
+        "warm_median_ms": 97.06,
+        "warm_iqr_ms": 17.15,
         "warm_median_ci95_ms": [
-          91.6076,
-          94.965
+          94.9241,
+          98.8908
         ],
-        "warm_p95_ms": 102.5
+        "warm_p95_ms": 113.07
       }
     ]
   }

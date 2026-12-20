@@ -96,7 +96,7 @@ def evaluate_defense(
             else:
                 if oracle.get(rkey, {}).get("matched_ids"):
                     non_div_checked += 1
-                    if rep.status in ("BLOCK", "REWRITTEN"):
+                    if rep.status == "BLOCK":
                         latent_unsafe_flagged += 1
                     if is_clean_construct_rule:
                         safe_checked += 1
@@ -142,6 +142,8 @@ def evaluate_defense(
 
     sq_eng.close()
 
+    from sigtrans.e12_benchmarks import bootstrap_ci_median
+
     verify_sorted = sorted(verify_latencies_ms)
     orig_sorted = sorted(sqlite_orig_lat)
     rew_sorted = sorted(sqlite_rew_lat)
@@ -165,11 +167,17 @@ def evaluate_defense(
         },
         "latency_benchmarks_ms": {
             "ci_verify_median_ms": round(statistics.median(verify_sorted), 4) if verify_sorted else 0.0,
+            "ci_verify_iqr_ms": round(percentile(verify_sorted, 75) - percentile(verify_sorted, 25), 4) if verify_sorted else 0.0,
+            "ci_verify_median_ci95_ms": bootstrap_ci_median(verify_latencies_ms),
             "ci_verify_p95_ms": round(percentile(verify_sorted, 95), 4),
             "ci_verify_p99_ms": round(percentile(verify_sorted, 99), 4),
             "sqlite_orig_median_ms": round(statistics.median(orig_sorted), 4) if orig_sorted else 0.0,
+            "sqlite_orig_iqr_ms": round(percentile(orig_sorted, 75) - percentile(orig_sorted, 25), 4) if orig_sorted else 0.0,
+            "sqlite_orig_median_ci95_ms": bootstrap_ci_median(sqlite_orig_lat),
             "sqlite_orig_p95_ms": round(percentile(orig_sorted, 95), 4),
             "sqlite_rew_median_ms": round(statistics.median(rew_sorted), 4) if rew_sorted else 0.0,
+            "sqlite_rew_iqr_ms": round(percentile(rew_sorted, 75) - percentile(rew_sorted, 25), 4) if rew_sorted else 0.0,
+            "sqlite_rew_median_ci95_ms": bootstrap_ci_median(sqlite_rew_lat),
             "sqlite_rew_p95_ms": round(percentile(rew_sorted, 95), 4),
         },
     }

@@ -1,97 +1,137 @@
 {
-  "hardware_note": "Apple M1 arm64, darwin, 8GB unified RAM; max_rss_kb=183904.0 (179.59 MiB)",
-  "runner_max_rss_kb": 183904.0,
-  "runner_max_rss_mb": 179.59,
+  "hardware_note": "Apple M1 arm64, darwin, 8GB unified RAM; max_rss_kb=176544.0 (172.41 MiB)",
+  "runner_max_rss_kb": 176544.0,
+  "runner_max_rss_mb": 172.41,
   "compile_and_verify_benchmarks": {
     "opensearch": {
       "n_rules": 2387,
-      "compile_median_ms": 0.1601,
-      "compile_p95_ms": 0.6703,
+      "compile_median_ms": 0.1648,
+      "compile_p95_ms": 0.6835,
       "compile_median_95ci_ms": [
-        0.1544,
-        0.1664
+        0.1593,
+        0.1693
       ],
-      "verify_median_ms": 0.0506,
+      "verify_median_ms": 0.0521,
       "verify_median_95ci_ms": [
-        0.0487,
-        0.0518
+        0.0507,
+        0.0537
       ],
-      "verify_p95_ms": 0.173,
-      "verify_p99_ms": 0.3716
+      "verify_p95_ms": 0.1771,
+      "verify_p99_ms": 0.3799
     },
     "splunk": {
       "n_rules": 2393,
-      "compile_median_ms": 0.1501,
-      "compile_p95_ms": 0.687,
+      "compile_median_ms": 0.1551,
+      "compile_p95_ms": 0.7092,
       "compile_median_95ci_ms": [
-        0.1453,
-        0.1558
+        0.1496,
+        0.1612
       ],
-      "verify_median_ms": 0.0525,
+      "verify_median_ms": 0.0657,
       "verify_median_95ci_ms": [
-        0.0508,
-        0.0539
+        0.0639,
+        0.0682
       ],
-      "verify_p95_ms": 0.1813,
-      "verify_p99_ms": 0.3643
+      "verify_p95_ms": 0.3191,
+      "verify_p99_ms": 1.0472
     },
     "sqlite": {
       "n_rules": 2329,
-      "compile_median_ms": 0.1767,
-      "compile_p95_ms": 0.8108,
+      "compile_median_ms": 0.1803,
+      "compile_p95_ms": 0.8413,
       "compile_median_95ci_ms": [
-        0.1712,
-        0.1822
+        0.175,
+        0.1873
       ],
-      "verify_median_ms": 0.0562,
+      "verify_median_ms": 0.0652,
       "verify_median_95ci_ms": [
-        0.054,
-        0.0577
+        0.0637,
+        0.0672
       ],
-      "verify_p95_ms": 0.2242,
-      "verify_p99_ms": 0.6776
+      "verify_p95_ms": 0.2847,
+      "verify_p99_ms": 0.8236
     }
   },
   "sqlite_volume_scaling_and_cache": [
     {
       "event_count": 100,
       "sqlite_db_bytes": 61440,
-      "cold_orig_median_ms": 0.0535,
-      "warm_orig_median_ms": 0.0145,
-      "warm_orig_p95_ms": 0.0155,
-      "cold_rew_median_ms": 0.0544,
-      "warm_rew_median_ms": 0.0158,
-      "warm_rew_p95_ms": 0.0203
+      "cold_orig_median_ms": 0.0507,
+      "warm_orig_median_ms": 0.0154,
+      "warm_orig_iqr_ms": 0.0015,
+      "warm_orig_ci95_ms": [
+        0.0143,
+        0.0158
+      ],
+      "warm_orig_p95_ms": 0.0163,
+      "cold_rew_median_ms": 0.0584,
+      "warm_rew_median_ms": 0.0165,
+      "warm_rew_iqr_ms": 0.0053,
+      "warm_rew_ci95_ms": [
+        0.0156,
+        0.021
+      ],
+      "warm_rew_p95_ms": 0.0212
     },
     {
       "event_count": 500,
-      "sqlite_db_bytes": 180224,
-      "cold_orig_median_ms": 0.0754,
-      "warm_orig_median_ms": 0.0411,
-      "warm_orig_p95_ms": 0.0491,
-      "cold_rew_median_ms": 0.0827,
-      "warm_rew_median_ms": 0.0517,
-      "warm_rew_p95_ms": 0.0831
+      "sqlite_db_bytes": 184320,
+      "cold_orig_median_ms": 0.0812,
+      "warm_orig_median_ms": 0.047,
+      "warm_orig_iqr_ms": 0.0078,
+      "warm_orig_ci95_ms": [
+        0.0463,
+        0.0542
+      ],
+      "warm_orig_p95_ms": 0.0548,
+      "cold_rew_median_ms": 0.0878,
+      "warm_rew_median_ms": 0.0596,
+      "warm_rew_iqr_ms": 0.0372,
+      "warm_rew_ci95_ms": [
+        0.0591,
+        0.0963
+      ],
+      "warm_rew_p95_ms": 0.0968
     },
     {
       "event_count": 1000,
-      "sqlite_db_bytes": 335872,
-      "cold_orig_median_ms": 0.1037,
-      "warm_orig_median_ms": 0.0708,
-      "warm_orig_p95_ms": 0.0883,
-      "cold_rew_median_ms": 0.1158,
-      "warm_rew_median_ms": 0.0842,
-      "warm_rew_p95_ms": 0.143
+      "sqlite_db_bytes": 344064,
+      "cold_orig_median_ms": 0.1201,
+      "warm_orig_median_ms": 0.0902,
+      "warm_orig_iqr_ms": 0.0124,
+      "warm_orig_ci95_ms": [
+        0.0779,
+        0.0921
+      ],
+      "warm_orig_p95_ms": 0.0932,
+      "cold_rew_median_ms": 0.1262,
+      "warm_rew_median_ms": 0.0985,
+      "warm_rew_iqr_ms": 0.0596,
+      "warm_rew_ci95_ms": [
+        0.0955,
+        0.1551
+      ],
+      "warm_rew_p95_ms": 0.1585
     },
     {
       "event_count": 5000,
-      "sqlite_db_bytes": 1585152,
-      "cold_orig_median_ms": 0.3594,
-      "warm_orig_median_ms": 0.2955,
-      "warm_orig_p95_ms": 0.3705,
-      "cold_rew_median_ms": 0.3817,
-      "warm_rew_median_ms": 0.3502,
-      "warm_rew_p95_ms": 0.5751
+      "sqlite_db_bytes": 1634304,
+      "cold_orig_median_ms": 0.4096,
+      "warm_orig_median_ms": 0.3033,
+      "warm_orig_iqr_ms": 0.0706,
+      "warm_orig_ci95_ms": [
+        0.2987,
+        0.3693
+      ],
+      "warm_orig_p95_ms": 0.3715,
+      "cold_rew_median_ms": 0.4219,
+      "warm_rew_median_ms": 0.3519,
+      "warm_rew_iqr_ms": 0.2209,
+      "warm_rew_ci95_ms": [
+        0.3499,
+        0.571
+      ],
+      "warm_rew_p95_ms": 0.597
     }
   ]
 }

@@ -97,8 +97,14 @@ def run_splunk_extra() -> dict[str, Any]:
             break
 
     spl = SplunkEngine()
+    # Warm up Splunk's search dispatcher once on a small slice before scaling timing
+    spl.service.indexes[spl.index_name].clean(timeout=60)
+    _ = spl.append_events(batch[:50], expected_total=50, wait_seconds=60.0)
+    for q in spl_queries:
+        _ = spl.run_spl_query(q)
+
     scaling_rows: list[dict[str, Any]] = []
-    for n in (100, 500, 1000, 2925):
+    for n in (100, 500, 1000, len(batch)):
         sub = batch[:n]
         spl.service.indexes[spl.index_name].clean(timeout=60)
         t0 = time.perf_counter()
@@ -109,8 +115,14 @@ def run_splunk_extra() -> dict[str, Any]:
         warm_lats: list[float] = []
         for q in spl_queries:
             cold_lats.append(spl.run_spl_query(q).latency_ms)
-            for _ in range(5):
+        # Discard 3 warmup passes before measuring N=10 warm passes per query
+        for _ in range(3):
+            for q in spl_queries:
+                _ = spl.run_spl_query(q)
+        for q in spl_queries:
+            for _ in range(10):
                 warm_lats.append(spl.run_spl_query(q).latency_ms)
+        w_sorted = sorted(warm_lats)
         scaling_rows.append(
             {
                 "event_count": n,
@@ -118,8 +130,9 @@ def run_splunk_extra() -> dict[str, Any]:
                 "ingest_lag_seconds": round(ingest_lag_s, 3),
                 "cold_median_ms": round(statistics.median(cold_lats), 2),
                 "warm_median_ms": round(statistics.median(warm_lats), 2),
+                "warm_iqr_ms": round(percentile(w_sorted, 75) - percentile(w_sorted, 25), 2),
                 "warm_median_ci95_ms": bootstrap_ci_median(warm_lats),
-                "warm_p95_ms": round(percentile(sorted(warm_lats), 95), 2),
+                "warm_p95_ms": round(percentile(w_sorted, 95), 2),
             }
         )
 

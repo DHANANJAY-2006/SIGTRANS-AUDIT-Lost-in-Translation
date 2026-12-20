@@ -10,41 +10,49 @@
   "sqlite": {
     "schema_version": "1.0.0",
     "engine_version": "3.54.1",
-    "batch_hash": "6a19bebe1de7282060fc9a05d26d60bcbf8719e9c8ef96b1b5964cf87fa1416d",
-    "expected_count": 939,
-    "observed_count": 939,
+    "batch_hash": "bcb832f2bcd6de1602cf3bda9b85c08ea36d9569bca430432b7e99afc7ea102f",
+    "expected_count": 1242,
+    "observed_count": 1242,
     "parity_ok": true
   },
   "splunk": {
     "schema_version": "1.0.0",
     "engine_version": "9.4.1",
-    "batch_hash": "6a19bebe1de7282060fc9a05d26d60bcbf8719e9c8ef96b1b5964cf87fa1416d",
-    "expected_count": 939,
-    "observed_count": 939,
+    "batch_hash": "bcb832f2bcd6de1602cf3bda9b85c08ea36d9569bca430432b7e99afc7ea102f",
+    "expected_count": 1242,
+    "observed_count": 1242,
     "parity_ok": true
   },
   "opensearch_strict": {
     "schema_version": "1.0.0",
     "engine_version": "2.18.0 (lucene 9.12.0)",
-    "batch_hash": "6a19bebe1de7282060fc9a05d26d60bcbf8719e9c8ef96b1b5964cf87fa1416d",
-    "expected_count": 939,
-    "observed_count": 939,
+    "batch_hash": "bcb832f2bcd6de1602cf3bda9b85c08ea36d9569bca430432b7e99afc7ea102f",
+    "expected_count": 1242,
+    "observed_count": 1242,
     "parity_ok": true
   },
   "opensearch_default": {
     "schema_version": "1.0.0",
     "engine_version": "2.18.0 (lucene 9.12.0)",
-    "batch_hash": "6a19bebe1de7282060fc9a05d26d60bcbf8719e9c8ef96b1b5964cf87fa1416d",
-    "expected_count": 939,
-    "observed_count": 939,
+    "batch_hash": "bcb832f2bcd6de1602cf3bda9b85c08ea36d9569bca430432b7e99afc7ea102f",
+    "expected_count": 1242,
+    "observed_count": 1242,
     "parity_ok": true
   },
   "opensearch_ci": {
     "schema_version": "1.0.0",
     "engine_version": "2.18.0 (lucene 9.12.0)",
-    "batch_hash": "6a19bebe1de7282060fc9a05d26d60bcbf8719e9c8ef96b1b5964cf87fa1416d",
-    "expected_count": 939,
-    "observed_count": 939,
+    "batch_hash": "bcb832f2bcd6de1602cf3bda9b85c08ea36d9569bca430432b7e99afc7ea102f",
+    "expected_count": 1242,
+    "observed_count": 1242,
+    "parity_ok": true
+  },
+  "oracle_1242": {
+    "schema_version": "1.0.0",
+    "engine_version": "1.0.0",
+    "batch_hash": "bcb832f2bcd6de1602cf3bda9b85c08ea36d9569bca430432b7e99afc7ea102f",
+    "expected_count": 1242,
+    "observed_count": 1242,
     "parity_ok": true
   }
 }

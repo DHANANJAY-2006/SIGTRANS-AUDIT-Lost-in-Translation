@@ -11,6 +11,7 @@ from sigma.backends.opensearch import OpensearchLuceneBackend
 from sigma.rule import SigmaRule
 
 from sigtrans.e11_eval import percentile
+from sigtrans.e12_benchmarks import bootstrap_ci_median
 from sigtrans.engines import OpenSearchEngine
 from sigtrans.runner import load_batch, load_rules
 
@@ -29,7 +30,7 @@ def main() -> None:
         except Exception:
             continue
 
-    # 1. Measure index storage bytes across strict CI, strict raw, and default dynamic on 2,925 events
+    # 1. Measure index storage bytes across strict CI, strict raw, and default dynamic on full batch (1 segment each)
     storage_stats: dict[str, Any] = {}
     for idx_name, map_path in [
         ("sigtrans_ci_v1", Path("mappings/opensearch_keyword_ci_v1.json")),
@@ -38,6 +39,8 @@ def main() -> None:
     ]:
         eng = OpenSearchEngine(index_name=idx_name, mapping_path=map_path)
         eng.reset_and_ingest(base_batch)
+        eng.client.indices.forcemerge(index=idx_name, max_num_segments=1)
+        eng.client.indices.refresh(index=idx_name)
         st = eng.client.indices.stats(index=idx_name, metric="store,docs")
         idx_st = st["indices"][idx_name]["primaries"]
         storage_stats[idx_name] = {
@@ -46,31 +49,56 @@ def main() -> None:
         }
         eng.client.indices.delete(index=idx_name)
 
-    # 2. Measure volume scaling (100, 1000, 2925 events) + cold vs warm cache on sigtrans_scale_tmp
+    # 2. Global JVM/Lucene warmup on a disposable index before scaling measurements
+    warm_eng = OpenSearchEngine(
+        index_name="sigtrans_warmup_tmp",
+        mapping_path=Path("mappings/opensearch_keyword_ci_v1.json"),
+    )
+    warm_eng.reset_and_ingest(base_batch[:500])
+    for _ in range(5):
+        for d in dsls:
+            warm_eng.run_dsl_query(d)
+    warm_eng.client.indices.delete(index="sigtrans_warmup_tmp")
+
+    # 3. Measure volume scaling (100, 500, 1000, full) + cold vs properly warmed N=30 query latency
+    n_warm_reps = 30
     scaling_rows: list[dict[str, Any]] = []
-    for n in (100, 1000, 2925):
+    for n in (100, 500, 1000, len(base_batch)):
         sub = base_batch[:n]
         eng = OpenSearchEngine(
             index_name="sigtrans_scale_tmp",
             mapping_path=Path("mappings/opensearch_keyword_ci_v1.json"),
         )
         eng.reset_and_ingest(sub)
+        eng.client.indices.forcemerge(index="sigtrans_scale_tmp", max_num_segments=1)
         eng.client.indices.clear_cache(index="sigtrans_scale_tmp")
         cold_lats = [eng.run_dsl_query(d).latency_ms for d in dsls]
+
+        # Discard 5 warmup passes before measuring N=30 warm repetitions
+        for _ in range(5):
+            for d in dsls:
+                eng.run_dsl_query(d)
+
         warm_lats = []
-        for _ in range(3):
+        for _ in range(n_warm_reps):
             for d in dsls:
                 warm_lats.append(eng.run_dsl_query(d).latency_ms)
+        warm_sorted = sorted(warm_lats)
         st = eng.client.indices.stats(index="sigtrans_scale_tmp", metric="store")
         store_b = st["indices"]["sigtrans_scale_tmp"]["primaries"]["store"]["size_in_bytes"]
         eng.client.indices.delete(index="sigtrans_scale_tmp")
+        q25 = percentile(warm_sorted, 25)
+        q75 = percentile(warm_sorted, 75)
         scaling_rows.append(
             {
                 "event_count": n,
                 "store_bytes": store_b,
+                "n_warm_reps": n_warm_reps,
                 "cold_median_ms": round(statistics.median(cold_lats), 3),
                 "warm_median_ms": round(statistics.median(warm_lats), 3),
-                "warm_p95_ms": round(percentile(sorted(warm_lats), 95), 3),
+                "warm_iqr_ms": round(q75 - q25, 3),
+                "warm_median_ci95_ms": bootstrap_ci_median(warm_lats),
+                "warm_p95_ms": round(percentile(warm_sorted, 95), 3),
             }
         )
 

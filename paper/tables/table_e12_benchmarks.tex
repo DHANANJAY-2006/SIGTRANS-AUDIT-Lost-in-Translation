@@ -1,20 +1,22 @@
 \begin{table}[t]
 \centering\footnotesize\renewcommand{\arraystretch}{1.12}
-\caption{Testbed Microbenchmarking: Compilation Throughput, Index Storage, Container Footprint, and Ingestion Visibility Lag (Apple M1 8\,GB, $\le$5,000-Row Container Scaling).}
+\caption{Testbed Microbenchmarking: Compilation Throughput, Index Storage (Single-Segment Force-Merged), Container Footprint, and Ingestion Visibility Lag (Apple M1 8\,GB, Medians with 95\% Bootstrap CIs).}
 \label{tab:e12_benchmarks}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xr@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}p{4.8cm}@{}}
 \toprule
 Microbenchmark Metric & Measured Value \\
 \midrule
-Compilation latency OS / SPL / SQL (median) & 0.160 / 0.150 / 0.177 ms \\
-Full-corpus CI check across 2,393 rules: OS / SQL / SPL (med.) & 0.051 / 0.056 / 0.052 ms \\
-OpenSearch 2,925-doc index (CI / No-CI / Def.) & 334,982 / 371,830 / 491,819 B \\
-SQLite 5,000-event DB / warm query latency & 1,585,152 B / 0.295 ms \\
-OpenSearch \texttt{refresh=false} visibility delay & 1,052.33 ms (0 immed.) \\
-Splunk HEC 2,925-event ingestion visibility lag & 1.682 s \\
-OpenSearch container RAM / CPU utilization & 1.502\,GiB / 2.5\,GiB (5.21\%) \\
-Splunk container RAM / CPU (Rosetta \texttt{amd64} emulation) & 1.947\,GiB / 3.5\,GiB (82.91\%) \\
-Python verifier runner peak RSS & 179.59 MiB \\
+Compilation latency OS / SPL / SQL (median) & 0.165 / 0.155 / 0.180 ms \\
+Full-corpus CI check across 2,393 rules: OS / SQL / SPL (med.) & 0.052 / 0.065 / 0.066 ms \\
+OpenSearch 6,957-doc index (CI / No-CI / Def.) & 665,344 / 673,293 / 969,219 B \\
+SQLite 5,000-event DB / warm query latency (95\% CI) & 1,634,304 B / 0.303 ms [0.299, 0.369] \\
+OpenSearch 6,957-doc warm query (N=30, workload IQR / 95\% CI) & 13.816 ms (IQR 385.5; [9.84, 15.61]) \\
+Splunk 6,957-doc warm query (workload IQR / 95\% CI) & 97.06 ms (IQR 17.15; [94.92, 98.89]) \\
+OpenSearch \texttt{refresh=false} visibility delay & 1,046.22 ms (0 immed.) \\
+Splunk HEC 6,957-event ingestion visibility lag & 1.737 s \\
+OpenSearch container RAM / CPU utilization & 1.573\,GiB / 2.5\,GiB (1.40\%) \\
+Splunk container RAM / CPU (Rosetta \texttt{amd64} emulation) & 1.678\,GiB / 3.5\,GiB (15.20\%) \\
+Python verifier runner peak RSS & 172.41 MiB \\
 \bottomrule
 \end{tabularx}
 \end{table}

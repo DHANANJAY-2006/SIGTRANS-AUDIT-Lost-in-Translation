@@ -8,9 +8,9 @@
     "clean_safe_false_alarm_pct": 0.0
   },
   "corpus_family_split": {
-    "process_creation_pairs": 293,
-    "process_creation_flagged": 293,
-    "non_process_creation_pairs": 170,
-    "non_process_creation_flagged": 170
+    "process_creation_pairs": 473,
+    "process_creation_flagged": 473,
+    "non_process_creation_pairs": 201,
+    "non_process_creation_flagged": 201
   }
 }

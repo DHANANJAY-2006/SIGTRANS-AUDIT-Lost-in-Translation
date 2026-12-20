@@ -257,9 +257,16 @@ def audit_residual_and_runtime_errors(results_dir: Path) -> dict[str, Any]:
         if d["engine"] != "splunk" or d["source"] != "real_sigmahq":
             continue
         full_q = d["compiled_query"]
+        sr_sp = SigmaRule.from_yaml(rules[d["rule_key"]]["yaml_text"])
+        rep_sp = verify_and_rewrite(sr_sp, "splunk", full_q, policy_mode="block")
+        rws_sp = [rw for rw in rep_sp.rewrites if rw.action == "REWRITTEN" and rw.rewritten_query]
+        rew_full = rws_sp[-1].rewritten_query if rws_sp else None
         m = re.match(r'^search index=sigtrans sourcetype="sigtrans:canonical"\s+(.*?)\s*\|\s*table event_id$', full_q, flags=re.DOTALL)
         inner = m.group(1) if m else full_q
-        rew_inner = _rewrite_splunk_in_wildcards(_rewrite_splunk_null(inner))
+        rew_inner = None
+        if rew_full:
+            m2 = re.match(r'^search index=sigtrans sourcetype="sigtrans:canonical"\s+(.*?)\s*\|\s*table event_id$', rew_full, flags=re.DOTALL)
+            rew_inner = m2.group(1) if m2 else rew_full
         spl_summary.append(
             {
                 "rule_key": d["rule_key"],
@@ -267,9 +274,9 @@ def audit_residual_and_runtime_errors(results_dir: Path) -> dict[str, Any]:
                 "secondary_class": d["secondary_class"],
                 "fn_count": d["fn_count"],
                 "fp_count": d["fp_count"],
-                "rewritable_by_bounded_splunk_rule": rew_inner != inner,
+                "rewritable_by_bounded_splunk_rule": bool(rew_inner and rew_inner != inner),
                 "orig_inner_snippet": inner[:240],
-                "rew_inner_snippet": rew_inner[:240] if rew_inner != inner else None,
+                "rew_inner_snippet": rew_inner[:240] if (rew_inner and rew_inner != inner) else None,
             }
         )
 
@@ -400,15 +407,13 @@ def compute_e11_ablation(results_dir: Path) -> dict[str, Any]:
                 for c in codes_high:
                     rule_dormant_high_raw[c] += 1
                 if rep_blk.status == "BLOCK":
-                    # Attribute net dormant blocks to unmitigated HIGH detectors on this blocked pair.
-                    rewritten_ids = {rw.rule_id for rw in rep_blk.rewrites if rw.action == "REWRITTEN"}
-                    for c in codes_high:
-                        if c == "W_SQLITE_EXACT_CASE_SENSITIVE" and "R_SQLITE_NOCASE_EQ" in rewritten_ids:
-                            continue
-                        if c == "W_CIDR_PREFIX_APPROX" and "R_CIDR_PREFIX_RANGE" in rewritten_ids:
-                            continue
-                        if c == "W_CIDR_LITERAL_ON_KEYWORD" and "R_OPENSEARCH_CIDR_RANGE" in rewritten_ids:
-                            continue
+                    # Attribute net dormant blocks accurately to unmitigated HIGH findings.
+                    unmitigated_codes = {
+                        f.code
+                        for f in rep_blk.findings
+                        if f.severity == "HIGH" and (f.code, f.field) not in rep_blk.mitigated_findings
+                    }
+                    for c in unmitigated_codes:
                         rule_dormant_block_net[c] += 1
 
             for mode in ("report", "warn", "block"):

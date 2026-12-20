@@ -1,40 +1,67 @@
 {
   "opensearch": {
     "opensearch_witnesses_minimized": 15,
-    "default_dynamic_dot_keyword_sample_tested": 59,
+    "default_dynamic_dot_keyword_sample_tested": 60,
     "default_dynamic_dot_keyword_fn_reduced": 57,
     "cidr_ip_rewrite_tested": 3,
     "cidr_ip_rewrite_exact_fixed": 3,
     "n_reps": 10,
-    "orig_median_ms": 3.206,
+    "orig_median_ms": 1.997,
     "orig_median_ci95_ms": [
-      3.0508,
-      3.3723
+      1.9185,
+      2.0771
     ],
-    "orig_p95_ms": 10.543,
-    "rew_median_ms": 3.49,
+    "orig_p95_ms": 8.234,
+    "rew_median_ms": 2.365,
     "rew_median_ci95_ms": [
-      3.3691,
-      3.6326
+      2.2629,
+      2.5175
     ],
-    "rew_p95_ms": 11.135
+    "rew_p95_ms": 11.521
   },
   "splunk": {
-    "splunk_witnesses_minimized": 19,
+    "splunk_witnesses_minimized": 35,
     "splunk_rewritable_real_rules": 4,
     "splunk_rewrites_error_reduced": 3,
+    "splunk_rewrites_exact_zero": 3,
+    "splunk_per_rule_outcomes": [
+      {
+        "rule_key": "rules/windows/powershell/powershell_script/posh_ps_potential_unconstrained_delegation_discovery.yml",
+        "old_err": 4,
+        "new_err": 4,
+        "exact_zero": false
+      },
+      {
+        "rule_key": "rules/windows/process_creation/proc_creation_win_vscode_tunnel_execution.yml",
+        "old_err": 1,
+        "new_err": 0,
+        "exact_zero": true
+      },
+      {
+        "rule_key": "rules/windows/process_creation/proc_creation_win_vscode_tunnel_renamed_execution.yml",
+        "old_err": 1,
+        "new_err": 0,
+        "exact_zero": true
+      },
+      {
+        "rule_key": "rules/windows/process_creation/proc_creation_win_whoami_parent_anomaly.yml",
+        "old_err": 1,
+        "new_err": 0,
+        "exact_zero": true
+      }
+    ],
     "n_reps": 10,
-    "orig_median_ms": 94.21,
+    "orig_median_ms": 95.55,
     "orig_median_ci95_ms": [
-      90.2154,
-      96.2667
+      93.4143,
+      96.7245
     ],
-    "orig_p95_ms": 192.41,
-    "rew_median_ms": 90.01,
+    "orig_p95_ms": 140.25,
+    "rew_median_ms": 90.29,
     "rew_median_ci95_ms": [
-      86.1307,
-      94.6344
+      88.185,
+      94.3929
     ],
-    "rew_p95_ms": 193.58
+    "rew_p95_ms": 105.01
   }
 }

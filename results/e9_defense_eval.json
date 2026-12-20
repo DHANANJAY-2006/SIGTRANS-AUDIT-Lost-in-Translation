@@ -1,11 +1,8 @@
 {
-  "e9_total_events": 7113,
-  "e9_strict_divergent_real_pairs": 6,
-  "e9_verifier_flagged": 6,
+  "e9_total_events": 9143,
+  "e9_strict_divergent_real_pairs": 1,
+  "e9_verifier_flagged": 1,
   "e9_verifier_recall_pct": 100.0,
   "e9_sqlite_divergent": 1,
-  "e9_sqlite_exact_fixed": 1,
-  "e9_splunk_divergent": 4,
-  "e9_splunk_rewritable": 0,
-  "e9_splunk_error_reduced": 0
+  "e9_sqlite_exact_fixed": 1
 }

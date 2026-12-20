@@ -100,3 +100,36 @@ detection:
     assert w is not None
     assert w["direction"] == "FALSE_NEGATIVE"
     assert set(w["minimal_canonical_event"].keys()) == {"event_id", "event_ts", "User"}
+
+
+def test_splunk_null_and_in_rewrites_and_opensearch_d06_refusal():
+    yml_null = """title: Splunk Null Rewrite
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  sel:
+    OriginalFileName: null
+    CommandLine|contains: 'tunnel'
+  condition: sel
+"""
+    r_null = SigmaRule.from_yaml(yml_null)
+    spl_null = SplunkBackend().convert_rule(r_null)[0]
+    rep_null = verify_and_rewrite(r_null, "splunk", spl_null, policy_mode="block")
+    assert rep_null.status == "REWRITTEN"
+    assert any(rw.rule_id == "R_SPLUNK_NULL_SAFE_MISSING" for rw in rep_null.rewrites)
+
+    yml_re = """title: OpenSearch Case Regex Refusal
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  sel:
+    CommandLine|re: 'Invoke-Expression'
+  condition: sel
+"""
+    r_re = SigmaRule.from_yaml(yml_re)
+    os_re = OpensearchLuceneBackend().convert_rule(r_re)[0]
+    rep_re = verify_and_rewrite(r_re, "opensearch", os_re, policy_mode="block")
+    assert rep_re.status == "BLOCK"
+    assert any(rw.action == "REFUSED_UNFAITHFUL" for rw in rep_re.rewrites)

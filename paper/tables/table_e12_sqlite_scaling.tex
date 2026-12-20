@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}
+\caption{SQLite 5k--250k Row Index Scaling Under Symmetric Warm-Cache Parity ($N{=}30$ Repetitions, 5 Warmup Passes, Medians in ms with 95\% Bootstrap CIs Below).}
+\label{tab:e12_sqlite_scaling}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+Rows & Recall (B/CI) & B-Tree \texttt{=} & Unidx.\ \texttt{LOWER} & Expr.\ \texttt{LOWER} & \texttt{NOCASE} Idx & Build (ms) \\
+\midrule
+5,000 & 2/5 & \makecell[r]{0.007\\[-1pt]\tiny[0.007, 0.007]} & \makecell[r]{0.529\\[-1pt]\tiny[0.520, 0.544]} & \makecell[r]{0.008\\[-1pt]\tiny[0.008, 0.008]} & \makecell[r]{0.008\\[-1pt]\tiny[0.008, 0.008]} & 2.21 \\
+50,000 & 25/50 & \makecell[r]{0.016\\[-1pt]\tiny[0.016, 0.016]} & \makecell[r]{5.780\\[-1pt]\tiny[5.578, 6.112]} & \makecell[r]{0.026\\[-1pt]\tiny[0.025, 0.026]} & \makecell[r]{0.027\\[-1pt]\tiny[0.027, 0.027]} & 22.22 \\
+100,000 & 50/100 & \makecell[r]{0.026\\[-1pt]\tiny[0.026, 0.026]} & \makecell[r]{11.548\\[-1pt]\tiny[11.420, 11.678]} & \makecell[r]{0.046\\[-1pt]\tiny[0.046, 0.046]} & \makecell[r]{0.048\\[-1pt]\tiny[0.048, 0.048]} & 43.47 \\
+250,000 & 125/250 & \makecell[r]{0.059\\[-1pt]\tiny[0.059, 0.059]} & \makecell[r]{28.716\\[-1pt]\tiny[28.661, 28.777]} & \makecell[r]{0.112\\[-1pt]\tiny[0.112, 0.112]} & \makecell[r]{0.118\\[-1pt]\tiny[0.117, 0.118]} & 101.53 \\
+\bottomrule
+\end{tabular*}
+\end{table}

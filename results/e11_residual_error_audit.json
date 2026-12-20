@@ -1,15 +1,68 @@
 {
-  "sqlite_residual_rules_count": 0,
-  "sqlite_residual_rules": [],
+  "sqlite_residual_rules_count": 2,
+  "sqlite_residual_rules": [
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_susp_add_user_remote_desktop_group.yml",
+      "reason": "no_rewrite_emitted",
+      "findings": [
+        "W_SQLITE_EXACT_CASE_SENSITIVE"
+      ]
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_susp_child_process_as_system_.yml",
+      "title": "Suspicious Child Process Created as System",
+      "secondary_class": "case_sensitivity",
+      "orig_fn_count": 1,
+      "orig_fp_count": 0,
+      "residual_fn_count": 1,
+      "residual_fp_count": 0,
+      "residual_fn_ids": [
+        "ev_full_5551"
+      ],
+      "residual_fp_ids": [],
+      "orig_query": "SELECT * FROM logs WHERE ((ParentUser LIKE '%AUTHORI%' ESCAPE '\\' OR ParentUser LIKE '%AUTORI%' ESCAPE '\\') AND (ParentUser LIKE '%\\\\NETWORK SERVICE' ESCAPE '\\' OR ParentUser LIKE '%\\\\LOCAL SERVICE' ESCAPE '\\') AND (User LIKE '%AUTHORI%' ESCAPE '\\' OR User LIKE '%AUTORI%' ESCAPE '\\') AND (User LIKE '%\\\\SYSTEM' ESCAPE '\\' OR User LIKE '%\\\\Syst\u00e8me' ESCAPE '\\' OR User LIKE '%\\\\\u0421\u0418\u0421\u0422\u0415\u041c\u0410' ESCAPE '\\') AN",
+      "rewritten_query": "SELECT * FROM logs WHERE ((ParentUser LIKE '%AUTHORI%' ESCAPE '\\' OR ParentUser LIKE '%AUTORI%' ESCAPE '\\') AND (ParentUser LIKE '%\\\\NETWORK SERVICE' ESCAPE '\\' OR ParentUser LIKE '%\\\\LOCAL SERVICE' ESCAPE '\\') AND (User LIKE '%AUTHORI%' ESCAPE '\\' OR User LIKE '%AUTORI%' ESCAPE '\\') AND (User LIKE '%\\\\SYSTEM' ESCAPE '\\' OR User LIKE '%\\\\Syst\u00e8me' ESCAPE '\\' OR User LIKE '%\\\\\u0421\u0418\u0421\u0422\u0415\u041c\u0410' ESCAPE '\\') AN"
+    }
+  ],
   "splunk_real_divergences_rewrite_coverage": [
+    {
+      "rule_key": "rules/application/sql/app_sqlinjection_errors.yml",
+      "title": "Suspicious SQL Error Messages",
+      "secondary_class": "wildcard_token_boundary",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(\"quoted string not properly terminated\" OR \"You have an error in your SQL syntax\" OR \"Unclosed quotation mark\" OR \"near \\\"*\\\": syntax error\" OR \"SELECTs to the left and right of UNION do not have the same number of result columns\")",
+      "rew_inner_snippet": null
+    },
     {
       "rule_key": "rules/category/database/db_anomalous_query.yml",
       "title": "Suspicious SQL Query",
       "secondary_class": "escaping_backslash",
-      "fn_count": 47,
+      "fn_count": 83,
       "fp_count": 0,
       "rewritable_by_bounded_splunk_rule": false,
       "orig_inner_snippet": "(*) | rex field=_raw \"(?<_rawMatch>(?i)select \\\\*)\"\n| eval _rawCondition=if(isnotnull(_rawMatch), \"true\", \"false\")\n| search \"drop\" OR \"truncate\" OR \"dump\" OR _rawCondition=\"true\"",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/linux/builtin/lnx_file_copy.yml",
+      "title": "Remote File Copy",
+      "secondary_class": "wildcard_token_boundary",
+      "fn_count": 0,
+      "fp_count": 2,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "((\"scp \" OR \"rsync \" OR \"sftp \") (\"@\" OR \":\"))",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/linux/builtin/lnx_shell_clear_cmd_history.yml",
+      "title": "Linux Command History Tampering",
+      "secondary_class": "wildcard_token_boundary",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(\"cat /dev/null >*sh_history\" OR \"cat /dev/zero >*sh_history\" OR \"chattr +i*sh_history\" OR \"echo \\\"\\\" >*sh_history\" OR \"empty_bash_history\" OR \"export HISTFILESIZE=0\" OR \"history -c\" OR \"history -w\" OR \"ln -sf /dev/null *sh_history\" OR \"ln ",
       "rew_inner_snippet": null
     },
     {
@@ -23,20 +76,40 @@
       "rew_inner_snippet": null
     },
     {
+      "rule_key": "rules/linux/builtin/lnx_susp_dev_tcp.yml",
+      "title": "Suspicious Use of /dev/tcp",
+      "secondary_class": "wildcard_token_boundary",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(\"cat </dev/tcp/\" OR \"exec 3<>/dev/tcp/\" OR \"echo >/dev/tcp/\" OR \"bash -i >& /dev/tcp/\" OR \"sh -i >& /dev/udp/\" OR \"0<&196;exec 196<>/dev/tcp/\" OR \"exec 5<>/dev/tcp/\" OR \"(sh)0>/dev/tcp/\" OR \"bash -c 'bash -i >& /dev/tcp/\" OR \"echo -e '#!/b",
+      "rew_inner_snippet": null
+    },
+    {
       "rule_key": "rules/network/cisco/aaa/cisco_cli_discovery.yml",
       "title": "Cisco Discovery",
       "secondary_class": "wildcard_token_boundary",
-      "fn_count": 14,
+      "fn_count": 37,
       "fp_count": 0,
       "rewritable_by_bounded_splunk_rule": false,
       "orig_inner_snippet": "(\"dir\" OR \"show arp\" OR \"show cdp\" OR \"show clock\" OR \"show ip interface\" OR \"show ip route\" OR \"show ip sockets\" OR \"show processes\" OR \"show ssh\" OR \"show users\" OR \"show version\")",
       "rew_inner_snippet": null
     },
     {
+      "rule_key": "rules/network/cisco/aaa/cisco_cli_dos.yml",
+      "title": "Cisco Denial of Service",
+      "secondary_class": "wildcard_token_boundary",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(\"shutdown\" OR \"config-register 0x2100\" OR \"config-register 0x2142\")",
+      "rew_inner_snippet": null
+    },
+    {
       "rule_key": "rules/network/cisco/aaa/cisco_cli_file_deletion.yml",
       "title": "Cisco File Deletion",
       "secondary_class": "wildcard_token_boundary",
-      "fn_count": 10,
+      "fn_count": 33,
       "fp_count": 0,
       "rewritable_by_bounded_splunk_rule": false,
       "orig_inner_snippet": "(\"erase\" OR \"delete\" OR \"format\")",
@@ -46,7 +119,7 @@
       "rule_key": "rules/network/cisco/aaa/cisco_cli_local_accounts.yml",
       "title": "Cisco Local Accounts",
       "secondary_class": "wildcard_token_boundary",
-      "fn_count": 11,
+      "fn_count": 28,
       "fp_count": 0,
       "rewritable_by_bounded_splunk_rule": false,
       "orig_inner_snippet": "(\"username\" OR \"aaa\")",
@@ -56,7 +129,7 @@
       "rule_key": "rules/network/cisco/aaa/cisco_cli_moving_data.yml",
       "title": "Cisco Stage Data",
       "secondary_class": "wildcard_token_boundary",
-      "fn_count": 6,
+      "fn_count": 24,
       "fp_count": 0,
       "rewritable_by_bounded_splunk_rule": false,
       "orig_inner_snippet": "(\"tftp\" OR \"rcp\" OR \"puts\" OR \"copy\" OR \"configure replace\" OR \"archive tar\")",
@@ -66,21 +139,131 @@
       "rule_key": "rules/windows/builtin/msexchange/win_exchange_transportagent.yml",
       "title": "MSExchange Transport Agent Installation - Builtin",
       "secondary_class": "wildcard_token_boundary",
-      "fn_count": 2,
+      "fn_count": 3,
       "fp_count": 0,
       "rewritable_by_bounded_splunk_rule": false,
       "orig_inner_snippet": "(\"Install-TransportAgent\")",
       "rew_inner_snippet": null
     },
     {
+      "rule_key": "rules/windows/powershell/powershell_script/posh_ps_computer_discovery_get_adcomputer.yml",
+      "title": "Computer Discovery And Export Via Get-ADComputer Cmdlet - PowerShell",
+      "secondary_class": "escaping_backslash",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(ScriptBlockText=\"*Get-ADComputer *\" (ScriptBlockText IN (\"* | Select *\", \"*Out-File*\", \"*Set-Content*\", \"*Add-Content*\"))) | regex ScriptBlockText=\"(?i)^.* -Filter \\\\*.*$\"",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/windows/powershell/powershell_script/posh_ps_get_process_security_software_discovery.yml",
+      "title": "Security Software Discovery Via Powershell Script",
+      "secondary_class": "regex_dialect",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(*) | rex field=ScriptBlockText \"(?<ScriptBlockTextMatch>(?i)^.*\\\\*avira\\\\*.*$)\"\n| eval ScriptBlockTextCondition=if(isnotnull(ScriptBlockTextMatch), \"true\", \"false\")\n| rex field=ScriptBlockText \"(?<ScriptBlockTextMatch2>(?i)^.*\\\\*carbonblac",
+      "rew_inner_snippet": null
+    },
+    {
       "rule_key": "rules/windows/powershell/powershell_script/posh_ps_potential_unconstrained_delegation_discovery.yml",
       "title": "Potential Unconstrained Delegation Discovery Via Get-ADComputer - ScriptBlock",
       "secondary_class": "wildcard_token_boundary",
-      "fn_count": 2,
+      "fn_count": 4,
       "fp_count": 0,
       "rewritable_by_bounded_splunk_rule": true,
       "orig_inner_snippet": "(ScriptBlockText IN (\"*-Properties*TrustedForDelegation*\", \"*-Properties*TrustedToAuthForDelegation*\", \"*-Properties*msDS-AllowedToDelegateTo*\", \"*-Properties*PrincipalsAllowedToDelegateToAccount*\", \"*-LDAPFilter*(userAccountControl:1.2.840",
       "rew_inner_snippet": "((ScriptBlockText=\"*-Properties*TrustedForDelegation*\" OR ScriptBlockText=\"*-Properties*TrustedToAuthForDelegation*\" OR ScriptBlockText=\"*-Properties*msDS-AllowedToDelegateTo*\" OR ScriptBlockText=\"*-Properties*PrincipalsAllowedToDelegateToA"
+    },
+    {
+      "rule_key": "rules/windows/powershell/powershell_script/posh_ps_user_discovery_get_aduser.yml",
+      "title": "User Discovery And Export Via Get-ADUser Cmdlet - PowerShell",
+      "secondary_class": "escaping_backslash",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(ScriptBlockText=\"*Get-ADUser *\" (ScriptBlockText IN (\"* > *\", \"* | Select *\", \"*Out-File*\", \"*Set-Content*\", \"*Add-Content*\"))) | regex ScriptBlockText=\"(?i)^.* -Filter \\\\*.*$\"",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_cmd_del_greedy_deletion.yml",
+      "title": "Greedy File Deletion Using Del",
+      "secondary_class": "regex_dialect",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(*) | rex field=CommandLine \"(?<CommandLineMatch>(?i)^.*\\\\\\\\\\\\*\\\\.au3.*$)\"\n| eval CommandLineCondition=if(isnotnull(CommandLineMatch), \"true\", \"false\")\n| rex field=CommandLine \"(?<CommandLineMatch2>(?i)^.*\\\\\\\\\\\\*\\\\.dll.*$)\"\n| eval CommandLi",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_cmd_redirection_susp_folder.yml",
+      "title": "Potentially Suspicious CMD Shell Output Redirect",
+      "secondary_class": "regex_dialect",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(*) | rex field=CommandLine \"(?<CommandLineMatch>(?i)^.*>.%APPDATA%\\\\\\\\.*$)\"\n| eval CommandLineCondition=if(isnotnull(CommandLineMatch), \"true\", \"false\")\n| rex field=CommandLine \"(?<CommandLineMatch2>(?i)^.*>.%TEMP%\\\\\\\\.*$)\"\n| eval CommandL",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_powershell_computer_discovery_get_adcomputer.yml",
+      "title": "Computer Discovery And Export Via Get-ADComputer Cmdlet",
+      "secondary_class": "escaping_backslash",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "((Image IN (\"*\\\\powershell.exe\", \"*\\\\pwsh.exe\") OR OriginalFileName IN (\"PowerShell.EXE\", \"pwsh.dll\")) CommandLine=\"*Get-ADComputer *\" (CommandLine IN (\"* > *\", \"* | Select *\", \"*Out-File*\", \"*Set-Content*\", \"*Add-Content*\"))) | regex Comma",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_powershell_decrypt_pattern.yml",
+      "title": "PowerShell Execution With Potential Decryption Capabilities",
+      "secondary_class": "regex_dialect",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(*) | rex field=CommandLine \"(?<CommandLineMatch>(?i)^.*\\\\*\\\\.lnk.*$)\"\n| eval CommandLineCondition=if(isnotnull(CommandLineMatch), \"true\", \"false\")\n| rex field=CommandLine \"(?<CommandLineMatch2>(?i)^.*\\\\*\\\\.lnk.*$)\"\n| eval CommandLineCondit",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_powershell_user_discovery_get_aduser.yml",
+      "title": "User Discovery And Export Via Get-ADUser Cmdlet",
+      "secondary_class": "escaping_backslash",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "((Image IN (\"*\\\\powershell.exe\", \"*\\\\pwsh.exe\") OR OriginalFileName IN (\"PowerShell.EXE\", \"pwsh.dll\")) CommandLine=\"*Get-ADUser *\" (CommandLine IN (\"* > *\", \"* | Select *\", \"*Out-File*\", \"*Set-Content*\", \"*Add-Content*\"))) | regex CommandLi",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_rar_susp_greedy_compression.yml",
+      "title": "Suspicious Greedy Compression Using Rar.EXE",
+      "secondary_class": "regex_dialect",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(*) | rex field=CommandLine \"(?<CommandLineMatch>(?i)^.* .:\\\\\\\\\\\\*\\\\..*$)\"\n| eval CommandLineCondition=if(isnotnull(CommandLineMatch), \"true\", \"false\")\n| rex field=CommandLine \"(?<CommandLineMatch2>(?i)^.* .:\\\\\\\\\\\\\\\\\\\\*\\\\..*$)\"\n| eval Comma",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_susp_add_user_remote_desktop_group.yml",
+      "title": "User Added to Remote Desktop Users Group",
+      "secondary_class": "case_unicode",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "(((CommandLine=\"*localgroup *\" CommandLine=\"* /add*\") OR (CommandLine=\"*Add-LocalGroupMember *\" CommandLine=\"* -Group *\")) (CommandLine IN (\"*Remote Desktop Users*\", \"*Utilisateurs du Bureau \u00e0 distance*\", \"*Usuarios de escritorio remoto*\"))",
+      "rew_inner_snippet": null
+    },
+    {
+      "rule_key": "rules/windows/process_creation/proc_creation_win_susp_child_process_as_system_.yml",
+      "title": "Suspicious Child Process Created as System",
+      "secondary_class": "case_unicode",
+      "fn_count": 1,
+      "fp_count": 0,
+      "rewritable_by_bounded_splunk_rule": false,
+      "orig_inner_snippet": "((ParentUser IN (\"*AUTHORI*\", \"*AUTORI*\")) (ParentUser IN (\"*\\\\NETWORK SERVICE\", \"*\\\\LOCAL SERVICE\")) (User IN (\"*AUTHORI*\", \"*AUTORI*\")) (User IN (\"*\\\\SYSTEM\", \"*\\\\Syst\u00e8me\", \"*\\\\\u0421\u0418\u0421\u0422\u0415\u041c\u0410\")) (IntegrityLevel IN (\"System\", \"S-1-16-16384\")) NOT",
+      "rew_inner_snippet": null
     },
     {
       "rule_key": "rules/windows/process_creation/proc_creation_win_vscode_tunnel_execution.yml",
@@ -110,7 +293,7 @@
       "fp_count": 1,
       "rewritable_by_bounded_splunk_rule": true,
       "orig_inner_snippet": "((Image=\"*\\\\whoami.exe\" OR OriginalFileName=\"whoami.exe\") NOT (ParentImage IN (\"*\\\\cmd.exe\", \"*\\\\powershell_ise.exe\", \"*\\\\powershell.exe\", \"*\\\\pwsh.exe\") OR NOT ParentImage=* OR ParentImage IN (\"\", \"-\")) NOT ParentImage=\"*:\\\\Program Files\\\\",
-      "rew_inner_snippet": "((Image=\"*\\\\whoami.exe\" OR OriginalFileName=\"whoami.exe\") NOT ((ParentImage=\"*\\\\cmd.exe\" OR ParentImage=\"*\\\\powershell_ise.exe\" OR ParentImage=\"*\\\\powershell.exe\" OR ParentImage=\"*\\\\pwsh.exe\") OR (NOT ParentImage=* OR ParentImage=\"null\") OR"
+      "rew_inner_snippet": "((Image=\"*\\\\whoami.exe\" OR OriginalFileName=\"whoami.exe\") NOT (ParentImage IN (\"*\\\\cmd.exe\", \"*\\\\powershell_ise.exe\", \"*\\\\powershell.exe\", \"*\\\\pwsh.exe\") OR (NOT ParentImage=* OR ParentImage=\"null\") OR ParentImage IN (\"\", \"-\")) NOT ParentIm"
     }
   ],
   "opensearch_ci_runtime_errors_count": 10,

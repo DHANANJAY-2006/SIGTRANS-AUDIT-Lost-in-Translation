@@ -2,11 +2,11 @@
   "per_rule_ablation": [
     {
       "rule_code": "W_SQLITE_EXACT_CASE_SENSITIVE",
-      "unsafe_divergent_hits": 446,
-      "activated_clean_high_blocks": 120,
-      "activated_clean_medium_warns": 0,
+      "unsafe_divergent_hits": 641,
+      "activated_clean_high_blocks": 127,
+      "activated_clean_medium_warns": 5,
       "dormant_unactivated_latent_blocks": 0,
-      "dormant_high_raw_triggers": 334
+      "dormant_high_raw_triggers": 131
     },
     {
       "rule_code": "W_CIDR_PREFIX_APPROX",
@@ -18,9 +18,9 @@
     },
     {
       "rule_code": "W_KEYWORD_TOKEN_BOUNDARY",
-      "unsafe_divergent_hits": 8,
+      "unsafe_divergent_hits": 14,
       "activated_clean_high_blocks": 0,
-      "activated_clean_medium_warns": 118,
+      "activated_clean_medium_warns": 121,
       "dormant_unactivated_latent_blocks": 0,
       "dormant_high_raw_triggers": 0
     },
@@ -34,35 +34,35 @@
     },
     {
       "rule_code": "W_SPLUNK_NULL_PRESENCE",
-      "unsafe_divergent_hits": 3,
+      "unsafe_divergent_hits": 2,
       "activated_clean_high_blocks": 0,
       "activated_clean_medium_warns": 0,
-      "dormant_unactivated_latent_blocks": 38,
-      "dormant_high_raw_triggers": 38
+      "dormant_unactivated_latent_blocks": 0,
+      "dormant_high_raw_triggers": 0
     },
     {
       "rule_code": "W_SPLUNK_NEGATED_NULL_MATCH",
       "unsafe_divergent_hits": 1,
       "activated_clean_high_blocks": 0,
       "activated_clean_medium_warns": 0,
-      "dormant_unactivated_latent_blocks": 38,
-      "dormant_high_raw_triggers": 38
+      "dormant_unactivated_latent_blocks": 0,
+      "dormant_high_raw_triggers": 37
     },
     {
       "rule_code": "W_LUCENE_REGEX_SHORTHAND",
-      "unsafe_divergent_hits": 1,
+      "unsafe_divergent_hits": 2,
       "activated_clean_high_blocks": 0,
       "activated_clean_medium_warns": 0,
-      "dormant_unactivated_latent_blocks": 15,
-      "dormant_high_raw_triggers": 15
+      "dormant_unactivated_latent_blocks": 10,
+      "dormant_high_raw_triggers": 10
     },
     {
       "rule_code": "W_OPENSEARCH_CASE_REGEX_VS_NORMALIZER",
       "unsafe_divergent_hits": 2,
       "activated_clean_high_blocks": 0,
       "activated_clean_medium_warns": 0,
-      "dormant_unactivated_latent_blocks": 14,
-      "dormant_high_raw_triggers": 14
+      "dormant_unactivated_latent_blocks": 10,
+      "dormant_high_raw_triggers": 10
     },
     {
       "rule_code": "W_SPLUNK_IN_MULTI_WILDCARD",
@@ -74,9 +74,9 @@
     },
     {
       "rule_code": "W_REGEX_DOT_NEWLINE",
-      "unsafe_divergent_hits": 1,
+      "unsafe_divergent_hits": 10,
       "activated_clean_high_blocks": 0,
-      "activated_clean_medium_warns": 3,
+      "activated_clean_medium_warns": 5,
       "dormant_unactivated_latent_blocks": 0,
       "dormant_high_raw_triggers": 0
     },
@@ -85,8 +85,8 @@
       "unsafe_divergent_hits": 0,
       "activated_clean_high_blocks": 0,
       "activated_clean_medium_warns": 0,
-      "dormant_unactivated_latent_blocks": 10,
-      "dormant_high_raw_triggers": 10
+      "dormant_unactivated_latent_blocks": 8,
+      "dormant_high_raw_triggers": 8
     },
     {
       "rule_code": "W_SPLUNK_KEYWORD_RAW_REX",
@@ -131,46 +131,46 @@
   ],
   "policy_modes": {
     "report": {
-      "unsafe_flagged": 463,
-      "unsafe_total": 463,
+      "unsafe_flagged": 674,
+      "unsafe_total": 674,
       "activated_clean_blocked": 0,
       "activated_clean_rewritten": 0,
-      "activated_clean_warned": 241,
-      "activated_clean_total": 3920,
-      "activated_nondiv_risky_total": 192,
+      "activated_clean_warned": 258,
+      "activated_clean_total": 5356,
+      "activated_nondiv_risky_total": 215,
       "activated_nondiv_risky_blocked": 0,
       "activated_nondiv_risky_rewritten": 0,
-      "activated_nondiv_risky_warned": 101,
+      "activated_nondiv_risky_warned": 111,
       "dormant_latent_blocked": 0,
-      "dormant_total": 2534
+      "dormant_total": 864
     },
     "warn": {
-      "unsafe_flagged": 463,
-      "unsafe_total": 463,
+      "unsafe_flagged": 674,
+      "unsafe_total": 674,
       "activated_clean_blocked": 0,
       "activated_clean_rewritten": 0,
-      "activated_clean_warned": 241,
-      "activated_clean_total": 3920,
-      "activated_nondiv_risky_total": 192,
+      "activated_clean_warned": 258,
+      "activated_clean_total": 5356,
+      "activated_nondiv_risky_total": 215,
       "activated_nondiv_risky_blocked": 0,
       "activated_nondiv_risky_rewritten": 0,
-      "activated_nondiv_risky_warned": 101,
+      "activated_nondiv_risky_warned": 111,
       "dormant_latent_blocked": 0,
-      "dormant_total": 2534
+      "dormant_total": 864
     },
     "block": {
-      "unsafe_flagged": 463,
-      "unsafe_total": 463,
+      "unsafe_flagged": 674,
+      "unsafe_total": 674,
       "activated_clean_blocked": 0,
-      "activated_clean_rewritten": 120,
-      "activated_clean_warned": 121,
-      "activated_clean_total": 3920,
-      "activated_nondiv_risky_total": 192,
-      "activated_nondiv_risky_blocked": 79,
-      "activated_nondiv_risky_rewritten": 9,
+      "activated_clean_rewritten": 127,
+      "activated_clean_warned": 131,
+      "activated_clean_total": 5356,
+      "activated_nondiv_risky_total": 215,
+      "activated_nondiv_risky_blocked": 66,
+      "activated_nondiv_risky_rewritten": 32,
       "activated_nondiv_risky_warned": 13,
-      "dormant_latent_blocked": 69,
-      "dormant_total": 2534
+      "dormant_latent_blocked": 23,
+      "dormant_total": 864
     }
   }
 }

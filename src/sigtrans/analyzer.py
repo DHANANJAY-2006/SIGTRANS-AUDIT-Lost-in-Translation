@@ -228,6 +228,9 @@ def classify_divergence(
             root_cause = "Class B"
         else:
             root_cause = "Class A"
+    elif "unicode_casefold" in strata or any(any(ord(ch) > 127 and ch.lower() != ch.upper() for ch in str(v)) for v in ev.values() if isinstance(v, str)):
+        secondary = "case_unicode"
+        root_cause = "Class B"
     elif (
         ("NOT " in q and "=*" in q and engine == "splunk")
         or bool(ev_reasons & {"MISSING_FIELD", "NULL_VALUE", "EMPTY_STRING"})
@@ -251,9 +254,6 @@ def classify_divergence(
         root_cause = "Class B"
     elif any("\n" in str(v) for v in ev.values() if isinstance(v, str)) or "wildcard_newline_dotall" in strata:
         secondary = "wildcard_newline"
-        root_cause = "Class B"
-    elif "unicode_casefold" in strata or any(any(ord(ch) > 127 for ch in str(v)) for v in ev.values() if isinstance(v, str)):
-        secondary = "case_unicode"
         root_cause = "Class B"
     elif "case_sensitive_modifier" in strata or "cased" in str(rule_rec.get("features", {}).get("modifiers", [])):
         secondary = "case_sensitivity"

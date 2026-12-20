@@ -26,6 +26,8 @@ def second_pass_label(rec: dict[str, Any]) -> tuple[str, str]:
         return (rec["primary_root_cause"], "cidr_ip")
     if eng == "splunk" and ("NOT OriginalFileName=*" in q or "NOT Image=*" in q or "NOT ParentImage=*" in q or "NOT User=*" in q):
         return ("Class A", "null_missing_empty_negation")
+    if eng == "splunk" and ("| rex field=" in q and ".*" in q and "(?s)" not in q):
+        return ("Class B", "regex_dialect")
     if eng == "splunk" and (" IN (" in q and "*-" in q):
         return ("Class B", "wildcard_token_boundary")
     if eng == "opensearch_ci" and bool(re.search(r"(?<!\\)\\\\?[sdwSDW](?![A-Za-z])", q)):

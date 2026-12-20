@@ -174,17 +174,22 @@ def _sigma_string_to_regex(
     return _compile_sigma_regex_cached(tuple(s.s), case_sensitive, anchored)
 
 
-def _iter_keyword_scalars(obj: Any) -> list[Any]:
-    """Extract all searchable non-null scalar values from an event for keyword rules."""
+def _iter_keyword_scalars(obj: Any, *, _root: bool = True) -> list[Any]:
+    """Extract all searchable non-null payload scalar values for keyword rules.
+
+    Excludes non-payload harness metadata (event_id, event_ts) at the top level.
+    """
     out: list[Any] = []
     if obj is None:
         return out
     if isinstance(obj, dict):
-        for v in obj.values():
-            out.extend(_iter_keyword_scalars(v))
+        for k, v in obj.items():
+            if _root and k in ("event_id", "event_ts"):
+                continue
+            out.extend(_iter_keyword_scalars(v, _root=False))
     elif isinstance(obj, list):
         for v in obj:
-            out.extend(_iter_keyword_scalars(v))
+            out.extend(_iter_keyword_scalars(v, _root=False))
     else:
         out.append(obj)
     return out

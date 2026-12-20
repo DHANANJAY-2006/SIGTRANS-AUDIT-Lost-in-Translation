@@ -6,24 +6,24 @@
     "PASS": true
   },
   "gate_1_semantic_signal": {
-    "affected_real_rules_unique": 69,
-    "affected_real_rule_backend_pairs": 72,
+    "affected_real_rules_unique": 101,
+    "affected_real_rule_backend_pairs": 109,
     "divergence_classes_count": 11,
     "PASS": true
   },
   "gate_1_semantic_signal_full": {
-    "affected_real_rules_unique": 460,
-    "affected_real_rule_backend_pairs": 463,
+    "affected_real_rules_unique": 664,
+    "affected_real_rule_backend_pairs": 674,
     "divergence_classes_count": 11,
     "PASS": true
   },
   "experiment_witness_thresholds": {
     "E4_null_missing_empty_negation_witnesses": 159,
     "E4_threshold_20_PASS": true,
-    "E5_strict_token_case_wildcard_witnesses": 73,
-    "E5_default_analyzer_witnesses_separate": 1735,
+    "E5_strict_token_case_wildcard_witnesses": 118,
+    "E5_default_analyzer_witnesses_separate": 2356,
     "E5_threshold_30_PASS": true,
-    "E6_regex_escaping_witnesses": 15,
+    "E6_regex_escaping_witnesses": 24,
     "E6_threshold_10_PASS": true,
     "E7_composition_classes": [
       "bool_string_coercion",
@@ -51,7 +51,7 @@
   "gate_3_defense_validity_full": {
     "unsafe_recall_pct": 100.0,
     "clean_safe_false_block_rate_pct": 0.0,
-    "sqlite_fn_elimination_pct": 100.0,
+    "sqlite_fn_elimination_pct": 99.84,
     "PASS": true
   }
 }

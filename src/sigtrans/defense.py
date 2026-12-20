@@ -80,6 +80,7 @@ class VerificationReport:
     status: str  # SAFE | WARN | REWRITTEN | BLOCK
     findings: list[WarningFinding] = field(default_factory=list)
     rewrites: list[BoundedRewrite] = field(default_factory=list)
+    mitigated_findings: set[tuple[str, str | None]] = field(default_factory=set)
 
 
 def _walk_ast(node: Any, in_not: bool = False):
@@ -129,12 +130,12 @@ def verify_and_rewrite(
             "_raw",
             "Splunk backend emitted '| rex field=_raw' for keyword/wildcard rule, which depends on raw JSON serialization and escaping.",
         )
-    if engine == "splunk" and "| rex field=" in current_query and ".*" in current_query and "(?s)" not in current_query:
+    if engine == "splunk" and ("| rex field=" in current_query or "| regex " in current_query) and ".*" in current_query and "(?s)" not in current_query:
         add_finding(
             "W_REGEX_DOT_NEWLINE",
             "MEDIUM",
             None,
-            "Splunk '| rex' compiles wildcard '.*' as regex dot without (?s), excluding newline characters.",
+            "Splunk '| rex'/'| regex' compiles wildcard '.*' as regex dot without (?s), excluding newline characters.",
         )
 
     for kind, fld, val, in_not in _walk_ast(ast):
@@ -163,7 +164,7 @@ def verify_and_rewrite(
                     "W_SPLUNK_NEGATED_NULL_MATCH",
                     "HIGH",
                     fld,
-                    f"Splunk 'NOT NOT {fld}=*' / 'NOT {fld}=*' treats JSON null as present, causing false positives or false negatives.",
+                    f"Splunk 'NOT NOT {fld}=*' / negated '{fld}: null' treats JSON null as present.",
                     ce,
                 )
                 rewritten = re.sub(
@@ -171,13 +172,20 @@ def verify_and_rewrite(
                     f"({fld}=* AND {fld}!=\"null\")",
                     current_query,
                 )
+                if rewritten == current_query:
+                    # Nested negation such as NOT (... OR NOT Field=*)
+                    rewritten = re.sub(
+                        rf"\bNOT\s+{re.escape(fld or '')}=\*",
+                        f"(NOT {fld}=* OR {fld}=\"null\")",
+                        current_query,
+                    )
                 if rewritten != current_query:
                     rewrites.append(
                         BoundedRewrite(
                             rule_id="R_SPLUNK_NULL_SAFE_PRESENCE",
                             engine=engine,
                             preconditions="JSON-ingested Splunk sourcetype where null may index as value.",
-                            invariants_preserved="Explicitly excludes null literal alongside field presence.",
+                            invariants_preserved="Explicitly handles JSON null literal in negated presence filter.",
                             original_query=current_query,
                             rewritten_query=rewritten,
                             action="REWRITTEN",
@@ -186,8 +194,8 @@ def verify_and_rewrite(
                     mitigated_high_findings.add(("W_SPLUNK_NEGATED_NULL_MATCH", fld))
                     current_query = rewritten
 
-        # 2. Explicit null check
-        if isinstance(val, SigmaNull):
+        # 2. Explicit positive null check (Field: null -> NOT Field=*)
+        if not in_not and isinstance(val, SigmaNull):
             ce = {"event_id": "ce_null", "event_ts": FIXED_TS, fld: None}
             if engine == "splunk":
                 add_finding(
@@ -197,6 +205,25 @@ def verify_and_rewrite(
                     f"Splunk 'NOT {fld}=*' fails when JSON '{fld}' is explicitly null under INDEXED_EXTRACTIONS=json.",
                     ce,
                 )
+                rewritten = re.sub(
+                    rf"(?<!NOT\s)\bNOT\s+{re.escape(fld or '')}=\*",
+                    f"(NOT {fld}=* OR {fld}=\"null\")",
+                    current_query,
+                )
+                if rewritten != current_query:
+                    rewrites.append(
+                        BoundedRewrite(
+                            rule_id="R_SPLUNK_NULL_SAFE_MISSING",
+                            engine=engine,
+                            preconditions="JSON-ingested Splunk sourcetype where null indexes as Field=*.",
+                            invariants_preserved="Includes explicit JSON null alongside missing fields.",
+                            original_query=current_query,
+                            rewritten_query=rewritten,
+                            action="REWRITTEN",
+                        )
+                    )
+                    mitigated_high_findings.add(("W_SPLUNK_NULL_PRESENCE", fld))
+                    current_query = rewritten
 
         # 3. Negation in SQLite without COALESCE guard
         if in_not and engine == "sqlite" and "COALESCE" not in current_query:
@@ -241,6 +268,22 @@ def verify_and_rewrite(
                         f"Splunk '{fld} IN (...)' crosses major-breaker delimiters between multi-character wildcard tokens.",
                         ce,
                     )
+                    items = re.findall(r'"([^"]*)"', in_match.group(1))
+                    if items:
+                        or_expr = "(" + " OR ".join(f'{fld}="{it}"' for it in items) + ")"
+                        rewritten = current_query[:in_match.start()] + or_expr + current_query[in_match.end():]
+                        rewrites.append(
+                            BoundedRewrite(
+                                rule_id="R_SPLUNK_IN_TO_OR",
+                                engine=engine,
+                                preconditions="Multi-wildcard Splunk IN list crossing major-breaker delimiters.",
+                                invariants_preserved="Expands IN list to explicit OR equality clauses avoiding IN-wildcard pruning.",
+                                original_query=current_query,
+                                rewritten_query=rewritten,
+                                action="REWRITTEN",
+                            )
+                        )
+                        current_query = rewritten
 
         # 5. Array null semantics
         if fld in ("Tags", "CommandArgs") and isinstance(val, SigmaNull):
@@ -250,6 +293,17 @@ def verify_and_rewrite(
                 fld,
                 f"Null check on array-valued field '{fld}' diverges across engines for [] vs [null].",
             )
+
+        # 5b. Non-ASCII case-variant literals in SQLite LIKE/LOWER or Splunk (ASCII-only folding without ICU)
+        if engine in ("sqlite", "splunk") and isinstance(val, SigmaString) and not isinstance(val, SigmaCasedString):
+            plain_u = val.to_plain()
+            if any(ord(ch) > 127 and ch.lower() != ch.upper() for ch in plain_u):
+                add_finding(
+                    "W_SQLITE_EXACT_CASE_SENSITIVE" if engine == "sqlite" else "W_KEYWORD_TOKEN_BOUNDARY",
+                    "MEDIUM",
+                    fld,
+                    f"Non-ASCII case-variant literal on '{fld}' exceeds ASCII-only casefolding in {engine}.",
+                )
 
         # 6. SQLite exact '=' is case-sensitive when no backslash/wildcard triggers LIKE;
         #    also handle boolean-string ('true'/'false') against integer 1/0 columns
@@ -352,6 +406,17 @@ def verify_and_rewrite(
                         f"Case-sensitive regex on '{fld}' interacts unpredictably with lowercase index normalizers.",
                         ce,
                     )
+                    rewrites.append(
+                        BoundedRewrite(
+                            rule_id="R_REFUSE_UNFAITHFUL",
+                            engine=engine,
+                            preconditions="Requires normalizer-free raw subfield (absent in strict keyword+lowercase schema).",
+                            invariants_preserved="Refuses silent uppercase regex misses under lowercase normalizers.",
+                            original_query=current_query,
+                            rewritten_query=None,
+                            action="REFUSED_UNFAITHFUL",
+                        )
+                    )
             if engine == "splunk" and "\\\\" in pat:
                 add_finding(
                     "W_SPLUNK_REX_BACKSLASH",
@@ -448,4 +513,5 @@ def verify_and_rewrite(
         status=status,
         findings=findings,
         rewrites=rewrites,
+        mitigated_findings=mitigated_high_findings,
     )

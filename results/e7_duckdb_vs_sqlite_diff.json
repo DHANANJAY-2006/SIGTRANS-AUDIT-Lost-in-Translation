@@ -1,19 +1,21 @@
 {
   "duckdb_version": "2.0.1",
   "ingest_parity": {
-    "expected": 2925,
-    "observed": 2925,
+    "expected": 6957,
+    "observed": 6957,
     "parity_ok": true
   },
-  "real_rules_activated_in_oracle": 1484,
-  "divergent_vs_oracle": 1275,
-  "rules_with_fn": 1273,
-  "rules_with_fp": 2,
-  "duckdb_vs_sqlite_diff_count": 879,
-  "exec_errors_count": 39,
+  "real_rules_activated_in_oracle": 2041,
+  "divergent_vs_oracle": 1883,
+  "rules_with_fn": 1881,
+  "rules_with_fp": 3,
+  "duckdb_vs_sqlite_diff_count": 1307,
+  "exec_errors_count": 41,
   "exec_errors_top": {
     "Conversion Error: Could not convert string 'true' to INT32": 38,
-    "Conversion Error: Could not convert string 'false' to INT32": 1
+    "Conversion Error: Could not convert string '/bin/ksh' to INT32 when casting from source column a1": 1,
+    "Conversion Error: Could not convert string 'false' to INT32": 1,
+    "Conversion Error: Could not convert string 'DWORD (0x00000000)' to INT32 when casting from source column Details": 1
   },
   "duckdb_vs_sqlite_diff_samples": [
     {
@@ -25,24 +27,31 @@
     },
     {
       "rule_key": "rules/linux/file_event/file_event_lnx_persistence_sudoers_files.yml",
-      "oracle_count": 2,
-      "sqlite_count": 2,
-      "duckdb_count": 1,
+      "oracle_count": 3,
+      "sqlite_count": 3,
+      "duckdb_count": 2,
       "query": "SELECT event_id FROM logs WHERE (TargetFilename='/etc/sudoers' OR TargetFilename LIKE '/etc/sudoers.d/%' ESCAPE '\\') AND (NOT COALESCE((Image LIKE '%/usr/bin/dpkg' ESCAPE '\\' AND TargetFilename='/etc/sudoers.d/README.dpk"
     },
     {
       "rule_key": "rules/linux/file_event/file_event_lnx_susp_cron_file_created.yml",
-      "oracle_count": 2,
-      "sqlite_count": 2,
-      "duckdb_count": 1,
+      "oracle_count": 4,
+      "sqlite_count": 4,
+      "duckdb_count": 3,
       "query": "SELECT event_id FROM logs WHERE ((TargetFilename LIKE '/etc/cron.d/%' ESCAPE '\\' OR TargetFilename LIKE '/etc/cron.daily/%' ESCAPE '\\' OR TargetFilename LIKE '/etc/cron.hourly/%' ESCAPE '\\' OR TargetFilename LIKE '/etc/c"
     },
     {
       "rule_key": "rules/linux/file_event/file_event_lnx_susp_filename_with_embedded_base64_command.yml",
-      "oracle_count": 2,
-      "sqlite_count": 2,
-      "duckdb_count": 1,
+      "oracle_count": 4,
+      "sqlite_count": 4,
+      "duckdb_count": 3,
       "query": "SELECT event_id FROM logs WHERE TargetFilename LIKE '%{echo%' ESCAPE '\\' OR TargetFilename LIKE '%{base64,-d}%' ESCAPE '\\'"
+    },
+    {
+      "rule_key": "rules/linux/file_event/file_event_lnx_susp_shell_script_under_profile_directory.yml",
+      "oracle_count": 4,
+      "sqlite_count": 4,
+      "duckdb_count": 3,
+      "query": "SELECT event_id FROM logs WHERE TargetFilename LIKE '%/etc/profile.d/%' ESCAPE '\\' AND (TargetFilename LIKE '%.csh' ESCAPE '\\' OR TargetFilename LIKE '%.sh' ESCAPE '\\')"
     },
     {
       "rule_key": "rules/linux/file_event/file_event_lnx_triple_cross_rootkit_persistence.yml",
@@ -53,9 +62,9 @@
     },
     {
       "rule_key": "rules/linux/file_event/file_event_lnx_wget_download_file_in_tmp_dir.yml",
-      "oracle_count": 2,
-      "sqlite_count": 2,
-      "duckdb_count": 1,
+      "oracle_count": 4,
+      "sqlite_count": 4,
+      "duckdb_count": 3,
       "query": "SELECT event_id FROM logs WHERE Image LIKE '%/wget' ESCAPE '\\' AND (TargetFilename LIKE '/tmp/%' ESCAPE '\\' OR TargetFilename LIKE '/var/tmp/%' ESCAPE '\\')"
     },
     {
@@ -64,13 +73,6 @@
       "sqlite_count": 3,
       "duckdb_count": 2,
       "query": "SELECT event_id FROM logs WHERE Image LIKE '%/bin/bash' ESCAPE '\\' AND (NOT COALESCE((DestinationIp='127.0.0.1' OR DestinationIp='0.0.0.0'), 0))"
-    },
-    {
-      "rule_key": "rules/linux/network_connection/net_connection_lnx_ngrok_tunnel.yml",
-      "oracle_count": 2,
-      "sqlite_count": 2,
-      "duckdb_count": 1,
-      "query": "SELECT event_id FROM logs WHERE DestinationHostname LIKE '%tunnel.us.ngrok.com%' ESCAPE '\\' OR DestinationHostname LIKE '%tunnel.eu.ngrok.com%' ESCAPE '\\' OR DestinationHostname LIKE '%tunnel.ap.ngrok.com%' ESCAPE '\\' OR"
     }
   ]
 }

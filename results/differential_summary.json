@@ -2,8 +2,8 @@
   "logsource_filtered": false,
   "logsource_applicable_real_rules": 415,
   "gate1_strict_mapping_only": {
-    "affected_real_rules_unique": 69,
-    "affected_real_rule_backend_pairs": 72,
+    "affected_real_rules_unique": 101,
+    "affected_real_rule_backend_pairs": 109,
     "divergence_classes_real": [
       "bool_string_coercion",
       "case_sensitivity",
@@ -30,15 +30,15 @@
   },
   "per_engine": {
     "sqlite": {
-      "real_rules_activated_in_oracle": 237,
-      "real_rules_divergent": 58,
-      "real_rules_with_fn": 58,
+      "real_rules_activated_in_oracle": 321,
+      "real_rules_divergent": 87,
+      "real_rules_with_fn": 87,
       "real_rules_with_fp": 0,
       "real_exec_errors": 0,
       "probe_divergent": 4
     },
     "opensearch_ci": {
-      "real_rules_activated_in_oracle": 240,
+      "real_rules_activated_in_oracle": 323,
       "real_rules_divergent": 6,
       "real_rules_with_fn": 4,
       "real_rules_with_fp": 2,
@@ -46,25 +46,25 @@
       "probe_divergent": 8
     },
     "opensearch_strict": {
-      "real_rules_activated_in_oracle": 240,
-      "real_rules_divergent": 189,
-      "real_rules_with_fn": 188,
-      "real_rules_with_fp": 2,
+      "real_rules_activated_in_oracle": 323,
+      "real_rules_divergent": 279,
+      "real_rules_with_fn": 278,
+      "real_rules_with_fp": 3,
       "real_exec_errors": 2,
       "probe_divergent": 8
     },
     "opensearch_default": {
-      "real_rules_activated_in_oracle": 237,
-      "real_rules_divergent": 216,
-      "real_rules_with_fn": 205,
+      "real_rules_activated_in_oracle": 320,
+      "real_rules_divergent": 299,
+      "real_rules_with_fn": 289,
       "real_rules_with_fp": 15,
       "real_exec_errors": 5,
       "probe_divergent": 24
     },
     "splunk": {
-      "real_rules_activated_in_oracle": 246,
-      "real_rules_divergent": 8,
-      "real_rules_with_fn": 5,
+      "real_rules_activated_in_oracle": 330,
+      "real_rules_divergent": 16,
+      "real_rules_with_fn": 13,
       "real_rules_with_fp": 3,
       "real_exec_errors": 0,
       "probe_divergent": 9

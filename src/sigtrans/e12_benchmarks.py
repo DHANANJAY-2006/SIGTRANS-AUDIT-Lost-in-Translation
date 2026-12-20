@@ -126,9 +126,13 @@ def run_e12(
                 "sqlite_db_bytes": db_bytes,
                 "cold_orig_median_ms": round(statistics.median(cold_orig), 4),
                 "warm_orig_median_ms": round(statistics.median(warm_orig), 4),
+                "warm_orig_iqr_ms": round(percentile(sorted(warm_orig), 75) - percentile(sorted(warm_orig), 25), 4),
+                "warm_orig_ci95_ms": bootstrap_ci_median(warm_orig),
                 "warm_orig_p95_ms": round(percentile(sorted(warm_orig), 95), 4),
                 "cold_rew_median_ms": round(statistics.median(cold_rew), 4),
                 "warm_rew_median_ms": round(statistics.median(warm_rew), 4),
+                "warm_rew_iqr_ms": round(percentile(sorted(warm_rew), 75) - percentile(sorted(warm_rew), 25), 4),
+                "warm_rew_ci95_ms": bootstrap_ci_median(warm_rew),
                 "warm_rew_p95_ms": round(percentile(sorted(warm_rew), 95), 4),
             }
         )

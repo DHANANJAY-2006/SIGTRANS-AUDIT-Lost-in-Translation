@@ -95,6 +95,9 @@ def _audit_flag_ground_truth(rule: SigmaRule, engine: str, compiled_query: str, 
         ok = " IN (" in compiled_query
         return ok, "Splunk IN clause wildcards cross major-breaker characters"
     if code == "W_KEYWORD_TOKEN_BOUNDARY":
+        if field and field != "_raw":
+            # Non-ASCII case-variant literal in Splunk (ASCII-only folding)
+            return any(ord(ch) > 127 and ch.lower() != ch.upper() for ch in str(rule.detection.to_dict() if hasattr(rule.detection, "to_dict") else compiled_query)), "non-ASCII case-variant literal exceeds Splunk ASCII-only folding"
         # Standalone bare keyword or wildcard pattern
         parsed_asts = [c.parsed for c in rule.detection.parsed_condition if getattr(c, "parsed", None) is not None]
         ok = any(k == "KEYWORD" for ast_root in parsed_asts for k, _, _, _ in _walk(ast_root))
@@ -228,8 +231,10 @@ def run_out_of_corpus_eval(results_dir: Path, sigma_root: Path) -> dict[str, Any
     return out
 
 
-def run_sqlite_index_scaling_bench(results_dir: Path, n_reps: int = 15) -> dict[str, Any]:
-    """Native SQLite 5k..250k row scaling across B-tree '=', unindexed LOWER(), expression index LOWER(), and COLLATE NOCASE."""
+def run_sqlite_index_scaling_bench(results_dir: Path, n_reps: int = 30) -> dict[str, Any]:
+    """Native SQLite 5k..250k row scaling with balanced warm-cache parity and cold vs warm baselines."""
+    from sigtrans.e12_benchmarks import bootstrap_ci_median
+
     row_sizes = [5_000, 50_000, 100_000, 250_000]
     results = []
     with tempfile.TemporaryDirectory() as td:
@@ -248,7 +253,6 @@ def run_sqlite_index_scaling_bench(results_dir: Path, n_reps: int = 15) -> dict[
             conn.execute("CREATE INDEX idx_image_btree ON logs(Image)")
             conn.commit()
 
-            # Check query plans via EXPLAIN QUERY PLAN
             q_btree = "SELECT event_id FROM logs WHERE Image='C:\\Windows\\System32\\whoami.exe'"
             q_lower = "SELECT event_id FROM logs WHERE LOWER(Image)=LOWER('C:\\Windows\\System32\\whoami.exe')"
             q_nocase = "SELECT event_id FROM logs WHERE Image='C:\\Windows\\System32\\whoami.exe' COLLATE NOCASE"
@@ -256,25 +260,17 @@ def run_sqlite_index_scaling_bench(results_dir: Path, n_reps: int = 15) -> dict[
             plan_btree = " | ".join(str(r[3]) for r in conn.execute(f"EXPLAIN QUERY PLAN {q_btree}").fetchall())
             plan_lower_unidx = " | ".join(str(r[3]) for r in conn.execute(f"EXPLAIN QUERY PLAN {q_lower}").fetchall())
 
-            # Time (1) standard B-tree '=' (misses lowercase witness rows!) and (2) unindexed LOWER() (full scan!)
-            # Warm cache once, then measure n_reps
-            conn.execute(q_btree).fetchall()
-            conn.execute(q_lower).fetchall()
-
-            t_btree = []
+            # Measure unindexed LOWER() before creating idx_image_lower, using 5 warmup passes
+            for _ in range(5):
+                conn.execute(q_lower).fetchall()
             t_lower_unidx = []
-            cnt_btree = len(conn.execute(q_btree).fetchall())
             cnt_lower = len(conn.execute(q_lower).fetchall())
             for _ in range(n_reps):
-                s = time.perf_counter()
-                conn.execute(q_btree).fetchall()
-                t_btree.append((time.perf_counter() - s) * 1000.0)
-
                 s = time.perf_counter()
                 conn.execute(q_lower).fetchall()
                 t_lower_unidx.append((time.perf_counter() - s) * 1000.0)
 
-            # Create expression index on LOWER(Image) and COLLATE NOCASE index
+            # Create expression index on LOWER(Image) and COLLATE NOCASE index, then close & reopen for cold/warm parity
             t_idx0 = time.perf_counter()
             conn.execute("CREATE INDEX idx_image_lower ON logs(LOWER(Image))")
             expr_idx_build_ms = (time.perf_counter() - t_idx0) * 1000.0
@@ -283,13 +279,32 @@ def run_sqlite_index_scaling_bench(results_dir: Path, n_reps: int = 15) -> dict[
 
             plan_lower_expr = " | ".join(str(r[3]) for r in conn.execute(f"EXPLAIN QUERY PLAN {q_lower}").fetchall())
             plan_nocase_idx = " | ".join(str(r[3]) for r in conn.execute(f"EXPLAIN QUERY PLAN {q_nocase}").fetchall())
+            conn.close()
 
-            conn.execute(q_lower).fetchall()
-            conn.execute(q_nocase).fetchall()
-            t_lower_expr = []
-            t_nocase_idx = []
+            # Fresh connection so all three indexed queries start under symmetric cache conditions
+            conn = sqlite3.connect(db_path)
+            s = time.perf_counter()
+            cnt_btree = len(conn.execute(q_btree).fetchall())
+            cold_btree_ms = (time.perf_counter() - s) * 1000.0
+            s = time.perf_counter()
+            cnt_lower = len(conn.execute(q_lower).fetchall())
+            cold_lower_expr_ms = (time.perf_counter() - s) * 1000.0
+            s = time.perf_counter()
             cnt_nocase = len(conn.execute(q_nocase).fetchall())
+            cold_nocase_ms = (time.perf_counter() - s) * 1000.0
+
+            # Symmetric 5-pass warmup across all three indexed queries
+            for _ in range(5):
+                conn.execute(q_btree).fetchall()
+                conn.execute(q_lower).fetchall()
+                conn.execute(q_nocase).fetchall()
+
+            t_btree, t_lower_expr, t_nocase_idx = [], [], []
             for _ in range(n_reps):
+                s = time.perf_counter()
+                conn.execute(q_btree).fetchall()
+                t_btree.append((time.perf_counter() - s) * 1000.0)
+
                 s = time.perf_counter()
                 conn.execute(q_lower).fetchall()
                 t_lower_expr.append((time.perf_counter() - s) * 1000.0)
@@ -309,13 +324,24 @@ def run_sqlite_index_scaling_bench(results_dir: Path, n_reps: int = 15) -> dict[
                     "plan_lower_unindexed": plan_lower_unidx,
                     "plan_lower_expr_indexed": plan_lower_expr,
                     "plan_nocase_indexed": plan_nocase_idx,
+                    "cold_btree_eq_ms": round(cold_btree_ms, 3),
+                    "cold_lower_expr_ms": round(cold_lower_expr_ms, 3),
+                    "cold_nocase_ms": round(cold_nocase_ms, 3),
                     "btree_eq_median_ms": round(statistics.median(t_btree), 3),
+                    "btree_eq_iqr_ms": round(_percentile(t_btree, 75) - _percentile(t_btree, 25), 3),
+                    "btree_eq_ci95_ms": bootstrap_ci_median(t_btree),
                     "btree_eq_p95_ms": round(_percentile(t_btree, 95), 3),
                     "lower_unindexed_median_ms": round(statistics.median(t_lower_unidx), 3),
+                    "lower_unindexed_iqr_ms": round(_percentile(t_lower_unidx, 75) - _percentile(t_lower_unidx, 25), 3),
+                    "lower_unindexed_ci95_ms": bootstrap_ci_median(t_lower_unidx),
                     "lower_unindexed_p95_ms": round(_percentile(t_lower_unidx, 95), 3),
                     "lower_expr_indexed_median_ms": round(statistics.median(t_lower_expr), 3),
+                    "lower_expr_indexed_iqr_ms": round(_percentile(t_lower_expr, 75) - _percentile(t_lower_expr, 25), 3),
+                    "lower_expr_indexed_ci95_ms": bootstrap_ci_median(t_lower_expr),
                     "lower_expr_indexed_p95_ms": round(_percentile(t_lower_expr, 95), 3),
                     "nocase_indexed_median_ms": round(statistics.median(t_nocase_idx), 3),
+                    "nocase_indexed_iqr_ms": round(_percentile(t_nocase_idx, 75) - _percentile(t_nocase_idx, 25), 3),
+                    "nocase_indexed_ci95_ms": bootstrap_ci_median(t_nocase_idx),
                     "nocase_indexed_p95_ms": round(_percentile(t_nocase_idx, 95), 3),
                     "expr_index_build_ms": round(expr_idx_build_ms, 2),
                 }

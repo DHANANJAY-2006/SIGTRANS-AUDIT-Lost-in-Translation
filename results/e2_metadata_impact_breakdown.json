@@ -2,42 +2,42 @@
   "totals": {
     "all_sigmahq_rules": 3163,
     "schema_covered_rules": 2393,
-    "activated_real_rules": 1547,
-    "strict_divergent_unique_rules": 460,
-    "opensearch_default_divergent_unique_rules": 1282
+    "activated_real_rules": 2104,
+    "strict_divergent_unique_rules": 664,
+    "opensearch_default_divergent_unique_rules": 1837
   },
   "by_severity": {
     "critical": {
       "all_corpus": 71,
       "schema_covered": 51,
-      "activated": 41,
-      "strict_divergent": 9,
-      "divergent_pct_of_activated": 21.95,
-      "sqlite_activated": 40,
-      "sqlite_divergent": 9,
-      "sqlite_pct": 22.5,
-      "opensearch_ci_activated": 41,
+      "activated": 44,
+      "strict_divergent": 10,
+      "divergent_pct_of_activated": 22.73,
+      "sqlite_activated": 43,
+      "sqlite_divergent": 10,
+      "sqlite_pct": 23.26,
+      "opensearch_ci_activated": 44,
       "opensearch_ci_divergent": 0,
       "opensearch_ci_pct": 0.0,
-      "splunk_activated": 41,
+      "splunk_activated": 44,
       "splunk_divergent": 0,
       "splunk_pct": 0.0
     },
     "high": {
       "all_corpus": 1426,
       "schema_covered": 1116,
-      "activated": 707,
-      "strict_divergent": 187,
-      "divergent_pct_of_activated": 26.45,
-      "sqlite_activated": 676,
-      "sqlite_divergent": 182,
-      "sqlite_pct": 26.92,
-      "opensearch_ci_activated": 702,
-      "opensearch_ci_divergent": 4,
-      "opensearch_ci_pct": 0.57,
-      "splunk_activated": 707,
-      "splunk_divergent": 3,
-      "splunk_pct": 0.42
+      "activated": 983,
+      "strict_divergent": 296,
+      "divergent_pct_of_activated": 30.11,
+      "sqlite_activated": 952,
+      "sqlite_divergent": 287,
+      "sqlite_pct": 30.15,
+      "opensearch_ci_activated": 978,
+      "opensearch_ci_divergent": 5,
+      "opensearch_ci_pct": 0.51,
+      "splunk_activated": 983,
+      "splunk_divergent": 9,
+      "splunk_pct": 0.92
     },
     "informational": {
       "all_corpus": 26,
@@ -58,68 +58,68 @@
     "low": {
       "all_corpus": 275,
       "schema_covered": 182,
-      "activated": 143,
-      "strict_divergent": 46,
-      "divergent_pct_of_activated": 32.17,
-      "sqlite_activated": 138,
-      "sqlite_divergent": 43,
-      "sqlite_pct": 31.16,
-      "opensearch_ci_activated": 142,
-      "opensearch_ci_divergent": 1,
-      "opensearch_ci_pct": 0.7,
-      "splunk_activated": 143,
-      "splunk_divergent": 2,
-      "splunk_pct": 1.4
+      "activated": 170,
+      "strict_divergent": 52,
+      "divergent_pct_of_activated": 30.59,
+      "sqlite_activated": 165,
+      "sqlite_divergent": 49,
+      "sqlite_pct": 29.7,
+      "opensearch_ci_activated": 169,
+      "opensearch_ci_divergent": 0,
+      "opensearch_ci_pct": 0.0,
+      "splunk_activated": 170,
+      "splunk_divergent": 3,
+      "splunk_pct": 1.76
     },
     "medium": {
       "all_corpus": 1365,
       "schema_covered": 1025,
-      "activated": 638,
-      "strict_divergent": 216,
-      "divergent_pct_of_activated": 33.86,
-      "sqlite_activated": 613,
-      "sqlite_divergent": 210,
-      "sqlite_pct": 34.26,
-      "opensearch_ci_activated": 636,
+      "activated": 889,
+      "strict_divergent": 304,
+      "divergent_pct_of_activated": 34.2,
+      "sqlite_activated": 864,
+      "sqlite_divergent": 293,
+      "sqlite_pct": 33.91,
+      "opensearch_ci_activated": 886,
       "opensearch_ci_divergent": 1,
-      "opensearch_ci_pct": 0.16,
-      "splunk_activated": 638,
-      "splunk_divergent": 6,
-      "splunk_pct": 0.94
+      "opensearch_ci_pct": 0.11,
+      "splunk_activated": 889,
+      "splunk_divergent": 15,
+      "splunk_pct": 1.69
     }
   },
   "by_status": {
     "experimental": {
       "all_corpus": 249,
-      "strict_divergent": 22
+      "strict_divergent": 47
     },
     "stable": {
       "all_corpus": 77,
-      "strict_divergent": 11
+      "strict_divergent": 13
     },
     "test": {
       "all_corpus": 2837,
-      "strict_divergent": 427
+      "strict_divergent": 604
     }
   },
   "top_categories_divergent": [
     {
       "category": "process_creation",
-      "activated": 849,
-      "strict_divergent": 293,
-      "divergent_pct_of_activated": 34.51
+      "activated": 1201,
+      "strict_divergent": 466,
+      "divergent_pct_of_activated": 38.8
     },
     {
       "category": "other",
-      "activated": 159,
-      "strict_divergent": 58,
-      "divergent_pct_of_activated": 36.48
+      "activated": 177,
+      "strict_divergent": 71,
+      "divergent_pct_of_activated": 40.11
     },
     {
       "category": "registry_set",
-      "activated": 120,
-      "strict_divergent": 49,
-      "divergent_pct_of_activated": 40.83
+      "activated": 162,
+      "strict_divergent": 60,
+      "divergent_pct_of_activated": 37.04
     },
     {
       "category": "network_connection",
@@ -129,9 +129,9 @@
     },
     {
       "category": "image_load",
-      "activated": 73,
-      "strict_divergent": 7,
-      "divergent_pct_of_activated": 9.59
+      "activated": 77,
+      "strict_divergent": 8,
+      "divergent_pct_of_activated": 10.39
     },
     {
       "category": "process_access",
@@ -140,22 +140,34 @@
       "divergent_pct_of_activated": 38.89
     },
     {
+      "category": "ps_script",
+      "activated": 148,
+      "strict_divergent": 5,
+      "divergent_pct_of_activated": 3.38
+    },
+    {
       "category": "file_event",
-      "activated": 112,
+      "activated": 161,
       "strict_divergent": 3,
-      "divergent_pct_of_activated": 2.68
+      "divergent_pct_of_activated": 1.86
     },
     {
       "category": "dns_query",
-      "activated": 20,
+      "activated": 22,
       "strict_divergent": 2,
-      "divergent_pct_of_activated": 10.0
+      "divergent_pct_of_activated": 9.09
     },
     {
-      "category": "ps_script",
-      "activated": 67,
+      "category": "registry_event",
+      "activated": 18,
       "strict_divergent": 2,
-      "divergent_pct_of_activated": 2.99
+      "divergent_pct_of_activated": 11.11
+    },
+    {
+      "category": "application",
+      "activated": 12,
+      "strict_divergent": 1,
+      "divergent_pct_of_activated": 8.33
     },
     {
       "category": "database",
@@ -167,27 +179,33 @@
   "by_product_divergent": [
     {
       "product": "windows",
-      "activated": 1341,
-      "strict_divergent": 433,
-      "divergent_pct_of_activated": 32.29
+      "activated": 1838,
+      "strict_divergent": 631,
+      "divergent_pct_of_activated": 34.33
     },
     {
       "product": "linux",
-      "activated": 119,
-      "strict_divergent": 17,
-      "divergent_pct_of_activated": 14.29
+      "activated": 163,
+      "strict_divergent": 20,
+      "divergent_pct_of_activated": 12.27
     },
     {
       "product": "macos",
-      "activated": 51,
-      "strict_divergent": 5,
-      "divergent_pct_of_activated": 9.8
+      "activated": 67,
+      "strict_divergent": 6,
+      "divergent_pct_of_activated": 8.96
     },
     {
       "product": "cisco",
       "activated": 14,
-      "strict_divergent": 4,
-      "divergent_pct_of_activated": 28.57
+      "strict_divergent": 5,
+      "divergent_pct_of_activated": 35.71
+    },
+    {
+      "product": "sql",
+      "activated": 1,
+      "strict_divergent": 1,
+      "divergent_pct_of_activated": 100.0
     },
     {
       "product": "other",
@@ -199,63 +217,63 @@
   "top_mitre_tactics_divergent": [
     {
       "tactic": "stealth",
-      "activated": 495,
-      "strict_divergent": 159
+      "activated": 665,
+      "strict_divergent": 227
     },
     {
       "tactic": "execution",
-      "activated": 425,
-      "strict_divergent": 127
+      "activated": 597,
+      "strict_divergent": 189
     },
     {
       "tactic": "persistence",
-      "activated": 308,
-      "strict_divergent": 67
-    },
-    {
-      "tactic": "privilege-escalation",
-      "activated": 298,
-      "strict_divergent": 65
+      "activated": 425,
+      "strict_divergent": 106
     },
     {
       "tactic": "defense-impairment",
-      "activated": 146,
-      "strict_divergent": 59
+      "activated": 231,
+      "strict_divergent": 99
+    },
+    {
+      "tactic": "privilege-escalation",
+      "activated": 385,
+      "strict_divergent": 94
     },
     {
       "tactic": "command-and-control",
-      "activated": 130,
-      "strict_divergent": 52
+      "activated": 179,
+      "strict_divergent": 64
     },
     {
       "tactic": "discovery",
-      "activated": 143,
-      "strict_divergent": 43
+      "activated": 185,
+      "strict_divergent": 60
     },
     {
       "tactic": "credential-access",
-      "activated": 158,
-      "strict_divergent": 31
-    },
-    {
-      "tactic": "exfiltration",
-      "activated": 42,
-      "strict_divergent": 23
+      "activated": 204,
+      "strict_divergent": 48
     },
     {
       "tactic": "lateral-movement",
-      "activated": 57,
-      "strict_divergent": 23
+      "activated": 78,
+      "strict_divergent": 33
     },
     {
       "tactic": "impact",
-      "activated": 50,
-      "strict_divergent": 16
+      "activated": 66,
+      "strict_divergent": 27
+    },
+    {
+      "tactic": "exfiltration",
+      "activated": 52,
+      "strict_divergent": 25
     },
     {
       "tactic": "collection",
-      "activated": 44,
-      "strict_divergent": 15
+      "activated": 61,
+      "strict_divergent": 19
     }
   ]
 }

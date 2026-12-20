@@ -211,20 +211,31 @@ def run_splunk_stage(
 
     rewritten_tested = 0
     rewritten_fixed = 0
+    rewritten_exact_zero = 0
+    per_rule_outcomes: list[dict[str, Any]] = []
     orig_lats: list[float] = []
     rew_lats: list[float] = []
+
+    from sigtrans.defense import verify_and_rewrite
 
     for d in spl_divs:
         if d["source"] != "real_sigmahq":
             continue
         rkey = d["rule_key"]
         full_q = d["compiled_query"]
-        # Extract the part after sourcetype="..." and before | table event_id
-        m = re.match(r'^search index=sigtrans sourcetype="sigtrans:canonical"\s+(.*?)\s*\|\s*table event_id$', full_q, flags=re.DOTALL)
-        if not m:
+        sr = SigmaRule.from_yaml(rules[rkey]["yaml_text"])
+        rep = verify_and_rewrite(sr, "splunk", full_q, policy_mode="block")
+        rws = [rw for rw in rep.rewrites if rw.action == "REWRITTEN" and rw.rewritten_query]
+        if not rws:
             continue
-        inner = m.group(1)
-        rew_inner = _rewrite_splunk_in_wildcards(_rewrite_splunk_null(inner))
+        rew_full = rws[-1].rewritten_query
+        assert rew_full is not None
+        m_orig = re.match(r'^search index=sigtrans sourcetype="sigtrans:canonical"\s+(.*?)\s*\|\s*table event_id$', full_q, flags=re.DOTALL)
+        m_rew = re.match(r'^search index=sigtrans sourcetype="sigtrans:canonical"\s+(.*?)\s*\|\s*table event_id$', rew_full, flags=re.DOTALL)
+        if not m_orig or not m_rew:
+            continue
+        inner = m_orig.group(1)
+        rew_inner = m_rew.group(1)
         if rew_inner == inner:
             continue
         rewritten_tested += 1
@@ -239,6 +250,16 @@ def run_splunk_stage(
         new_err = len(o_ids ^ set(res_new.matched_ids))
         if new_err < old_err:
             rewritten_fixed += 1
+        if new_err == 0:
+            rewritten_exact_zero += 1
+        per_rule_outcomes.append(
+            {
+                "rule_key": rkey,
+                "old_err": old_err,
+                "new_err": new_err,
+                "exact_zero": new_err == 0,
+            }
+        )
 
     # Minimize representative Splunk witnesses (unique event_id per trial, zero index cleans!)
     witnesses = []
@@ -289,6 +310,8 @@ def run_splunk_stage(
         "splunk_witnesses_minimized": len(witnesses),
         "splunk_rewritable_real_rules": rewritten_tested,
         "splunk_rewrites_error_reduced": rewritten_fixed,
+        "splunk_rewrites_exact_zero": rewritten_exact_zero,
+        "splunk_per_rule_outcomes": per_rule_outcomes,
         "n_reps": n_reps,
         "orig_median_ms": round(statistics.median(orig_lats), 2) if orig_lats else 0.0,
         "orig_median_ci95_ms": bootstrap_ci_median(orig_lats),

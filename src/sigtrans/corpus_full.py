@@ -68,7 +68,7 @@ def main() -> None:
             continue
         ast = rule.detection.parsed_condition[0].parsed
         matched_any = False
-        for variant in (0, 1):
+        for variant in (0, 1, 2, 3):
             ev: dict[str, Any] = {}
             neg_fields: set[str] = set()
             _collect_assignments(ast, schema_fields, ev, neg_fields, variant=variant)
