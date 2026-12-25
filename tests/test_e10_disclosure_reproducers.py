@@ -50,8 +50,9 @@ detection:
     assert ".{2,128}" in q and "/.*(" in q
 
 
-def test_disc03_opensearch_cidr_literal_lowering():
-    yml = """title: DISC-03 Repro
+def test_disc03_retracted_opensearch_cidr_requires_ip_mapping():
+    """Verify pySigma CIDR query_string syntax works natively when mapped as type: ip."""
+    yml = """title: Retracted DISC-03 Mapping Precondition
 logsource:
   category: network_connection
   product: windows

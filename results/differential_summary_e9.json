@@ -10,10 +10,9 @@
     "divergence_classes_all": [
       "analyzer_tokenization",
       "case_sensitivity",
-      "other_semantic",
       "regex_dialect"
     ],
-    "probe_divergent_pairs": 3
+    "probe_divergent_pairs": 2
   },
   "per_engine": {
     "sqlite": {
@@ -30,7 +29,7 @@
       "real_rules_with_fn": 0,
       "real_rules_with_fp": 0,
       "real_exec_errors": 3,
-      "probe_divergent": 3
+      "probe_divergent": 2
     },
     "opensearch_strict": {
       "real_rules_activated_in_oracle": 46,
@@ -38,7 +37,7 @@
       "real_rules_with_fn": 7,
       "real_rules_with_fp": 2,
       "real_exec_errors": 3,
-      "probe_divergent": 1
+      "probe_divergent": 0
     },
     "opensearch_default": {
       "real_rules_activated_in_oracle": 46,

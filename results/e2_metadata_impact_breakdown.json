@@ -33,8 +33,8 @@
       "sqlite_divergent": 287,
       "sqlite_pct": 30.15,
       "opensearch_ci_activated": 978,
-      "opensearch_ci_divergent": 5,
-      "opensearch_ci_pct": 0.51,
+      "opensearch_ci_divergent": 3,
+      "opensearch_ci_pct": 0.31,
       "splunk_activated": 983,
       "splunk_divergent": 9,
       "splunk_pct": 0.92
@@ -81,8 +81,8 @@
       "sqlite_divergent": 293,
       "sqlite_pct": 33.91,
       "opensearch_ci_activated": 886,
-      "opensearch_ci_divergent": 1,
-      "opensearch_ci_pct": 0.11,
+      "opensearch_ci_divergent": 0,
+      "opensearch_ci_pct": 0.0,
       "splunk_activated": 889,
       "splunk_divergent": 15,
       "splunk_pct": 1.69

@@ -2,7 +2,7 @@
   "settings": {
     "number_of_shards": 1,
     "number_of_replicas": 0,
-    "index.mapping.ignore_malformed": false,
+    "index.mapping.ignore_malformed": true,
     "analysis": {
       "normalizer": {
         "lowercase_norm": {
@@ -86,12 +86,10 @@
         "normalizer": "lowercase_norm"
       },
       "DestinationIp": {
-        "type": "keyword",
-        "normalizer": "lowercase_norm"
+        "type": "ip"
       },
       "SourceIp": {
-        "type": "keyword",
-        "normalizer": "lowercase_norm"
+        "type": "ip"
       },
       "QueryName": {
         "type": "keyword",

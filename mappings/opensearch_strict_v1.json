@@ -2,7 +2,7 @@
   "settings": {
     "number_of_shards": 1,
     "number_of_replicas": 0,
-    "index.mapping.ignore_malformed": false
+    "index.mapping.ignore_malformed": true
   },
   "mappings": {
     "dynamic": false,
@@ -25,8 +25,8 @@
       "User": {"type": "keyword"},
       "IntegrityLevel": {"type": "keyword"},
       "Provider_Name": {"type": "keyword"},
-      "DestinationIp": {"type": "keyword"},
-      "SourceIp": {"type": "keyword"},
+      "DestinationIp": {"type": "ip"},
+      "SourceIp": {"type": "ip"},
       "QueryName": {"type": "keyword"},
       "Hashes": {"type": "keyword"},
       "PipeName": {"type": "keyword"},

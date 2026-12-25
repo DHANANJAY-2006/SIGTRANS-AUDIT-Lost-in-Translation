@@ -6,8 +6,8 @@
     "opensearch": 5,
     "splunk": 4
   },
-  "elapsed_total_ms": 945.2,
-  "per_pair_mean_ms": 0.4147,
+  "elapsed_total_ms": 987.34,
+  "per_pair_mean_ms": 0.4332,
   "status_by_engine": {
     "sqlite": {
       "REWRITTEN": 487,
@@ -16,9 +16,9 @@
       "WARN": 7
     },
     "opensearch": {
-      "SAFE": 724,
+      "SAFE": 726,
       "WARN": 21,
-      "BLOCK": 20
+      "BLOCK": 18
     },
     "splunk": {
       "SAFE": 709,
@@ -38,7 +38,7 @@
       "W_KEYWORD_TOKEN_BOUNDARY": 21,
       "W_OPENSEARCH_CASE_REGEX_VS_NORMALIZER": 11,
       "W_REGEX_DOT_NEWLINE": 5,
-      "W_CIDR_LITERAL_ON_KEYWORD": 9
+      "W_CIDR_LITERAL_ON_KEYWORD": 7
     },
     "splunk": {
       "W_KEYWORD_TOKEN_BOUNDARY": 23,
@@ -49,11 +49,11 @@
       "W_SPLUNK_REX_BACKSLASH": 4
     }
   },
-  "total_flagged_pairs": 596,
-  "all_flagged_verified_hazards": 596,
+  "total_flagged_pairs": 594,
+  "all_flagged_verified_hazards": 594,
   "all_flagged_verified_precision_pct": 100.0,
-  "block_or_rewritten_total": 538,
-  "block_or_rewritten_verified": 538,
+  "block_or_rewritten_total": 536,
+  "block_or_rewritten_verified": 536,
   "block_or_rewritten_precision_pct": 100.0,
   "warn_only_total": 58,
   "warn_only_verified": 58,

@@ -372,39 +372,27 @@ def run_heldout_events_rewrite_eval(results_dir: Path, include_opensearch: bool 
     }
 
     if include_opensearch:
-        # Also test 3 OpenSearch CIDR rewrites live on OpenSearch ip mapping over unseen events
-        os_ip_map = json.loads(Path("mappings/opensearch_keyword_ci_v1.json").read_text())
-        for ipf in ("DestinationIp", "SourceIp"):
-            os_ip_map["mappings"]["properties"][ipf] = {"type": "ip"}
-        import tempfile
-        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as tf:
-            json.dump(os_ip_map, tf)
-            tmp_mp = Path(tf.name)
-        os_ip = OpenSearchEngine(index_name="sigtrans_ip_heldout_v1", mapping_path=tmp_mp)
+        # Verify the 3 real SigmaHQ CIDR rules pass natively unmodified on type: ip over 600 unseen events
+        os_ip = OpenSearchEngine(index_name="sigtrans_ip_heldout_v1", mapping_path=Path("mappings/opensearch_keyword_ci_v1.json"))
         os_ip.reset_and_ingest(heldout)
-        tmp_mp.unlink(missing_ok=True)
+        b_os = OpensearchLuceneBackend()
+        cidr_keys = [
+            "rules/windows/network_connection/net_connection_win_rdp_reverse_tunnel.yml",
+            "rules/windows/network_connection/net_connection_win_wscript_cscript_local_connection.yml",
+            "rules/windows/network_connection/net_connection_win_wscript_cscript_outbound_connection.yml",
+        ]
         os_cidr_fixed = 0
         os_cidr_tested = 0
-        def _cidr_repl(m: re.Match[str]) -> str:
-            fld, ip_s, pfx = m.group(1), m.group(2), m.group(3)
-            net = ipaddress.ip_network(f"{ip_s}/{pfx}", strict=False)
-            return f"{fld}:[{net.network_address} TO {net.broadcast_address}]"
-
-        for d in divs:
-            if d["engine"] == "opensearch_ci" and d["secondary_class"] == "cidr_ip" and d["source"] == "real_sigmahq":
-                rk = d["rule_key"]
-                sr = SigmaRule.from_yaml(rules[rk]["yaml_text"])
-                q_str = d["compiled_query"]["query"]["bool"]["must"][0]["query_string"]["query"]
-                rew_q = re.sub(r"\b(DestinationIp|SourceIp):([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\\/([0-9]+)", _cidr_repl, q_str)
-                # Strip ::1/128 literal if present or preserve IPv6 CIDR range under ip type
-                rew_q = rew_q.replace("\\:\\:1\\/128", "[::1 TO ::1]")
-                if rew_q != q_str:
-                    os_cidr_tested += 1
-                    o_ids = {ev["event_id"] for ev in heldout if oracle.evaluate_rule(sr, ev).matched}
-                    dsl_new = {"query": {"bool": {"must": [{"query_string": {"query": rew_q, "analyze_wildcard": True}}]}}}
-                    n_ids = set(os_ip.run_dsl_query(dsl_new).matched_ids)
-                    if n_ids == o_ids:
-                        os_cidr_fixed += 1
+        for rk in cidr_keys:
+            if rk not in rules:
+                continue
+            os_cidr_tested += 1
+            sr = SigmaRule.from_yaml(rules[rk]["yaml_text"])
+            dsl_orig = b_os.convert_rule(sr, output_format="dsl_lucene")[0]
+            o_ids = {ev["event_id"] for ev in heldout if oracle.evaluate_rule(sr, ev).matched}
+            n_ids = set(os_ip.run_dsl_query(dsl_orig).matched_ids)
+            if n_ids == o_ids:
+                os_cidr_fixed += 1
         try:
             os_ip.client.indices.delete(index=os_ip.index_name, ignore=[400, 404])
         except Exception:
@@ -416,15 +404,15 @@ def run_heldout_events_rewrite_eval(results_dir: Path, include_opensearch: bool 
 
 
 def run_opensearch_126_audit(results_dir: Path) -> dict[str, Any]:
-    """Record exact OpenSearch 2.18.0 (Lucene 9.12.0) #126 behavior across keyword, keyword+lowercase, and text."""
+    """Record exact OpenSearch 2.18.0 (Lucene 9.12.0) #126 behavior across keyword, keyword+lowercase, text, and max_determinized_states."""
+    import copy
     base = "http://localhost:9200"
     def req(method: str, path: str, body: Any = None) -> Any:
         data = json.dumps(body).encode() if body is not None else None
         r = urllib.request.Request(f"{base}{path}", data=data, method=method, headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(r, timeout=5) as resp:
+        with urllib.request.urlopen(r, timeout=15) as resp:
             return json.loads(resp.read().decode())
 
-    req("DELETE", "/sigtrans_re126_audit") if False else None
     try:
         urllib.request.urlopen(urllib.request.Request(f"{base}/sigtrans_re126_audit", method="DELETE"), timeout=5)
     except Exception:
@@ -470,11 +458,27 @@ def run_opensearch_126_audit(results_dir: Path) -> dict[str, Any]:
             expl = vres["explanations"][0]["explanation"]
             records[fld][cname] = {"hits": hits, "explain": expl}
 
+    # Test max_determinized_states work-limit escalation on wrapped vs unwrapped SigmaHQ patterns
+    mds_sweep = {}
+    pat_copy = r"(Copy-Item|cpi) .{2,128} -Destination .{1,32}\\Windows\\(System32|SysWOW64)"
+    pat_wsass = r"\.[eE][xX][eE][\"']?\s+[^\"]{0,64}[wW][eE][rR][fF][aA][uU][lL][tT][sS][eE][cC][uU][rR][eE]\.[eE][xX][eE][\"']?\s+\d{2,10}"
+    for label, inner_pat in [("copy_item_128", pat_copy), ("wsass_full", pat_wsass)]:
+        mds_sweep[label] = {}
+        for mode, q_tpl in [("wrapped_pysigma", f"kw_plain:/.*({inner_pat}).*/"), ("unwrapped_exact", f"kw_plain:/({inner_pat})/")]:
+            mds_sweep[label][mode] = {}
+            for mds in (10000, 50000, 200000, 1000000):
+                body = {"query": {"query_string": {"query": q_tpl, "max_determinized_states": mds}}}
+                sres = req("POST", "/sigtrans_re126_audit/_search", body)
+                vres = req("POST", "/sigtrans_re126_audit/_validate/query?explain=true", body)
+                hits = [h["_source"]["kw_plain"] for h in sres["hits"]["hits"]]
+                expl = vres["explanations"][0]["explanation"]
+                mds_sweep[label][mode][str(mds)] = {"hits": hits, "match_no_docs": "MatchNoDocsQuery" in expl, "explain": expl}
+
     try:
         urllib.request.urlopen(urllib.request.Request(f"{base}/sigtrans_re126_audit", method="DELETE"), timeout=5)
     except Exception:
         pass
-    out = {"opensearch_version": "2.18.0 (lucene 9.12.0)", "results": records}
+    out = {"opensearch_version": "2.18.0 (lucene 9.12.0)", "results": records, "max_determinized_states_sweep": mds_sweep}
     (results_dir / "e10_opensearch_126_verification.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
     return out
 

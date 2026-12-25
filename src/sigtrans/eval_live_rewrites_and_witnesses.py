@@ -145,33 +145,29 @@ def run_opensearch_stage(
         if new_fn < old_fn:
             def_fixed += 1
 
-    # 3. Test IP-mapped index rewrite for the 3 real OpenSearch CIDR rules
-    ip_mapping = json.loads(Path("mappings/opensearch_keyword_ci_v1.json").read_text())
-    ip_mapping["settings"]["index.mapping.ignore_malformed"] = True
-    ip_mapping["mappings"]["properties"]["DestinationIp"] = {"type": "ip"}
-    ip_mapping["mappings"]["properties"]["SourceIp"] = {"type": "ip"}
-    os_ip = OpenSearchEngine(index_name="sigtrans_ip_v1")
-    os_ip.mapping = ip_mapping
-    os_ip.reset_and_ingest(batch)
+    # 3. Verify the 3 real SigmaHQ CIDR rules fail on default dynamic text/keyword mapping
+    #    and pass 100% unmodified when mapped as type: ip (with ignore_malformed: true)
+    cidr_rule_keys = [
+        "rules/windows/network_connection/net_connection_win_rdp_reverse_tunnel.yml",
+        "rules/windows/network_connection/net_connection_win_wscript_cscript_local_connection.yml",
+        "rules/windows/network_connection/net_connection_win_wscript_cscript_outbound_connection.yml",
+    ]
     cidr_fixed = 0
     cidr_total = 0
-    for d in os_divs:
-        if d["secondary_class"] != "cidr_ip" or d["source"] != "real_sigmahq":
+    cidr_default_failed = 0
+    os_ip = OpenSearchEngine(index_name="sigtrans_ci_v1", mapping_path=Path("mappings/opensearch_keyword_ci_v1.json"))
+    os_ip.reset_and_ingest(batch)
+    for rkey in cidr_rule_keys:
+        if rkey not in rules:
             continue
         cidr_total += 1
-        rkey = d["rule_key"]
-        dsl_orig = d["compiled_query"]
-        q_str = dsl_orig["query"]["bool"]["must"][0]["query_string"]["query"]
-        # Replace escaped CIDR literals `Field:a.b.c.d\/p` with Lucene IP range `Field:[lo TO hi]`
-        import ipaddress
-        def _cidr_repl(m: re.Match[str]) -> str:
-            fld, ip_s, pfx = m.group(1), m.group(2), m.group(3)
-            net = ipaddress.ip_network(f"{ip_s}/{pfx}", strict=False)
-            return f"{fld}:[{net.network_address} TO {net.broadcast_address}]"
-        q_ip = re.sub(r"\b(DestinationIp|SourceIp):([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\\/([0-9]+)", _cidr_repl, q_str)
-        dsl_ip = {"query": {"bool": {"must": [{"query_string": {"query": q_ip, "analyze_wildcard": True}}]}}}
-        res_ip = os_ip.run_dsl_query(dsl_ip)
+        sr = SigmaRule.from_yaml(rules[rkey]["yaml_text"])
+        dsl_orig = backend.convert_rule(sr, output_format="dsl_lucene")[0]
         o_ids = set(raw_oracle[rkey]["matched_ids"])
+        res_def = os_def.run_dsl_query(dsl_orig)
+        if set(res_def.matched_ids) != o_ids:
+            cidr_default_failed += 1
+        res_ip = os_ip.run_dsl_query(dsl_orig)
         if set(res_ip.matched_ids) == o_ids:
             cidr_fixed += 1
 
@@ -179,8 +175,9 @@ def run_opensearch_stage(
         "opensearch_witnesses_minimized": len(witnesses),
         "default_dynamic_dot_keyword_sample_tested": def_tested,
         "default_dynamic_dot_keyword_fn_reduced": def_fixed,
-        "cidr_ip_rewrite_tested": cidr_total,
-        "cidr_ip_rewrite_exact_fixed": cidr_fixed,
+        "cidr_ip_mapping_tested": cidr_total,
+        "cidr_default_dynamic_failed": cidr_default_failed,
+        "cidr_ip_mapping_native_exact_fixed": cidr_fixed,
         "n_reps": n_reps,
         "orig_median_ms": round(statistics.median(orig_lats), 3) if orig_lats else 0.0,
         "orig_median_ci95_ms": bootstrap_ci_median(orig_lats),

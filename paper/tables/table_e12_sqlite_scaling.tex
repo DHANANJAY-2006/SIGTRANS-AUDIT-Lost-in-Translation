@@ -1,15 +1,15 @@
 \begin{table}[!htbp]
-\centering\scriptsize\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}
+\centering\scriptsize\setlength{\tabcolsep}{2.4pt}\renewcommand{\arraystretch}{1.05}
 \caption{SQLite 5k--250k Row Index Scaling Under Symmetric Warm-Cache Parity ($N{=}30$ Repetitions, 5 Warmup Passes, Medians in ms with 95\% Bootstrap CIs Below).}
 \label{tab:e12_sqlite_scaling}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
 \toprule
 Rows & Recall (B/CI) & B-Tree \texttt{=} & Unidx.\ \texttt{LOWER} & Expr.\ \texttt{LOWER} & \texttt{NOCASE} Idx & Build (ms) \\
 \midrule
-5,000 & 2/5 & \makecell[r]{0.007\\[-1pt]\tiny[0.007, 0.007]} & \makecell[r]{0.529\\[-1pt]\tiny[0.520, 0.544]} & \makecell[r]{0.008\\[-1pt]\tiny[0.008, 0.008]} & \makecell[r]{0.008\\[-1pt]\tiny[0.008, 0.008]} & 2.21 \\
-50,000 & 25/50 & \makecell[r]{0.016\\[-1pt]\tiny[0.016, 0.016]} & \makecell[r]{5.780\\[-1pt]\tiny[5.578, 6.112]} & \makecell[r]{0.026\\[-1pt]\tiny[0.025, 0.026]} & \makecell[r]{0.027\\[-1pt]\tiny[0.027, 0.027]} & 22.22 \\
-100,000 & 50/100 & \makecell[r]{0.026\\[-1pt]\tiny[0.026, 0.026]} & \makecell[r]{11.548\\[-1pt]\tiny[11.420, 11.678]} & \makecell[r]{0.046\\[-1pt]\tiny[0.046, 0.046]} & \makecell[r]{0.048\\[-1pt]\tiny[0.048, 0.048]} & 43.47 \\
-250,000 & 125/250 & \makecell[r]{0.059\\[-1pt]\tiny[0.059, 0.059]} & \makecell[r]{28.716\\[-1pt]\tiny[28.661, 28.777]} & \makecell[r]{0.112\\[-1pt]\tiny[0.112, 0.112]} & \makecell[r]{0.118\\[-1pt]\tiny[0.117, 0.118]} & 101.53 \\
+5,000 & 2/5 & \makecell[r]{0.006\\[-1pt]\tiny[0.006, 0.006]} & \makecell[r]{0.527\\[-1pt]\tiny[0.526, 0.534]} & \makecell[r]{0.007\\[-1pt]\tiny[0.007, 0.008]} & \makecell[r]{0.008\\[-1pt]\tiny[0.008, 0.008]} & 2.02 \\
+50,000 & 25/50 & \makecell[r]{0.016\\[-1pt]\tiny[0.015, 0.016]} & \makecell[r]{5.651\\[-1pt]\tiny[5.605, 5.705]} & \makecell[r]{0.025\\[-1pt]\tiny[0.025, 0.025]} & \makecell[r]{0.026\\[-1pt]\tiny[0.026, 0.027]} & 22.65 \\
+100,000 & 50/100 & \makecell[r]{0.026\\[-1pt]\tiny[0.026, 0.026]} & \makecell[r]{12.185\\[-1pt]\tiny[11.558, 12.446]} & \makecell[r]{0.046\\[-1pt]\tiny[0.046, 0.047]} & \makecell[r]{0.049\\[-1pt]\tiny[0.048, 0.049]} & 48.49 \\
+250,000 & 125/250 & \makecell[r]{0.060\\[-1pt]\tiny[0.059, 0.060]} & \makecell[r]{28.614\\[-1pt]\tiny[28.579, 28.657]} & \makecell[r]{0.113\\[-1pt]\tiny[0.113, 0.114]} & \makecell[r]{0.118\\[-1pt]\tiny[0.118, 0.119]} & 99.98 \\
 \bottomrule
 \end{tabular*}
 \end{table}

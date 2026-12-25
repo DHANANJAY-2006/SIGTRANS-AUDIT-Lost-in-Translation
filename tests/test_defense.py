@@ -62,10 +62,12 @@ detection:
 """
     r = SigmaRule.from_yaml(yml)
     os_q = OpensearchLuceneBackend().convert_rule(r)[0]
-    rep = verify_and_rewrite(r, "opensearch", os_q, policy_mode="warn", assumed_mapping="default_dynamic")
-    codes = {f.code for f in rep.findings}
+    rep_def = verify_and_rewrite(r, "opensearch", os_q, policy_mode="warn", assumed_mapping="default_dynamic")
+    codes = {f.code for f in rep_def.findings}
     assert "W_CIDR_LITERAL_ON_KEYWORD" in codes
     assert "W_OPENSEARCH_ANALYZER_TOKENIZATION" in codes
+    rep_ip = verify_and_rewrite(r, "opensearch", os_q, policy_mode="block", assumed_mapping="strict_keyword")
+    assert rep_ip.status == "SAFE"
 
 
 def test_witness_minimizer_reduces_fields():

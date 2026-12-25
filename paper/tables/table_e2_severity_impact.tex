@@ -1,5 +1,5 @@
-\begin{table}[t]
-\centering\fontsize{7.2pt}{8.6pt}\selectfont\setlength{\tabcolsep}{2.2pt}\renewcommand{\arraystretch}{1.15}
+\begin{table}[!htbp]
+\centering\fontsize{7.2pt}{8.4pt}\selectfont\setlength{\tabcolsep}{2.2pt}\renewcommand{\arraystretch}{1.08}
 \caption{Operational Impact by SigmaHQ Alert Severity Across All Strict Baselines (Per-Engine Div./Act.\ and Rate \%).}
 \label{tab:e2_severity}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
@@ -7,13 +7,14 @@
 Sev. & All & Cov. & Act. & SQLite (\%) & OS~CI (\%) & Splunk (\%) & Comb. (\%) \\
 \midrule
 Crit. & 71 & 51 & 44 & 10/43 (23.26) & 0/44 (0.00) & 0/44 (0.00) & 10 (22.73) \\
-High & 1,426 & 1,116 & 983 & 287/952 (30.15) & 5/978 (0.51) & 9/983 (0.92) & 296 (30.11) \\
-Med. & 1,365 & 1,025 & 889 & 293/864 (33.91) & 1/886 (0.11) & 14/889 (1.57)* & 303 (34.08)* \\
+High & 1,426 & 1,116 & 983 & 287/952 (30.15) & 3/978 (0.31) & 9/983 (0.92) & 296 (30.11) \\
+Med. & 1,365 & 1,025 & 889 & 293/864 (33.91) & 0/886 (0.00) & 14/889 (1.57)* & 303 (34.08)* \\
 Low & 275 & 182 & 170 & 49/165 (29.70) & 0/169 (0.00) & 3/170 (1.76) & 52 (30.59) \\
 Info. & 26 & 19 & 18 & 2/17 (11.76) & 0/18 (0.00) & 0/18 (0.00) & 2 (11.11) \\
 \midrule
-Total & 3,163 & 2,393 & 2,104 & 641/2,041 (31.41) & 6/2,095 (0.29) & 26/2,104 (1.24)* & 663 (31.51)* \\
+Total & 3,163 & 2,393 & 2,104 & 641/2,041 (31.41) & 3/2,095 (0.14) & 26/2,104 (1.24)* & 663 (31.51)* \\
 \bottomrule
+\addlinespace[5pt]
 \multicolumn{8}{@{}p{\textwidth}@{}}{\scriptsize \textit{Note:} *Activated-only counts exclude 1 unactivated medium-severity Splunk false positive (\texttt{proc\_creation\_win\_whoami\_parent\_anomaly.yml}); including it gives 15/890 (1.69\%) Med.\ [27/2,105, 1.28\% total] for Splunk and 304/890 (34.16\%) Med.\ [664/2,105, 31.54\% total] combined.} \\
 \end{tabular*}
 \end{table}

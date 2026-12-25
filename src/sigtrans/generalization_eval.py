@@ -292,14 +292,14 @@ def compute_generalization_eval(results_dir: Path, sigma_root: Path) -> dict[str
                 mut_fp += 1
 
     for cid in ("10.1.0.0/16", "172.16.0.0/12", "192.168.10.0/24"):
-        yml_c = f"title: CIDR {cid}\nlogsource:\n  product: windows\ndetection:\n  sel:\n    DestinationIp|cidr: '{cid}'\n  condition: sel\n"
+        yml_c = f"title: CIDR {cid}\nlogsource:\n  product: windows\ndetection:\n  sel:\n    CustomIpField|cidr: '{cid}'\n  condition: sel\n"
         sr_c = SigmaRule.from_yaml(yml_c)
         qc = backends["opensearch"].convert_rule(sr_c)[0]
         repc = verify_and_rewrite(sr_c, "opensearch", qc, policy_mode="block")
         mut_tp += int(repc.status in ("BLOCK", "REWRITTEN", "WARN"))
         mut_fn += int(repc.status == "SAFE")
 
-    for pat in (r"ssh\s+-i", r"user\d{2,4}", r"\w+_tmp_script"):
+    for pat in (r"(wget|curl).{2,64}bash", r"[a-z]{1,40}\d{2,25}payload", r"powershell.{1,30}Invoke-[A-Z]{2,25}"):
         yml_r = f"title: Regex\nlogsource:\n  product: linux\ndetection:\n  sel:\n    CommandLine|re: '{pat}'\n  condition: sel\n"
         sr_r = SigmaRule.from_yaml(yml_r)
         qr = backends["opensearch"].convert_rule(sr_r)[0]

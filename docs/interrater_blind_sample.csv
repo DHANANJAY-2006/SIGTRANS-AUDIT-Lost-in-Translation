@@ -1,0 +1,1426 @@
+sample_id,engine,rule_key,rule_title,detection_yaml,compiled_query,divergence_direction,sample_witness_event,engine_mapping_context,rater2_class,rater2_notes
+IRR-001,splunk,rules/network/cisco/aaa/cisco_cli_discovery.yml,Cisco Discovery,"detection:
+  keywords:
+  - dir
+  - show arp
+  - show cdp
+  - show clock
+  - show ip interface
+  - show ip route
+  - show ip sockets
+  - show processes
+  - show ssh
+  - show users
+  - show version
+  condition: keywords","search index=sigtrans sourcetype=""sigtrans:canonical"" (""dir"" OR ""show arp"" OR ""show cdp"" OR ""show clock"" OR ""show ip interface"" OR ""show ip route"" OR ""show ip sockets"" OR ""show processes"" OR ""show ssh"" OR ""show users"" OR ""show version"")  | table event_id",FN (37),"{""Image"": ""C:\\Windows\\System32\\/RMDIR""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-002,opensearch_ci,rules/windows/powershell/powershell_script/posh_ps_copy_item_system_directory.yml,Powershell Install a DLL in System Directory,"detection:
+  selection:
+    ScriptBlockText|re: (Copy-Item|cpi) .{2,128} -Destination .{1,32}\\Windows\\(System32|SysWOW64)
+  condition: selection","{""query"": {""bool"": {""must"": [{""query_string"": {""query"": ""ScriptBlockText:/.*((Copy-Item|cpi) .{2,128} -Destination .{1,32}\\\\Windows\\\\(System32|SysWOW64)).*/"", ""analyze_wildcard"": true}}]}}}",FN (2),"{""ScriptBlockText"": ""Copy-Item xx -Destination x\\Windows\\System32""}",OpenSearch 2.18.0 (Lucene 9.12.0) keyword + lowercase_norm; DestinationIp/SourceIp mapped as type: ip.,,
+IRR-003,sqlite,rules/windows/builtin/system/microsoft_windows_kerberos_key_distribution_center/win_system_kdcsvc_cert_use_no_strong_mapping.yml,Certificate Use With No Strong Mapping,"detection:
+  selection:
+    Provider_Name:
+    - Kerberos-Key-Distribution-Center
+    - Microsoft-Windows-Kerberos-Key-Distribution-Center
+    EventID:
+    - 39
+    - 41
+  condition: selection",SELECT * FROM logs WHERE (Provider_Name='Kerberos-Key-Distribution-Center' OR Provider_Name='Microsoft-Windows-Kerberos-Key-Distribution-Center') AND (EventID=39 OR EventID=41),FN (1),"{""Provider_Name"": ""mICROSOFT-wINDOWS-kERBEROS-kEY-dISTRIBUTION-cENTER"", ""EventID"": 41}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-004,sqlite,rules/windows/network_connection/net_connection_win_domain_cloudflared_communication.yml,Network Connection Initiated To Cloudflared Tunnels Domains,"detection:
+  selection:
+    Initiated: 'true'
+    DestinationHostname|endswith:
+    - .v2.argotunnel.com
+    - protocol-v2.argotunnel.com
+    - trycloudflare.com
+    - update.argotunnel.com
+  condition: selection",SELECT * FROM logs WHERE Initiated='true' AND (DestinationHostname LIKE '%.v2.argotunnel.com' ESCAPE '\' OR DestinationHostname LIKE '%protocol-v2.argotunnel.com' ESCAPE '\' OR DestinationHostname LIKE '%trycloudflare.com' ESCAPE '\' OR DestinationHostname LIKE '%update.argotunnel.com' ESCAPE '\'),FN (4),"{""Initiated"": true, ""DestinationHostname"": ""arg_.v2.argotunnel.com""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-005,splunk,rules/windows/process_creation/proc_creation_win_cmd_redirection_susp_folder.yml,Potentially Suspicious CMD Shell Output Redirect,"detection:
+  selection_img:
+  - Image|endswith: \cmd.exe
+  - OriginalFileName: Cmd.Exe
+  selection_cli_1:
+    CommandLine|contains:
+    - '>?%APPDATA%\'
+    - '>?%TEMP%\'
+    - '>?%TMP%\'
+    - '>?%USERPROFILE%\'
+    - '>?C:\ProgramData\'
+    - '>?C:\Temp\'
+    - '>?C:\Users\Public\'
+    - '>?C:\Windows\Temp\'
+  selection_cli_2:
+    CommandLine|contains:
+    - ' >'
+    - '"">'
+    - '''>'
+    CommandLine|contains|all:
+    - C:\Users\
+    - \AppData\Local\
+  condition: selection_img and 1 of selection_cli_*","search index=sigtrans sourcetype=""sigtrans:canonical"" (*) | rex field=CommandLine ""(?<CommandLineMatch>(?i)^.*>.%APPDATA%\\\\.*$)""
+| eval CommandLineCondition=if(isnotnull(CommandLineMatch), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch2>(?i)^.*>.%TEMP%\\\\.*$)""
+| eval CommandLineCondition2=if(isnotnull(CommandLineMatch2), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch3>(?i)^.*>.%TMP%\\\\.*$)""
+| eval CommandLineCondition3=if(isnotnull(CommandLineMatch3), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch4>(?i)^.*>.%USERPROFILE%\\\\.*$)""
+| eval CommandLineCondition4=if(isnotnull(CommandLineMatch4), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch5>(?i)^.*>.C:\\\\ProgramData\\\\.*$)""
+| eval CommandLineCondition5=if(isnotnull(CommandLineMatch5), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch6>(?i)^.*>.C:\\\\Temp\\\\.*$)""
+| eval CommandLineCondition6=if(isnotnull(CommandLineMatch6), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch7>(?i)^.*>.C:\\\\Users\\\\Public\\\\.*$)""
+| eval CommandLineCondition7=if(isnotnull(CommandLineMatch7), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch8>(?i)^.*>.C:\\\\Windows\\\\Temp\\\\.*$)""
+| eval CommandLineCondition8=if(isnotnull(CommandLineMatch8), ""true"", ""false"")
+| search (Image=""*\\cmd.exe"" OR OriginalFileName=""Cmd.Exe"") (CommandLineCondition=""true"" OR CommandLineCondition2=""true"" OR CommandLineCondition3=""true"" OR CommandLineCondition4=""true"" OR CommandLineCondition5=""true"" OR CommandLineCondition6=""true"" OR CommandLineCondition7=""true"" OR CommandLineCondition8=""true"" OR ((CommandLine IN (""* >*"", ""*\"">*"", ""*'>*"")) CommandLine=""*C:\\Users\\*"" CommandLine=""*\\AppData\\Local\\*"")) | table event_id",FN (1),"{""Image"": ""C:\\Windows\\System32\\\\cmd.exe"", ""CommandLine"": ""line1\nline2_>x%TMP%\\line1\nline2_""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-006,sqlite,rules/windows/process_creation/proc_creation_win_susp_add_user_remote_desktop_group.yml,User Added to Remote Desktop Users Group,"detection:
+  selection_main:
+  - CommandLine|contains|all:
+    - 'localgroup '
+    - ' /add'
+  - CommandLine|contains|all:
+    - 'Add-LocalGroupMember '
+    - ' -Group '
+  selection_group:
+    CommandLine|contains:
+    - Remote Desktop Users
+    - ""Utilisateurs du Bureau \xE0 distance""
+    - Usuarios de escritorio remoto
+  condition: all of selection_*",SELECT * FROM logs WHERE ((CommandLine LIKE '%localgroup %' ESCAPE '\' AND CommandLine LIKE '% /add%' ESCAPE '\') OR (CommandLine LIKE '%Add-LocalGroupMember %' ESCAPE '\' AND CommandLine LIKE '% -Group %' ESCAPE '\')) AND (CommandLine LIKE '%Remote Desktop Users%' ESCAPE '\' OR CommandLine LIKE '%Utilisateurs du Bureau à distance%' ESCAPE '\' OR CommandLine LIKE '%Usuarios de escritorio remoto%' ESCAPE '\'),FN (1),"{""CommandLine"": ""arg_aDD-lOCALgROUPmEMBER arg_  -gROUP  uTILISATEURS DU bUREAU À DISTANCE""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-007,sqlite,rules/windows/process_creation/proc_creation_win_msbuild_susp_parent_process.yml,Suspicious Msbuild Execution By Uncommon Parent Process,"detection:
+  selection:
+  - Image|endswith: \MSBuild.exe
+  - OriginalFileName: MSBuild.exe
+  filter_parent:
+    ParentImage|endswith:
+    - \devenv.exe
+    - \cmd.exe
+    - \msbuild.exe
+    - \python.exe
+    - \explorer.exe
+    - \nuget.exe
+  condition: selection and not filter_parent","SELECT * FROM logs WHERE (Image LIKE '%\\MSBuild.exe' ESCAPE '\' OR OriginalFileName='MSBuild.exe') AND (NOT COALESCE((ParentImage LIKE '%\\devenv.exe' ESCAPE '\' OR ParentImage LIKE '%\\cmd.exe' ESCAPE '\' OR ParentImage LIKE '%\\msbuild.exe' ESCAPE '\' OR ParentImage LIKE '%\\python.exe' ESCAPE '\' OR ParentImage LIKE '%\\explorer.exe' ESCAPE '\' OR ParentImage LIKE '%\\nuget.exe' ESCAPE '\'), 0))",FN (1),"{""OriginalFileName"": ""msbUILD.EXE""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-008,sqlite,rules/linux/auditd/execve/lnx_auditd_susp_cmds.yml,Suspicious Commands Linux,"detection:
+  cmd1:
+    type: EXECVE
+    a0: chmod
+    a1: 777
+  cmd2:
+    type: EXECVE
+    a0: chmod
+    a1: u+s
+  cmd3:
+    type: EXECVE
+    a0: cp
+    a1: /bin/ksh
+  cmd4:
+    type: EXECVE
+    a0: cp
+    a1: /bin/sh
+  condition: 1 of cmd*",SELECT * FROM logs WHERE (type='EXECVE' AND a0='chmod' AND a1=777) OR (type='EXECVE' AND a0='chmod' AND a1='u+s') OR (type='EXECVE' AND a0='cp' AND a1='/bin/ksh') OR (type='EXECVE' AND a0='cp' AND a1='/bin/sh'),FN (1),"{""type"": ""execve"", ""a0"": ""CHMOD"", ""a1"": ""U+S""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-009,splunk,rules/application/sql/app_sqlinjection_errors.yml,Suspicious SQL Error Messages,"detection:
+  keywords:
+  - quoted string not properly terminated
+  - You have an error in your SQL syntax
+  - Unclosed quotation mark
+  - 'near ""*"": syntax error'
+  - SELECTs to the left and right of UNION do not have the same number of result columns
+  condition: keywords","search index=sigtrans sourcetype=""sigtrans:canonical"" (""quoted string not properly terminated"" OR ""You have an error in your SQL syntax"" OR ""Unclosed quotation mark"" OR ""near \""*\"": syntax error"" OR ""SELECTs to the left and right of UNION do not have the same number of result columns"")  | table event_id",FN (1),"{""CommandLine"": ""near \""arg_\"": syntax error""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-010,splunk,rules/network/cisco/aaa/cisco_cli_file_deletion.yml,Cisco File Deletion,"detection:
+  keywords:
+  - erase
+  - delete
+  - format
+  condition: keywords","search index=sigtrans sourcetype=""sigtrans:canonical"" (""erase"" OR ""delete"" OR ""format"")  | table event_id",FN (33),"{""a1"": ""line1\nline2_deleteline1\nline2_""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-011,sqlite,rules/windows/process_creation/proc_creation_win_mstsc_remote_connection.yml,New Remote Desktop Connection Initiated Via Mstsc.EXE,"detection:
+  selection_img:
+  - Image|endswith: \mstsc.exe
+  - OriginalFileName: mstsc.exe
+  selection_cli:
+    CommandLine|contains|windash: ' /v:'
+  filter_optional_wsl:
+    ParentImage: C:\Windows\System32\lxss\wslhost.exe
+    CommandLine|contains: C:\ProgramData\Microsoft\WSL\wslg.rdp
+  condition: all of selection_* and not 1 of filter_optional_*","SELECT * FROM logs WHERE ((Image LIKE '%\\mstsc.exe' ESCAPE '\' OR OriginalFileName='mstsc.exe') AND (CommandLine LIKE '% -v:%' ESCAPE '\' OR CommandLine LIKE '% /v:%' ESCAPE '\' OR CommandLine LIKE '% –v:%' ESCAPE '\' OR CommandLine LIKE '% —v:%' ESCAPE '\' OR CommandLine LIKE '% ―v:%' ESCAPE '\')) AND (NOT COALESCE((ParentImage LIKE 'C:\\Windows\\System32\\lxss\\wslhost.exe' ESCAPE '\' AND CommandLine LIKE '%C:\\ProgramData\\Microsoft\\WSL\\wslg.rdp%' ESCAPE '\'), 0))",FN (1),"{""OriginalFileName"": ""MSTSC.EXE"", ""CommandLine"": ""arg_ -V:arg_""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-012,splunk,rules/windows/process_creation/proc_creation_win_cmd_del_greedy_deletion.yml,Greedy File Deletion Using Del,"detection:
+  selection_img:
+  - Image|endswith: \cmd.exe
+  - OriginalFileName: Cmd.Exe
+  selection_del:
+    CommandLine|contains:
+    - 'del '
+    - 'erase '
+  selection_extensions:
+    CommandLine|contains:
+    - \\\*.au3
+    - \\\*.dll
+    - \\\*.exe
+    - \\\*.js
+  condition: all of selection_*","search index=sigtrans sourcetype=""sigtrans:canonical"" (*) | rex field=CommandLine ""(?<CommandLineMatch>(?i)^.*\\\\\\*\\.au3.*$)""
+| eval CommandLineCondition=if(isnotnull(CommandLineMatch), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch2>(?i)^.*\\\\\\*\\.dll.*$)""
+| eval CommandLineCondition2=if(isnotnull(CommandLineMatch2), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch3>(?i)^.*\\\\\\*\\.exe.*$)""
+| eval CommandLineCondition3=if(isnotnull(CommandLineMatch3), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch4>(?i)^.*\\\\\\*\\.js.*$)""
+| eval CommandLineCondition4=if(isnotnull(CommandLineMatch4), ""true"", ""false"")
+| search (Image=""*\\cmd.exe"" OR OriginalFileName=""Cmd.Exe"") (CommandLine IN (""*del *"", ""*erase *"")) (CommandLineCondition=""true"" OR CommandLineCondition2=""true"" OR CommandLineCondition3=""true"" OR CommandLineCondition4=""true"") | table event_id",FN (1),"{""Image"": ""C:\\Windows\\System32\\\\cmd.exe"", ""CommandLine"": ""line1\nline2_del line1\nline2_ \\*.exe""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-013,splunk,rules/windows/process_creation/proc_creation_win_vscode_tunnel_renamed_execution.yml,Renamed Visual Studio Code Tunnel Execution,"detection:
+  selection_image_only_tunnel:
+    OriginalFileName: null
+    CommandLine|endswith: .exe tunnel
+  selection_image_tunnel_args:
+    CommandLine|contains|all:
+    - .exe tunnel
+    - --accept-server-license-terms
+  selection_image_tunnel_service:
+    CommandLine|contains|all:
+    - 'tunnel '
+    - service
+    - internal-run
+    - tunnel-service.log
+  selection_parent_tunnel:
+    ParentCommandLine|endswith: ' tunnel'
+    Image|endswith: \cmd.exe
+    CommandLine|contains|all:
+    - '/d /c '
+    - \servers\Stable-
+    - code-server.cmd
+  filter_main_parent_code:
+    ParentImage|endswith:
+    - \code-tunnel.exe
+    - \code.exe
+  filter_main_image_code:
+    Image|endswith:
+    - \code-tunnel.exe
+    - \code.exe
+  condition: (1 of selection_image_* and not 1 of filter_main_image_*) or (selection_parent_tunnel
+    and not 1 of filter_main_parent_*)","search index=sigtrans sourcetype=""sigtrans:canonical"" ((((NOT OriginalFileName=* CommandLine=""*.exe tunnel"") OR (CommandLine=""*.exe tunnel*"" CommandLine=""*--accept-server-license-terms*"") OR (CommandLine=""*tunnel *"" CommandLine=""*service*"" CommandLine=""*internal-run*"" CommandLine=""*tunnel-service.log*"")) NOT (Image IN (""*\\code-tunnel.exe"", ""*\\code.exe""))) OR (ParentCommandLine=""* tunnel"" Image=""*\\cmd.exe"" CommandLine=""*/d /c *"" CommandLine=""*\\servers\\Stable-*"" CommandLine=""*code-server.cmd*"" NOT (ParentImage IN (""*\\code-tunnel.exe"", ""*\\code.exe""))))  | table event_id",FN (1),"{""CommandLine"": ""arg_.exe tunnel"", ""OriginalFileName"": null}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-014,sqlite,rules/linux/network_connection/net_connection_lnx_susp_malware_callback_port.yml,Potentially Suspicious Malware Callback Communication - Linux,"detection:
+  selection:
+    Initiated: 'true'
+    DestinationPort:
+    - 888
+    - 999
+    - 2200
+    - 2222
+    - 4000
+    - 4444
+    - 6789
+    - 8531
+    - 50501
+    - 51820
+  filter_main_local_ranges:
+    DestinationIp|cidr:
+    - 127.0.0.0/8
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 169.254.0.0/16
+    - ::1/128
+    - fe80::/10
+    - fc00::/7
+  condition: selection and not 1 of filter_main_*","SELECT * FROM logs WHERE (Initiated='true' AND (DestinationPort=888 OR DestinationPort=999 OR DestinationPort=2200 OR DestinationPort=2222 OR DestinationPort=4000 OR DestinationPort=4444 OR DestinationPort=6789 OR DestinationPort=8531 OR DestinationPort=50501 OR DestinationPort=51820)) AND (NOT COALESCE((DestinationIp LIKE '127.%' ESCAPE '\' OR DestinationIp LIKE '10.%' ESCAPE '\' OR DestinationIp LIKE '172.16.%' ESCAPE '\' OR DestinationIp LIKE '172.17.%' ESCAPE '\' OR DestinationIp LIKE '172.18.%' ESCAPE '\' OR DestinationIp LIKE '172.19.%' ESCAPE '\' OR DestinationIp LIKE '172.20.%' ESCAPE '\' OR DestinationIp LIKE '172.21.%' ESCAPE '\' OR DestinationIp LIKE '172.22.%' ESCAPE '\' OR DestinationIp LIKE '172.23.%' ESCAPE '\' OR DestinationIp LIKE '172.24.%' ESCAPE '\' OR DestinationIp LIKE '172.25.%' ESCAPE '\' OR DestinationIp LIKE '172.26.%' ESCAPE '\' OR DestinationIp LIKE '172.27.%' ESCAPE '\' OR DestinationIp LIKE '172.28.%' ESCAPE '\' OR DestinationIp LIKE '172.29.%' ESCAPE '\' OR DestinationIp LIKE '172.30.%' ESCAPE '\' OR DestinationIp LIKE '172.31.%' ESCAPE '\' OR DestinationIp LIKE '192.168.%' ESCAPE '\' OR DestinationIp LIKE '169.254.%' ESCAPE '\' OR DestinationIp='::1' OR DestinationIp='0:0:0:0:0:0:0:1' OR DestinationIp LIKE 'fe8_:%' ESCAPE '\' OR DestinationIp LIKE 'fe9_:%' ESCAPE '\' OR DestinationIp LIKE 'fea_:%' ESCAPE '\' OR DestinationIp LIKE 'feb_:%' ESCAPE '\' OR DestinationIp LIKE 'fc__:%' ESCAPE '\' OR DestinationIp LIKE 'fd__:%' ESCAPE '\'), 0))",FN (4),"{""Initiated"": true, ""DestinationPort"": 888}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-015,splunk,rules/windows/powershell/powershell_script/posh_ps_get_process_security_software_discovery.yml,Security Software Discovery Via Powershell Script,"detection:
+  selection_cmdlet:
+    ScriptBlockText|contains:
+    - get-process | \?
+    - get-process | where
+    - gps | \?
+    - gps | where
+  selection_field:
+    ScriptBlockText|contains:
+    - Company -like
+    - Description -like
+    - Name -like
+    - Path -like
+    - Product -like
+  selection_keywords:
+    ScriptBlockText|contains:
+    - \*avira\*
+    - \*carbonblack\*
+    - \*cylance\*
+    - \*defender\*
+    - \*kaspersky\*
+    - \*malware\*
+    - \*sentinel\*
+    - \*symantec\*
+    - \*virus\*
+  condition: all of selection_*","search index=sigtrans sourcetype=""sigtrans:canonical"" (*) | rex field=ScriptBlockText ""(?<ScriptBlockTextMatch>(?i)^.*\\*avira\\*.*$)""
+| eval ScriptBlockTextCondition=if(isnotnull(ScriptBlockTextMatch), ""true"", ""false"")
+| rex field=ScriptBlockText ""(?<ScriptBlockTextMatch2>(?i)^.*\\*carbonblack\\*.*$)""
+| eval ScriptBlockTextCondition2=if(isnotnull(ScriptBlockTextMatch2), ""true"", ""false"")
+| rex field=ScriptBlockText ""(?<ScriptBlockTextMatch3>(?i)^.*\\*cylance\\*.*$)""
+| eval ScriptBlockTextCondition3=if(isnotnull(ScriptBlockTextMatch3), ""true"", ""false"")
+| rex field=ScriptBlockText ""(?<ScriptBlockTextMatch4>(?i)^.*\\*defender\\*.*$)""
+| eval ScriptBlockTextCondition4=if(isnotnull(ScriptBlockTextMatch4), ""true"", ""false"")
+| rex field=ScriptBlockText ""(?<ScriptBlockTextMatch5>(?i)^.*\\*kaspersky\\*.*$)""
+| eval ScriptBlockTextCondition5=if(isnotnull(ScriptBlockTextMatch5), ""true"", ""false"")
+| rex field=ScriptBlockText ""(?<ScriptBlockTextMatch6>(?i)^.*\\*malware\\*.*$)""
+| eval ScriptBlockTextCondition6=if(isnotnull(ScriptBlockTextMatch6), ""true"", ""false"")
+| rex field=ScriptBlockText ""(?<ScriptBlockTextMatch7>(?i)^.*\\*sentinel\\*.*$)""
+| eval ScriptBlockTextCondition7=if(isnotnull(ScriptBlockTextMatch7), ""true"", ""false"")
+| rex field=ScriptBlockText ""(?<ScriptBlockTextMatch8>(?i)^.*\\*symantec\\*.*$)""
+| eval ScriptBlockTextCondition8=if(isnotnull(ScriptBlockTextMatch8), ""true"", ""false"")
+| rex field=ScriptBlockText ""(?<ScriptBlockTextMatch9>(?i)^.*\\*virus\\*.*$)""
+| eval ScriptBlockTextCondition9=if(isnotnull(ScriptBlockTextMatch9), ""true"", ""false"")
+| search (ScriptBlockText IN (""*get-process | ?*"", ""*get-process | where*"", ""*gps | ?*"", ""*gps | where*"")) (ScriptBlockText IN (""*Company -like*"", ""*Description -like*"", ""*Name -like*"", ""*Path -like*"", ""*Product -like*"")) (ScriptBlockTextCondition=""true"" OR ScriptBlockTextCondition2=""true"" OR ScriptBlockTextCondition3=""true"" OR ScriptBlockTextCondition4=""true"" OR ScriptBlockTextCondition5=""true"" OR ScriptBlockTextCondition6=""true"" OR ScriptBlockTextCondition7=""true"" OR ScriptBlockTextCondition8=""true"" OR ScriptBlockTextCondition9=""true"") | table event_id",FN (1),"{""ScriptBlockText"": ""line1\nline2_gps | ?line1\nline2_ Name -like *cylance*""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-016,sqlite,rules/windows/process_creation/proc_creation_win_reg_direct_asep_registry_keys_modification.yml,Direct Autorun Keys Modification,"detection:
+  selection_img:
+  - Image|endswith: \reg.exe
+  - OriginalFileName: reg.exe
+  selection_cli_add:
+    CommandLine|contains: add
+  selection_cli_keys:
+    CommandLine|contains:
+    - \software\Microsoft\Windows\CurrentVersion\Run
+    - \software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run
+    - \software\Microsoft\Windows\CurrentVersion\Policies\Explorer\Run
+    - \software\Microsoft\Windows NT\CurrentVersion\Winlogon\Userinit
+    - \software\Microsoft\Windows NT\CurrentVersion\Winlogon\Shell
+    - \software\Microsoft\Windows NT\CurrentVersion\Windows
+    - \system\CurrentControlSet\Control\SafeBoot\AlternateShell
+  condition: all of selection_*",SELECT * FROM logs WHERE (Image LIKE '%\\reg.exe' ESCAPE '\' OR OriginalFileName='reg.exe') AND CommandLine LIKE '%add%' ESCAPE '\' AND (CommandLine LIKE '%\\software\\Microsoft\\Windows\\CurrentVersion\\Run%' ESCAPE '\' OR CommandLine LIKE '%\\software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run%' ESCAPE '\' OR CommandLine LIKE '%\\software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer\\Run%' ESCAPE '\' OR CommandLine LIKE '%\\software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Userinit%' ESCAPE '\' OR CommandLine LIKE '%\\software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Shell%' ESCAPE '\' OR CommandLine LIKE '%\\software\\Microsoft\\Windows NT\\CurrentVersion\\Windows%' ESCAPE '\' OR CommandLine LIKE '%\\system\\CurrentControlSet\\Control\\SafeBoot\\AlternateShell%' ESCAPE '\'),FN (1),"{""CommandLine"": ""arg_ADDarg_ \\SOFTWARE\\wow6432nODE\\mICROSOFT\\wINDOWS\\cURRENTvERSION\\rUN"", ""OriginalFileName"": ""REG.EXE""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-017,sqlite,rules/windows/process_creation/proc_creation_win_sysinternals_livekd_execution.yml,Potential Memory Dumping Activity Via LiveKD,"detection:
+  selection:
+  - Image|endswith:
+    - \livekd.exe
+    - \livekd64.exe
+  - OriginalFileName: livekd.exe
+  condition: selection",SELECT * FROM logs WHERE (Image LIKE '%\\livekd.exe' ESCAPE '\' OR Image LIKE '%\\livekd64.exe' ESCAPE '\') OR OriginalFileName='livekd.exe',FN (2),"{""OriginalFileName"": ""LIVEKD.EXE""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-018,sqlite,rules/windows/builtin/system/microsoft_windows_wer_systemerrorreporting/win_system_crash_dump_created.yml,Crash Dump Created By Operating System,"detection:
+  selection:
+    Provider_Name: Microsoft-Windows-WER-SystemErrorReporting
+    EventID: 1001
+  condition: selection",SELECT * FROM logs WHERE Provider_Name='Microsoft-Windows-WER-SystemErrorReporting' AND EventID=1001,FN (1),"{""Provider_Name"": ""mICROSOFT-wINDOWS-wer-sYSTEMeRRORrEPORTING"", ""EventID"": 1001}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-019,sqlite,rules/windows/process_creation/proc_creation_win_ldifde_export.yml,Active Directory Structure Export Via Ldifde.EXE,"detection:
+  selection_ldif:
+  - Image|endswith: \ldifde.exe
+  - OriginalFileName: ldifde.exe
+  selection_cmd:
+    CommandLine|contains: -f
+  filter_import:
+    CommandLine|contains: ' -i'
+  condition: all of selection_* and not 1 of filter_*","SELECT * FROM logs WHERE ((Image LIKE '%\\ldifde.exe' ESCAPE '\' OR OriginalFileName='ldifde.exe') AND CommandLine LIKE '%-f%' ESCAPE '\') AND (NOT COALESCE((CommandLine LIKE '% -i%' ESCAPE '\'), 0))",FN (2),"{""CommandLine"": ""arg_-Farg_"", ""OriginalFileName"": ""LDIFDE.EXE""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-020,sqlite,rules/windows/process_creation/proc_creation_win_regedit_export_critical_keys.yml,Exports Critical Registry Keys To a File,"detection:
+  selection_img:
+  - Image|endswith: \regedit.exe
+  - OriginalFileName: REGEDIT.EXE
+  selection_cli_1:
+    CommandLine|contains|windash: ' -E '
+  selection_cli_2:
+    CommandLine|contains:
+    - hklm
+    - hkey_local_machine
+  selection_cli_3:
+    CommandLine|endswith:
+    - \sam
+    - '\sam '
+    - \sam""
+    - '\sam"" '
+    - \security
+    - '\security '
+    - \security""
+    - '\security"" '
+    - \system
+    - '\system '
+    - \system""
+    - '\system"" '
+  condition: all of selection_*","SELECT * FROM logs WHERE (Image LIKE '%\\regedit.exe' ESCAPE '\' OR OriginalFileName='REGEDIT.EXE') AND (CommandLine LIKE '% -E %' ESCAPE '\' OR CommandLine LIKE '% /E %' ESCAPE '\' OR CommandLine LIKE '% –E %' ESCAPE '\' OR CommandLine LIKE '% —E %' ESCAPE '\' OR CommandLine LIKE '% ―E %' ESCAPE '\') AND (CommandLine LIKE '%hklm%' ESCAPE '\' OR CommandLine LIKE '%hkey\_local\_machine%' ESCAPE '\') AND (CommandLine LIKE '%\\sam' ESCAPE '\' OR CommandLine LIKE '%\\sam ' ESCAPE '\' OR CommandLine LIKE '%\\sam""' ESCAPE '\' OR CommandLine LIKE '%\\sam"" ' ESCAPE '\' OR CommandLine LIKE '%\\security' ESCAPE '\' OR CommandLine LIKE '%\\security ' ESCAPE '\' OR CommandLine LIKE '%\\security""' ESCAPE '\' OR CommandLine LIKE '%\\security"" ' ESCAPE '\' OR CommandLine LIKE '%\\system' ESCAPE '\' OR CommandLine LIKE '%\\system ' ESCAPE '\' OR CommandLine LIKE '%\\system""' ESCAPE '\' OR CommandLine LIKE '%\\system"" ' ESCAPE '\')",FN (1),"{""OriginalFileName"": ""regedit.exe"", ""CommandLine"": ""arg_ -e arg_ HKEY_LOCAL_MACHINE\\SAM ""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-021,splunk,rules/linux/builtin/lnx_susp_dev_tcp.yml,Suspicious Use of /dev/tcp,"detection:
+  keywords:
+  - cat </dev/tcp/
+  - exec 3<>/dev/tcp/
+  - echo >/dev/tcp/
+  - bash -i >& /dev/tcp/
+  - sh -i >& /dev/udp/
+  - 0<&196;exec 196<>/dev/tcp/
+  - exec 5<>/dev/tcp/
+  - (sh)0>/dev/tcp/
+  - bash -c 'bash -i >& /dev/tcp/
+  - echo -e '#!/bin/bash\nbash -i >& /dev/tcp/
+  condition: keywords","search index=sigtrans sourcetype=""sigtrans:canonical"" (""cat </dev/tcp/"" OR ""exec 3<>/dev/tcp/"" OR ""echo >/dev/tcp/"" OR ""bash -i >& /dev/tcp/"" OR ""sh -i >& /dev/udp/"" OR ""0<&196;exec 196<>/dev/tcp/"" OR ""exec 5<>/dev/tcp/"" OR ""(sh)0>/dev/tcp/"" OR ""bash -c 'bash -i >& /dev/tcp/"" OR ""echo -e '#!/bin/bash\\nbash -i >& /dev/tcp/"")  | table event_id",FN (1),"{""CommandLine"": ""bash -i >& /dev/udp/""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-022,sqlite,rules/windows/process_creation/proc_creation_win_lolbin_wfc.yml,Use of Wfc.exe,"detection:
+  selection:
+  - Image|endswith: \wfc.exe
+  - OriginalFileName: wfc.exe
+  condition: selection",SELECT * FROM logs WHERE Image LIKE '%\\wfc.exe' ESCAPE '\' OR OriginalFileName='wfc.exe',FN (1),"{""OriginalFileName"": ""WFC.EXE""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-023,sqlite,rules/windows/process_creation/proc_creation_win_addinutil_uncommon_dir_exec.yml,AddinUtil.EXE Execution From Uncommon Directory,"detection:
+  selection:
+  - Image|endswith: \addinutil.exe
+  - OriginalFileName: AddInUtil.exe
+  filter_main_legit_location:
+    Image|contains:
+    - :\Windows\Microsoft.NET\Framework\
+    - :\Windows\Microsoft.NET\Framework64\
+    - :\Windows\Microsoft.NET\FrameworkArm\
+    - :\Windows\Microsoft.NET\FrameworkArm64\
+    - :\Windows\WinSxS\
+  condition: selection and not 1 of filter_main_*","SELECT * FROM logs WHERE (Image LIKE '%\\addinutil.exe' ESCAPE '\' OR OriginalFileName='AddInUtil.exe') AND (NOT COALESCE((Image LIKE '%:\\Windows\\Microsoft.NET\\Framework\\%' ESCAPE '\' OR Image LIKE '%:\\Windows\\Microsoft.NET\\Framework64\\%' ESCAPE '\' OR Image LIKE '%:\\Windows\\Microsoft.NET\\FrameworkArm\\%' ESCAPE '\' OR Image LIKE '%:\\Windows\\Microsoft.NET\\FrameworkArm64\\%' ESCAPE '\' OR Image LIKE '%:\\Windows\\WinSxS\\%' ESCAPE '\'), 0))",FN (3),"{""OriginalFileName"": ""aDDiNuTIL.EXE""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-024,splunk,rules/windows/process_creation/proc_creation_win_susp_add_user_remote_desktop_group.yml,User Added to Remote Desktop Users Group,"detection:
+  selection_main:
+  - CommandLine|contains|all:
+    - 'localgroup '
+    - ' /add'
+  - CommandLine|contains|all:
+    - 'Add-LocalGroupMember '
+    - ' -Group '
+  selection_group:
+    CommandLine|contains:
+    - Remote Desktop Users
+    - ""Utilisateurs du Bureau \xE0 distance""
+    - Usuarios de escritorio remoto
+  condition: all of selection_*","search index=sigtrans sourcetype=""sigtrans:canonical"" (((CommandLine=""*localgroup *"" CommandLine=""* /add*"") OR (CommandLine=""*Add-LocalGroupMember *"" CommandLine=""* -Group *"")) (CommandLine IN (""*Remote Desktop Users*"", ""*Utilisateurs du Bureau à distance*"", ""*Usuarios de escritorio remoto*"")))  | table event_id",FN (1),"{""CommandLine"": ""arg_aDD-lOCALgROUPmEMBER arg_  -gROUP  uTILISATEURS DU bUREAU À DISTANCE""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-025,splunk,rules/linux/builtin/lnx_shell_susp_rev_shells.yml,Suspicious Reverse Shell Command Line,"detection:
+  keywords:
+  - BEGIN {s = ""/inet/tcp/0/
+  - bash -i >& /dev/tcp/
+  - bash -i >& /dev/udp/
+  - sh -i >$ /dev/udp/
+  - sh -i >$ /dev/tcp/
+  - '&& while read line 0<&5; do'
+  - /bin/bash -c exec 5<>/dev/tcp/
+  - /bin/bash -c exec 5<>/dev/udp/
+  - 'nc -e /bin/sh '
+  - /bin/sh | nc
+  - 'rm -f backpipe; mknod /tmp/backpipe p && nc '
+  - ;socket(S,PF_INET,SOCK_STREAM,getprotobyname(""tcp""));if(connect(S,sockaddr_in($p,inet_aton($i))))
+  - ;STDIN->fdopen($c,r);$~->fdopen($c,w);system$_ while<>;
+  - /bin/sh -i <&3 >&3 2>&3
+  - uname -a; w; id; /bin/bash -i
+  - $sendbyte = ([text.encoding]::ASCII).GetBytes($sendback2); $stream.Write($sendbyte,0,$sendbyte.Length);
+    $stream.Flush()};
+  - ;os.dup2(s.fileno(),0);os.dup2(s.fileno(),1);os.dup2(s.fileno(),2);os.putenv('HISTFILE','/dev/null');
+  - .to_i;exec sprintf(""/bin/sh -i <&%d >&%d 2>&%d"",f,f,f)
+  - ;while(cmd=c.gets);IO.popen(cmd,""r""){|io|c.print
+  - 'socat exec:''bash -li'',pty,stderr,setsid,sigint,sane tcp:'
+  - rm -f /tmp/p; mknod /tmp/p p &&
+  - ' | /bin/bash | telnet '
+  - ',echo=0,raw tcp-listen:'
+  - 'nc -lvvp '
+  - xterm -display 1
+  condition: keywords","search index=sigtrans sourcetype=""sigtrans:canonical"" (""BEGIN {s = \""/inet/tcp/0/"" OR ""bash -i >& /dev/tcp/"" OR ""bash -i >& /dev/udp/"" OR ""sh -i >$ /dev/udp/"" OR ""sh -i >$ /dev/tcp/"" OR ""&& while read line 0<&5; do"" OR ""/bin/bash -c exec 5<>/dev/tcp/"" OR ""/bin/bash -c exec 5<>/dev/udp/"" OR ""nc -e /bin/sh "" OR ""/bin/sh | nc"" OR ""rm -f backpipe; mknod /tmp/backpipe p && nc "" OR "";socket(S,PF_INET,SOCK_STREAM,getprotobyname(\""tcp\""));if(connect(S,sockaddr_in($p,inet_aton($i))))"" OR "";STDIN->fdopen($c,r);$~->fdopen($c,w);system$_ while<>;"" OR ""/bin/sh -i <&3 >&3 2>&3"" OR ""uname -a; w; id; /bin/bash -i"" OR ""$sendbyte = ([text.encoding]::ASCII).GetBytes($sendback2); $stream.Write($sendbyte,0,$sendbyte.Length); $stream.Flush()};"" OR "";os.dup2(s.fileno(),0);os.dup2(s.fileno(),1);os.dup2(s.fileno(),2);os.putenv('HISTFILE','/dev/null');"" OR "".to_i;exec sprintf(\""/bin/sh -i <&%d >&%d 2>&%d\"",f,f,f)"" OR "";while(cmd=c.gets);IO.popen(cmd,\""r\""){|io|c.print"" OR ""socat exec:'bash -li',pty,stderr,setsid,sigint,sane tcp:"" OR ""rm -f /tmp/p; mknod /tmp/p p &&"" OR "" | /bin/bash | telnet "" OR "",echo=0,raw tcp-listen:"" OR ""nc -lvvp "" OR ""xterm -display 1"")  | table event_id",FN (1),"{""CommandLine"": ""BEGIN {s = \""/inet/tcp/0/""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-026,opensearch_ci,rules/windows/process_creation/proc_creation_win_hktl_invoke_obfuscation_obfuscated_iex_commandline.yml,Invoke-Obfuscation Obfuscated IEX Invocation,"detection:
+  selection:
+  - CommandLine|re: \$PSHome\[\s*\d{1,3}\s*\]\s*\+\s*\$PSHome\[
+  - CommandLine|re: \$ShellId\[\s*\d{1,3}\s*\]\s*\+\s*\$ShellId\[
+  - CommandLine|re: \$env:Public\[\s*\d{1,3}\s*\]\s*\+\s*\$env:Public\[
+  - CommandLine|re: \$env:ComSpec\[(?:\s*\d{1,3}\s*,){2}
+  - CommandLine|re: \*mdr\*\W\s*\)\.Name
+  - CommandLine|re: \$VerbosePreference\.ToString\(
+  - CommandLine|re: \[String\]\s*\$VerbosePreference
+  condition: selection","{""query"": {""bool"": {""must"": [{""query_string"": {""query"": ""CommandLine:/.*(\\$PSHome\\[\\s*\\d{1,3}\\s*\\]\\s*\\+\\s*\\$PSHome\\[).*/ OR CommandLine:/.*(\\$ShellId\\[\\s*\\d{1,3}\\s*\\]\\s*\\+\\s*\\$ShellId\\[).*/ OR CommandLine:/.*(\\$env:Public\\[\\s*\\d{1,3}\\s*\\]\\s*\\+\\s*\\$env:Public\\[).*/ OR CommandLine:/.*(\\$env:ComSpec\\[(\\s*\\d{1,3}\\s*,){2}).*/ OR CommandLine:/.*(\\*mdr\\*\\W\\s*\\)\\.Name).*/ OR CommandLine:/.*(\\$VerbosePreference\\.ToString\\().*/ OR CommandLine:/.*(\\[String\\]\\s*\\$VerbosePreference).*/"", ""analyze_wildcard"": true}}]}}}",FP (1),"{""CommandLine"": ""arg_( $sHELLiD[1]+$sHELLiD[13]+'X')arg_""}",OpenSearch 2.18.0 (Lucene 9.12.0) keyword + lowercase_norm; DestinationIp/SourceIp mapped as type: ip.,,
+IRR-027,splunk,rules/windows/process_creation/proc_creation_win_vscode_tunnel_execution.yml,Visual Studio Code Tunnel Execution,"detection:
+  selection_only_tunnel:
+    OriginalFileName: null
+    CommandLine|endswith: .exe tunnel
+  selection_tunnel_args:
+    CommandLine|contains|all:
+    - .exe tunnel
+    - --accept-server-license-terms
+  selection_parent_tunnel:
+    ParentCommandLine|endswith: ' tunnel'
+    Image|endswith: \cmd.exe
+    CommandLine|contains|all:
+    - '/d /c '
+    - \servers\Stable-
+    - code-server.cmd
+  condition: 1 of selection_*","search index=sigtrans sourcetype=""sigtrans:canonical"" ((NOT OriginalFileName=* CommandLine=""*.exe tunnel"") OR (CommandLine=""*.exe tunnel*"" CommandLine=""*--accept-server-license-terms*"") OR (ParentCommandLine=""* tunnel"" Image=""*\\cmd.exe"" CommandLine=""*/d /c *"" CommandLine=""*\\servers\\Stable-*"" CommandLine=""*code-server.cmd*""))  | table event_id",FN (1),"{""CommandLine"": ""arg_.exe tunnel"", ""OriginalFileName"": null}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-028,sqlite,rules/windows/network_connection/net_connection_win_imewdbld.yml,Network Connection Initiated By IMEWDBLD.EXE,"detection:
+  selection:
+    Initiated: 'true'
+    Image|endswith: \IMEWDBLD.exe
+  condition: selection",SELECT * FROM logs WHERE Initiated='true' AND Image LIKE '%\\IMEWDBLD.exe' ESCAPE '\',FN (2),"{""Initiated"": true, ""Image"": ""C:\\Windows\\System32\\\\IMEWDBLD.exe""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-029,splunk,rules/windows/process_creation/proc_creation_win_susp_child_process_as_system_.yml,Suspicious Child Process Created as System,"detection:
+  selection:
+    ParentUser|contains:
+    - AUTHORI
+    - AUTORI
+    ParentUser|endswith:
+    - \NETWORK SERVICE
+    - \LOCAL SERVICE
+    User|contains:
+    - AUTHORI
+    - AUTORI
+    User|endswith:
+    - \SYSTEM
+    - ""\\Syst\xE8me""
+    - ""\\\u0421\u0418\u0421\u0422\u0415\u041C\u0410""
+    IntegrityLevel:
+    - System
+    - S-1-16-16384
+  filter_rundll32:
+    Image|endswith: \rundll32.exe
+    CommandLine|contains: DavSetCookie
+  condition: selection and not 1 of filter_*","search index=sigtrans sourcetype=""sigtrans:canonical"" ((ParentUser IN (""*AUTHORI*"", ""*AUTORI*"")) (ParentUser IN (""*\\NETWORK SERVICE"", ""*\\LOCAL SERVICE"")) (User IN (""*AUTHORI*"", ""*AUTORI*"")) (User IN (""*\\SYSTEM"", ""*\\Système"", ""*\\СИСТЕМА"")) (IntegrityLevel IN (""System"", ""S-1-16-16384"")) NOT (Image=""*\\rundll32.exe"" CommandLine=""*DavSetCookie*""))  | table event_id",FN (1),"{""ParentUser"": ""arg_autoriarg_\\local service"", ""User"": ""arg_autoriarg_\\sYSTÈME"", ""IntegrityLevel"": ""s-1-16-16384""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-030,sqlite,rules/windows/network_connection/net_connection_win_domain_portmap.yml,Network Communication Initiated To Portmap.IO Domain,"detection:
+  selection:
+    Initiated: 'true'
+    DestinationHostname|endswith: .portmap.io
+  condition: selection",SELECT * FROM logs WHERE Initiated='true' AND DestinationHostname LIKE '%.portmap.io' ESCAPE '\',FN (3),"{""Initiated"": true, ""DestinationHostname"": ""arg_.portmap.io""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-031,splunk,rules/windows/process_creation/proc_creation_win_powershell_computer_discovery_get_adcomputer.yml,Computer Discovery And Export Via Get-ADComputer Cmdlet,"detection:
+  selection_img:
+  - Image|endswith:
+    - \powershell.exe
+    - \pwsh.exe
+  - OriginalFileName:
+    - PowerShell.EXE
+    - pwsh.dll
+  selection_cli:
+    CommandLine|contains|all:
+    - 'Get-ADComputer '
+    - ' -Filter \*'
+    CommandLine|contains:
+    - ' > '
+    - ' | Select '
+    - Out-File
+    - Set-Content
+    - Add-Content
+  condition: all of selection_*","search index=sigtrans sourcetype=""sigtrans:canonical"" ((Image IN (""*\\powershell.exe"", ""*\\pwsh.exe"") OR OriginalFileName IN (""PowerShell.EXE"", ""pwsh.dll"")) CommandLine=""*Get-ADComputer *"" (CommandLine IN (""* > *"", ""* | Select *"", ""*Out-File*"", ""*Set-Content*"", ""*Add-Content*""))) | regex CommandLine=""(?i)^.* -Filter \\*.*$"" | table event_id",FN (1),"{""Image"": ""C:\\Windows\\System32\\\\powershell.exe"", ""CommandLine"": ""line1\nline2_Get-ADComputer line1\nline2_  -Filter * Out-File""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-032,sqlite,rules/windows/process_creation/proc_creation_win_schtasks_system_process.yml,Scheduled Task Creation Masquerading as System Processes,"detection:
+  selection_img:
+  - Image|endswith: \schtasks.exe
+  - OriginalFileName: schtasks.exe
+  selection_cli:
+    CommandLine|contains|windash: ' /create '
+    CommandLine|contains:
+    - ' audiodg'
+    - ' conhost'
+    - ' dwm.exe'
+    - ' explorer'
+    - ' lsass'
+    - ' lsm'
+    - ' mmc'
+    - ' msiexec'
+    - ' regsvr32'
+    - ' rundll32'
+    - ' services'
+    - ' spoolsv'
+    - ' svchost'
+    - ' taskeng'
+    - ' taskhost'
+    - ' wininit'
+    - ' winlogon'
+  condition: all of selection_*",SELECT * FROM logs WHERE (Image LIKE '%\\schtasks.exe' ESCAPE '\' OR OriginalFileName='schtasks.exe') AND ((CommandLine LIKE '% -create %' ESCAPE '\' OR CommandLine LIKE '% /create %' ESCAPE '\' OR CommandLine LIKE '% –create %' ESCAPE '\' OR CommandLine LIKE '% —create %' ESCAPE '\' OR CommandLine LIKE '% ―create %' ESCAPE '\') AND (CommandLine LIKE '% audiodg%' ESCAPE '\' OR CommandLine LIKE '% conhost%' ESCAPE '\' OR CommandLine LIKE '% dwm.exe%' ESCAPE '\' OR CommandLine LIKE '% explorer%' ESCAPE '\' OR CommandLine LIKE '% lsass%' ESCAPE '\' OR CommandLine LIKE '% lsm%' ESCAPE '\' OR CommandLine LIKE '% mmc%' ESCAPE '\' OR CommandLine LIKE '% msiexec%' ESCAPE '\' OR CommandLine LIKE '% regsvr32%' ESCAPE '\' OR CommandLine LIKE '% rundll32%' ESCAPE '\' OR CommandLine LIKE '% services%' ESCAPE '\' OR CommandLine LIKE '% spoolsv%' ESCAPE '\' OR CommandLine LIKE '% svchost%' ESCAPE '\' OR CommandLine LIKE '% taskeng%' ESCAPE '\' OR CommandLine LIKE '% taskhost%' ESCAPE '\' OR CommandLine LIKE '% wininit%' ESCAPE '\' OR CommandLine LIKE '% winlogon%' ESCAPE '\')),FN (1),"{""OriginalFileName"": ""SCHTASKS.EXE"", ""CommandLine"": ""arg_ -CREATE arg_  CONHOST""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-033,sqlite,rules/windows/process_access/proc_access_win_svchost_susp_access_request.yml,Suspicious Svchost Process Access,"detection:
+  selection:
+    TargetImage|endswith: :\Windows\System32\svchost.exe
+    GrantedAccess: '0x1F3FFF'
+    CallTrace|contains: UNKNOWN
+  filter_main_msbuild:
+    SourceImage|contains: :\Program Files\Microsoft Visual Studio\
+    SourceImage|endswith: \MSBuild\Current\Bin\MSBuild.exe
+    CallTrace|contains:
+    - Microsoft.Build.ni.dll
+    - System.ni.dll
+  condition: selection and not 1 of filter_main_*","SELECT * FROM logs WHERE (TargetImage LIKE '%:\\Windows\\System32\\svchost.exe' ESCAPE '\' AND GrantedAccess='0x1F3FFF' AND CallTrace LIKE '%UNKNOWN%' ESCAPE '\') AND (NOT COALESCE((SourceImage LIKE '%:\\Program Files\\Microsoft Visual Studio\\%' ESCAPE '\' AND SourceImage LIKE '%\\MSBuild\\Current\\Bin\\MSBuild.exe' ESCAPE '\' AND (CallTrace LIKE '%Microsoft.Build.ni.dll%' ESCAPE '\' OR CallTrace LIKE '%System.ni.dll%' ESCAPE '\')), 0))",FN (1),"{""GrantedAccess"": ""0X1f3fff"", ""TargetImage"": ""arg_:\\wINDOWS\\sYSTEM32\\SVCHOST.EXE"", ""CallTrace"": ""arg_unknownarg_""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-034,sqlite,rules/windows/registry/registry_set/registry_set_hide_file.yml,Displaying Hidden Files Feature Disabled,"detection:
+  selection:
+    TargetObject|endswith:
+    - \Microsoft\Windows\CurrentVersion\Explorer\Advanced\ShowSuperHidden
+    - \Microsoft\Windows\CurrentVersion\Explorer\Advanced\Hidden
+    Details: DWORD (0x00000000)
+  condition: selection",SELECT * FROM logs WHERE (TargetObject LIKE '%\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\ShowSuperHidden' ESCAPE '\' OR TargetObject LIKE '%\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\Hidden' ESCAPE '\') AND Details='DWORD (0x00000000)',FN (1),"{""Details"": ""dword (0X00000000)"", ""TargetObject"": ""HKLM\\Software\\\\mICROSOFT\\wINDOWS\\cURRENTvERSION\\eXPLORER\\aDVANCED\\hIDDEN""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-035,sqlite,rules/windows/process_creation/proc_creation_win_attrib_hiding_files.yml,Hiding Files with Attrib.exe,"detection:
+  selection_img:
+  - Image|endswith: \attrib.exe
+  - OriginalFileName: ATTRIB.EXE
+  selection_cli:
+    CommandLine|contains: ' +h '
+  filter_main_msiexec:
+    CommandLine|contains: '\desktop.ini '
+  filter_optional_intel:
+    ParentImage|endswith: \cmd.exe
+    CommandLine: +R +H +S +A \\\*.cui
+    ParentCommandLine: C:\\WINDOWS\\system32\\\*.bat
+  condition: all of selection_* and not 1 of filter_main_* and not 1 of filter_optional_*","SELECT * FROM logs WHERE ((Image LIKE '%\\attrib.exe' ESCAPE '\' OR OriginalFileName='ATTRIB.EXE') AND CommandLine LIKE '% +h %' ESCAPE '\') AND (NOT COALESCE((CommandLine LIKE '%\\desktop.ini %' ESCAPE '\'), 0)) AND (NOT COALESCE((ParentImage LIKE '%\\cmd.exe' ESCAPE '\' AND CommandLine LIKE '+R +H +S +A \\*.cui' ESCAPE '\' AND ParentCommandLine LIKE 'C:\\WINDOWS\\system32\\*.bat' ESCAPE '\'), 0))",FN (1),"{""CommandLine"": ""arg_ +H arg_"", ""OriginalFileName"": ""attrib.exe""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-036,sqlite,rules/windows/network_connection/net_connection_win_regasm_network_activity.yml,RegAsm.EXE Initiating Network Connection To Public IP,"detection:
+  selection:
+    Initiated: 'true'
+    Image|endswith: \regasm.exe
+  filter_main_local_ranges:
+    DestinationIp|cidr:
+    - 127.0.0.0/8
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 169.254.0.0/16
+    - ::1/128
+    - fe80::/10
+    - fc00::/7
+  condition: selection and not 1 of filter_main_*","SELECT * FROM logs WHERE (Initiated='true' AND Image LIKE '%\\regasm.exe' ESCAPE '\') AND (NOT COALESCE((DestinationIp LIKE '127.%' ESCAPE '\' OR DestinationIp LIKE '10.%' ESCAPE '\' OR DestinationIp LIKE '172.16.%' ESCAPE '\' OR DestinationIp LIKE '172.17.%' ESCAPE '\' OR DestinationIp LIKE '172.18.%' ESCAPE '\' OR DestinationIp LIKE '172.19.%' ESCAPE '\' OR DestinationIp LIKE '172.20.%' ESCAPE '\' OR DestinationIp LIKE '172.21.%' ESCAPE '\' OR DestinationIp LIKE '172.22.%' ESCAPE '\' OR DestinationIp LIKE '172.23.%' ESCAPE '\' OR DestinationIp LIKE '172.24.%' ESCAPE '\' OR DestinationIp LIKE '172.25.%' ESCAPE '\' OR DestinationIp LIKE '172.26.%' ESCAPE '\' OR DestinationIp LIKE '172.27.%' ESCAPE '\' OR DestinationIp LIKE '172.28.%' ESCAPE '\' OR DestinationIp LIKE '172.29.%' ESCAPE '\' OR DestinationIp LIKE '172.30.%' ESCAPE '\' OR DestinationIp LIKE '172.31.%' ESCAPE '\' OR DestinationIp LIKE '192.168.%' ESCAPE '\' OR DestinationIp LIKE '169.254.%' ESCAPE '\' OR DestinationIp='::1' OR DestinationIp='0:0:0:0:0:0:0:1' OR DestinationIp LIKE 'fe8_:%' ESCAPE '\' OR DestinationIp LIKE 'fe9_:%' ESCAPE '\' OR DestinationIp LIKE 'fea_:%' ESCAPE '\' OR DestinationIp LIKE 'feb_:%' ESCAPE '\' OR DestinationIp LIKE 'fc__:%' ESCAPE '\' OR DestinationIp LIKE 'fd__:%' ESCAPE '\'), 0))",FN (2),"{""Initiated"": true, ""Image"": ""C:\\Windows\\System32\\\\regasm.exe""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-037,sqlite,rules/windows/process_creation/proc_creation_win_remote_access_tools_anydesk_susp_exec.yml,Remote Access Tool - Anydesk Execution From Suspicious Folder,"detection:
+  selection:
+  - Image|endswith:
+    - \AnyDesk.exe
+    - \AnyDeskMSI.exe
+  - Description: AnyDesk
+  - Product: AnyDesk
+  - Company: AnyDesk Software GmbH
+  filter:
+    Image|contains:
+    - \AppData\
+    - Program Files (x86)\AnyDesk
+    - Program Files\AnyDesk
+  condition: selection and not filter","SELECT * FROM logs WHERE ((Image LIKE '%\\AnyDesk.exe' ESCAPE '\' OR Image LIKE '%\\AnyDeskMSI.exe' ESCAPE '\') OR Description='AnyDesk' OR Product='AnyDesk' OR Company='AnyDesk Software GmbH') AND (NOT COALESCE((Image LIKE '%\\AppData\\%' ESCAPE '\' OR Image LIKE '%Program Files (x86)\\AnyDesk%' ESCAPE '\' OR Image LIKE '%Program Files\\AnyDesk%' ESCAPE '\'), 0))",FN (1),"{""Description"": ""aNYdESK""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-038,sqlite,rules/windows/network_connection/net_connection_win_domain_vscode_tunnel_connection.yml,Network Connection Initiated To Visual Studio Code Tunnels Domain,"detection:
+  selection:
+    Initiated: 'true'
+    DestinationHostname|endswith: .tunnels.api.visualstudio.com
+  condition: selection",SELECT * FROM logs WHERE Initiated='true' AND DestinationHostname LIKE '%.tunnels.api.visualstudio.com' ESCAPE '\',FN (3),"{""Initiated"": true, ""DestinationHostname"": ""arg_.tunnels.api.visualstudio.com""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-039,sqlite,rules/windows/process_creation/proc_creation_win_findstr_security_keyword_lookup.yml,Security Tools Keyword Lookup Via Findstr.EXE,"detection:
+  selection_img:
+  - Image|endswith:
+    - \find.exe
+    - \findstr.exe
+  - OriginalFileName:
+    - FIND.EXE
+    - FINDSTR.EXE
+  selection_cli_contains:
+    CommandLine|contains:
+    - ' aswidsagent '
+    - ' aswidsagent""'
+    - ' avast '
+    - ' avast""'
+    - ' avastui '
+    - ' avastui""'
+    - ' avg '
+    - ' avg""'
+    - ' avgui '
+    - ' avgui""'
+    - ' avira '
+    - ' avira""'
+    - ' avp '
+    - ' avp""'
+    - ' bdagent '
+    - ' bdagent""'
+    - ' bdservicehost '
+    - ' bdservicehost""'
+    - ' bitdefender '
+    - ' bitdefender""'
+    - ' cb '
+    - ' cb""'
+    - ' cbdefense '
+    - ' cbdefense""'
+    - ' ccsvchst '
+    - ' ccsvchst""'
+    - ' carbonblack '
+    - ' carbonblack""'
+    - ' checkpoint '
+    - ' checkpoint""'
+    - ' cisco '
+    - ' cisco""'
+    - ' coreframeworkhost '
+    - ' coreframeworkhost""'
+    - ' cortex '
+    - ' cortex""'
+    - ' crow '
+    - ' crow""'
+    - ' csagent '
+    - ' csagent""'
+    - ' csfalcon '
+    - ' csfalcon""'
+    - ' cylance '
+    - ' cylance""'
+    - ' cylancesvc '
+    - ' cylancesvc""'
+    - ' cylanceui '
+    - ' cylanceui""'
+    - ' cyserver '
+    - ' cyserver""'
+    - ' cytray '
+    - ' cytray""'
+    - ' cyvera '
+    - ' cyvera""'
+    - ' defender '
+    - ' defender""'
+    - ' elastic '
+    - ' elastic""'
+    - ' egui '
+    - ' egui""'
+    - ' ekrn '
+    - ' ekrn""'
+    - ' endpoint '
+    - ' endpoint""'
+    - ' eset '
+    - ' eset""'
+    - ' falcon '
+    - ' falcon""'
+    - ' falconagent '
+    - ' falconagent""'
+    - ' fireeye '
+    - ' fireeye""'
+    - ' forticlient '
+    - ' forticlient""'
+    - ' fortinet '
+    - ' fortinet""'
+    - ' kaspersky '
+    - ' kaspersky""'
+    - ' kes '
+    - ' kes""'
+    - ' ksde '
+    - ' ksde""'
+    - ' malw '
+    - ' malw""'
+    - ' mbam '
+    - ' mbam""'
+    - ' mbamservice '
+    - ' mbamservice""'
+    - ' mbamtray '
+    - ' mbamtray""'
+    - ' mcafee '
+    - ' mcafee""'
+    - ' mc '
+    - ' mc""'
+    - ' mcshield '
+    - ' mcshield""'
+    - ' mfeann '
+    - ' mfeann""'
+    - ' mfemms '
+    - ' mfemms""'
+    - ' mpdefender '
+    - ' mpdefender""'
+    - ' mpcmdrun '
+    - ' mpcmdrun""'
+    - ' mssense '
+    - ' mssense""'
+    - ' msmpeng '
+    - ' msmpeng""'
+    - ' norton '
+    - ' norton""'
+    - ' nortonsecurity '
+    - ' nortonsecurity""'
+    - ' nswscsvc '
+    - ' nswscsvc""'
+    - ' opssvc '
+    - ' opssvc""'
+    - ' paloalto '
+    - ' paloalto""'
+    - ' qualys '
+    - ' qualys""'
+    - ' rapid7 '
+    - ' rapid7""'
+    - ' savservice '
+    - ' savservice""'
+    - ' sec '
+    - ' sec""'
+    - ' secagent '
+    - ' secagent""'
+    - ' sentinel '
+    - ' sentinel""'
+    - ' sentinelagent '
+    - ' sentinelagent""'
+    - ' sentinelon '
+    - ' sentinelon""'
+    - ' sophos '
+    - ' sophos""'
+    - ' sophoshealth '
+    - ' sophoshealth""'
+    - ' sophosui '
+    - ' sophosui""'
+    - ' symantec '
+    - ' symantec""'
+    - ' tanium '
+    - ' tanium""'
+    - ' tmccsf '
+    - ' tmccsf""'
+    - ' tmntsrv '
+    - ' tmntsrv""'
+    - ' tmlisten '
+    - ' tmlisten""'
+    - ' trend '
+    - ' trend""'
+    - ' trellix '
+    - ' trellix""'
+    - ' vsserv '
+    - ' vsserv""'
+    - ' webroot '
+    - ' webroot""'
+    - ' wrsa '
+    - ' wrsa""'
+    - ' xagt '
+    - ' xagt""'
+    - ' zscaler '
+    - ' zscaler""'
+    - ' virus '
+    - ' virus""'
+    - '""aswidsagent '
+    - '""avast '
+    - '""avastui '
+    - '""avg '
+    - '""avgui '
+    - '""avira '
+    - '""avp '
+    - '""bdagent '
+    - '""bdservicehost '
+    - '""bitdefender '
+    - '""cb '
+    - '""cbdefense '
+    - '""ccsvchst '
+    - '""carbonblack '
+    - '""checkpoint '
+    - '""cisco '
+    - '""coreframeworkhost '
+    - '""cortex '
+    - '""crow '
+    - '""csagent '
+    - '""csfalcon '
+    - '""cylance '
+    - '""cylancesvc '
+    - '""cylanceui '
+    - '""cyserver '
+    - '""cytray '
+    - '""cyvera '
+    - '""defender '
+    - '""elastic '
+    - '""egui '
+    - '""ekrn '
+    - '""endpoint '
+    - '""eset '
+    - '""falcon '
+    - '""falconagent '
+    - '""fireeye '
+    - '""forticlient '
+    - '""fortinet '
+    - '""kaspersky '
+    - '""kes '
+    - '""ksde '
+    - '""malw '
+    - '""mbam '
+    - '""mbamservice '
+    - '""mbamtray '
+    - '""mcafee '
+    - '""mc '
+    - '""mcshield '
+    - '""mfeann '
+    - '""mfemms '
+    - '""mpdefender '
+    - '""mpcmdrun '
+    - '""mssense '
+    - '""msmpeng '
+    - '""norton '
+    - '""nortonsecurity '
+    - '""nswscsvc '
+    - '""opssvc '
+    - '""paloalto '
+    - '""qualys '
+    - '""rapid7 '
+    - '""savservice '
+    - '""sec '
+    - '""secagent '
+    - '""sentinel '
+    - '""sentinelagent '
+    - '""sentinelon '
+    - '""sophos '
+    - '""sophoshealth '
+    - '""sophosui '
+    - '""symantec '
+    - '""tanium '
+    - '""tmccsf '
+    - '""tmntsrv '
+    - '""tmlisten '
+    - '""trend '
+    - '""trellix '
+    - '""vsserv '
+    - '""webroot '
+    - '""wrsa '
+    - '""xagt '
+    - '""zscaler '
+    - '""virus '
+  selection_cli_endswith:
+    CommandLine|endswith:
+    - ' aswidsagent'
+    - ' avast'
+    - ' avastui'
+    - ' avg'
+    - ' avgui'
+    - ' avira'
+    - ' avp'
+    - ' bdagent'
+    - ' bdservicehost'
+    - ' bitdefender'
+    - ' cb'
+    - ' cbdefense'
+    - ' ccsvchst'
+    - ' carbonblack'
+    - ' checkpoint'
+    - ' cisco'
+    - ' coreframeworkhost'
+    - ' cortex'
+    - ' crow'
+    - ' csagent'
+    - ' csfalcon'
+    - ' cylance'
+    - ' cylancesvc'
+    - ' cylanceui'
+    - ' cyserver'
+    - ' cytray'
+    - ' cyvera'
+    - ' defender'
+    - ' elastic'
+    - ' egui'
+    - ' ekrn'
+    - ' endpoint'
+    - ' eset'
+    - ' falcon'
+    - ' falconagent'
+    - ' fireeye'
+    - ' forticlient'
+    - ' fortinet'
+    - ' kaspersky'
+    - ' kes'
+    - ' ksde'
+    - ' malw'
+    - ' mbam'
+    - ' mbamservice'
+    - ' mbamtray'
+    - ' mcafee'
+    - ' mc'
+    - ' mcshield'
+    - ' mfeann'
+    - ' mfemms'
+    - ' mpdefender'
+    - ' mpcmdrun'
+    - ' mssense'
+    - ' msmpeng'
+    - ' norton'
+    - ' nortonsecurity'
+    - ' nswscsvc'
+    - ' opssvc'
+    - ' paloalto'
+    - ' qualys'
+    - ' rapid7'
+    - ' savservice'
+    - ' sec'
+    - ' secagent'
+    - ' sentinel'
+    - ' sentinelagent'
+    - ' sentinelon'
+    - ' sophos'
+    - ' sophoshealth'
+    - ' sophosui'
+    - ' symantec'
+    - ' tanium'
+    - ' tmccsf'
+    - ' tmntsrv'
+    - ' tmlisten'
+    - ' trend'
+    - ' trellix'
+    - ' vsserv'
+    - ' webroot'
+    - ' wrsa'
+    - ' xagt'
+    - ' zscaler'
+    - ' virus'
+  selection_cli_quoted:
+    CommandLine|contains:
+    - '""aswidsagent""'
+    - '""avast""'
+    - '""avastui""'
+    - '""avg""'
+    - '""avgui""'
+    - '""avira""'
+    - '""avp""'
+    - '""bdagent""'
+    - '""bdservicehost""'
+    - '""bitdefender""'
+    - '""carbonblack""'
+    - '""cb""'
+    - '""cbdefense""'
+    - '""ccsvchst""'
+    - '""checkpoint""'
+    - '""cisco""'
+    - '""coreframeworkhost""'
+    - '""cortex""'
+    - '""crow""'
+    - '""csagent""'
+    - '""csfalcon""'
+    - '""cylance""'
+    - '""cylancesvc""'
+    - '""cylanceui""'
+    - '""cyserver""'
+    - '""cytray""'
+    - '""cyvera""'
+    - '""defender""'
+    - '""egui""'
+    - '""ekrn""'
+    - '""elastic""'
+    - '""endpoint""'
+    - '""eset""'
+    - '""falcon""'
+    - '""falconagent""'
+    - '""fireeye""'
+    - '""forticlient""'
+    - '""fortinet""'
+    - '""kaspersky""'
+    - '""kes""'
+    - '""ksde""'
+    - '""malw""'
+    - '""mbam""'
+    - '""mbamservice""'
+    - '""mbamtray""'
+    - '""mc""'
+    - '""mcafee""'
+    - '""mcshield""'
+    - '""mfeann""'
+    - '""mfemms""'
+    - '""mpcmdrun""'
+    - '""mpdefender""'
+    - '""msmpeng""'
+    - '""mssense""'
+    - '""norton""'
+    - '""nortonsecurity""'
+    - '""nswscsvc""'
+    - '""opssvc""'
+    - '""paloalto""'
+    - '""qualys""'
+    - '""rapid7""'
+    - '""savservice""'
+    - '""sec""'
+    - '""secagent""'
+    - '""sentinel""'
+    - '""sentinelagent""'
+    - '""sentinelon""'
+    - '""sophos""'
+    - '""sophoshealth""'
+    - '""sophosui""'
+    - '""symantec""'
+    - '""tanium""'
+    - '""tmccsf""'
+    - '""tmlisten""'
+    - '""tmntsrv""'
+    - '""trellix""'
+    - '""trend""'
+    - '""virus""'
+    - '""vsserv""'
+    - '""webroot""'
+    - '""wrsa""'
+    - '""xagt""'
+    - '""zscaler""'
+  condition: selection_img and 1 of selection_cli_*","SELECT * FROM logs WHERE ((Image LIKE '%\\find.exe' ESCAPE '\' OR Image LIKE '%\\findstr.exe' ESCAPE '\') OR (OriginalFileName='FIND.EXE' OR OriginalFileName='FINDSTR.EXE')) AND (((CommandLine LIKE '% aswidsagent %' ESCAPE '\' OR CommandLine LIKE '% aswidsagent""%' ESCAPE '\' OR CommandLine LIKE '% avast %' ESCAPE '\' OR CommandLine LIKE '% avast""%' ESCAPE '\' OR CommandLine LIKE '% avastui %' ESCAPE '\' OR CommandLine LIKE '% avastui""%' ESCAPE '\' OR CommandLine LIKE '% avg %' ESCAPE '\' OR CommandLine LIKE '% avg""%' ESCAPE '\' OR CommandLine LIKE '% avgui %' ESCAPE '\' OR CommandLine LIKE '% avgui""%' ESCAPE '\' OR CommandLine LIKE '% avira %' ESCAPE '\' OR CommandLine LIKE '% avira""%' ESCAPE '\' OR CommandLine LIKE '% avp %' ESCAPE '\' OR CommandLine LIKE '% avp""%' ESCAPE '\' OR CommandLine LIKE '% bdagent %' ESCAPE '\' OR CommandLine LIKE '% bdagent""%' ESCAPE '\' OR CommandLine LIKE '% bdservicehost %' ESCAPE '\' OR CommandLine LIKE '% bdservicehost""%' ESCAPE '\' OR CommandLine LIKE '% bitdefender %' ESCAPE '\' OR CommandLine LIKE '% bitdefender""%' ESCAPE '\' OR CommandLine LIKE '% cb %' ESCAPE '\' OR CommandLine LIKE '% cb""%' ESCAPE '\' OR CommandLine LIKE '% cbdefense %' ESCAPE '\' OR CommandLine LIKE '% cbdefense""%' ESCAPE '\' OR CommandLine LIKE '% ccsvchst %' ESCAPE '\' OR CommandLine LIKE '% ccsvchst""%' ESCAPE '\' OR CommandLine LIKE '% carbonblack %' ESCAPE '\' OR CommandLine LIKE '% carbonblack""%' ESCAPE '\' OR CommandLine LIKE '% checkpoint %' ESCAPE '\' OR CommandLine LIKE '% checkpoint""%' ESCAPE '\' OR CommandLine LIKE '% cisco %' ESCAPE '\' OR CommandLine LIKE '% cisco""%' ESCAPE '\' OR CommandLine LIKE '% coreframeworkhost %' ESCAPE '\' OR CommandLine LIKE '% coreframeworkhost""%' ESCAPE '\' OR CommandLine LIKE '% cortex %' ESCAPE '\' OR CommandLine LIKE '% cortex""%' ESCAPE '\' OR CommandLine LIKE '% crow %' ESCAPE '\' OR CommandLine LIKE '% crow""%' ESCAPE '\' OR CommandLine LIKE '% csagent %' ESCAPE '\' OR CommandLine LIKE '% csagent""%' ESCAPE '\' OR CommandLine LIKE '% csfalcon %' ESCAPE '\' OR CommandLine LIKE '% csfalcon""%' ESCAPE '\' OR CommandLine LIKE '% cylance %' ESCAPE '\' OR CommandLine LIKE '% cylance""%' ESCAPE '\' OR CommandLine LIKE '% cylancesvc %' ESCAPE '\' OR CommandLine LIKE '% cylancesvc""%' ESCAPE '\' OR CommandLine LIKE '% cylanceui %' ESCAPE '\' OR CommandLine LIKE '% cylanceui""%' ESCAPE '\' OR CommandLine LIKE '% cyserver %' ESCAPE '\' OR CommandLine LIKE '% cyserver""%' ESCAPE '\') OR (CommandLine LIKE '% cytray %' ESCAPE '\' OR CommandLine LIKE '% cytray""%' ESCAPE '\' OR CommandLine LIKE '% cyvera %' ESCAPE '\' OR CommandLine LIKE '% cyvera""%' ESCAPE '\' OR CommandLine LIKE '% defender %' ESCAPE '\' OR CommandLine LIKE '% defender""%' ESCAPE '\' OR CommandLine LIKE '% elastic %' ESCAPE '\' OR CommandLine LIKE '% elastic""%' ESCAPE '\' OR CommandLine LIKE '% egui %' ESCAPE '\' OR CommandLine LIKE '% egui""%' ESCAPE '\' OR CommandLine LIKE '% ekrn %' ESCAPE '\' OR CommandLine LIKE '% ekrn""%' ESCAPE '\' OR CommandLine LIKE '% endpoint %' ESCAPE '\' OR CommandLine LIKE '% endpoint""%' ESCAPE '\' OR CommandLine LIKE '% eset %' ESCAPE '\' OR CommandLine LIKE '% eset""%' ESCAPE '\' OR CommandLine LIKE '% falcon %' ESCAPE '\' OR CommandLine LIKE '% falcon""%' ESCAPE '\' OR CommandLine LIKE '% falconagent %' ESCAPE '\' OR CommandLine LIKE '% falconagent""%' ESCAPE '\' OR CommandLine LIKE '% fireeye %' ESCAPE '\' OR CommandLine LIKE '% fireeye""%' ESCAPE '\' OR CommandLine LIKE '% forticlient %' ESCAPE '\' OR CommandLine LIKE '% forticlient""%' ESCAPE '\' OR CommandLine LIKE '% fortinet %' ESCAPE '\' OR CommandLine LIKE '% fortinet""%' ESCAPE '\' OR CommandLine LIKE '% kaspersky %' ESCAPE '\' OR CommandLine LIKE '% kaspersky""%' ESCAPE '\' OR CommandLine LIKE '% kes %' ESCAPE '\' OR CommandLine LIKE '% kes""%' ESCAPE '\' OR CommandLine LIKE '% ksde %' ESCAPE '\' OR CommandLine LIKE '% ksde""%' ESCAPE '\' OR CommandLine LIKE '% malw %' ESCAPE '\' OR CommandLine LIKE '% malw""%' ESCAPE '\' OR CommandLine LIKE '% mbam %' ESCAPE '\' OR CommandLine LIKE '% mbam""%' ESCAPE '\' OR CommandLine LIKE '% mbamservice %' ESCAPE '\' OR CommandLine LIKE '% mbamservice""%' ESCAPE '\' OR CommandLine LIKE '% mbamtray %' ESCAPE '\' OR CommandLine LIKE '% mbamtray""%' ESCAPE '\' OR CommandLine LIKE '% mcafee %' ESCAPE '\' OR CommandLine LIKE '% mcafee""%' ESCAPE '\' OR CommandLine LIKE '% mc %' ESCAPE '\' OR CommandLine LIKE '% mc""%' ESCAPE '\' OR CommandLine LIKE '% mcshield %' ESCAPE '\' OR CommandLine LIKE '% mcshield""%' ESCAPE '\' OR CommandLine LIKE '% mfeann %' ESCAPE '\' OR CommandLine LIKE '% mfeann""%' ESCAPE '\' OR CommandLine LIKE '% mfemms %' ESCAPE '\' OR CommandLine LIKE '% mfemms""%' ESCAPE '\') OR (CommandLine LIKE '% mpdefender %' ESCAPE '\' OR CommandLine LIKE '% mpdefender""%' ESCAPE '\' OR CommandLine LIKE '% mpcmdrun %' ESCAPE '\' OR CommandLine LIKE '% mpcmdrun""%' ESCAPE '\' OR CommandLine LIKE '% mssense %' ESCAPE '\' OR CommandLine LIKE '% mssense""%' ESCAPE '\' OR CommandLine LIKE '% msmpeng %' ESCAPE '\' OR CommandLine LIKE '% msmpeng""%' ESCAPE '\' OR CommandLine LIKE '% norton %' ESCAPE '\' OR CommandLine LIKE '% norton""%' ESCAPE '\' OR CommandLine LIKE '% nortonsecurity %' ESCAPE '\' OR CommandLine LIKE '% nortonsecurity""%' ESCAPE '\' OR CommandLine LIKE '% nswscsvc %' ESCAPE '\' OR CommandLine LIKE '% nswscsvc""%' ESCAPE '\' OR CommandLine LIKE '% opssvc %' ESCAPE '\' OR CommandLine LIKE '% opssvc""%' ESCAPE '\' OR CommandLine LIKE '% paloalto %' ESCAPE '\' OR CommandLine LIKE '% paloalto""%' ESCAPE '\' OR CommandLine LIKE '% qualys %' ESCAPE '\' OR CommandLine LIKE '% qualys""%' ESCAPE '\' OR CommandLine LIKE '% rapid7 %' ESCAPE '\' OR CommandLine LIKE '% rapid7""%' ESCAPE '\' OR CommandLine LIKE '% savservice %' ESCAPE '\' OR CommandLine LIKE '% savservice""%' ESCAPE '\' OR CommandLine LIKE '% sec %' ESCAPE '\' OR CommandLine LIKE '% sec""%' ESCAPE '\' OR CommandLine LIKE '% secagent %' ESCAPE '\' OR CommandLine LIKE '% secagent""%' ESCAPE '\' OR CommandLine LIKE '% sentinel %' ESCAPE '\' OR CommandLine LIKE '% sentinel""%' ESCAPE '\' OR CommandLine LIKE '% sentinelagent %' ESCAPE '\' OR CommandLine LIKE '% sentinelagent""%' ESCAPE '\' OR CommandLine LIKE '% sentinelon %' ESCAPE '\' OR CommandLine LIKE '% sentinelon""%' ESCAPE '\' OR CommandLine LIKE '% sophos %' ESCAPE '\' OR CommandLine LIKE '% sophos""%' ESCAPE '\' OR CommandLine LIKE '% sophoshealth %' ESCAPE '\' OR CommandLine LIKE '% sophoshealth""%' ESCAPE '\' OR CommandLine LIKE '% sophosui %' ESCAPE '\' OR CommandLine LIKE '% sophosui""%' ESCAPE '\' OR CommandLine LIKE '% symantec %' ESCAPE '\' OR CommandLine LIKE '% symantec""%' ESCAPE '\' OR CommandLine LIKE '% tanium %' ESCAPE '\' OR CommandLine LIKE '% tanium""%' ESCAPE '\' OR CommandLine LIKE '% tmccsf %' ESCAPE '\' OR CommandLine LIKE '% tmccsf""%' ESCAPE '\' OR CommandLine LIKE '% tmntsrv %' ESCAPE '\' OR CommandLine LIKE '% tmntsrv""%' ESCAPE '\' OR CommandLine LIKE '% tmlisten %' ESCAPE '\' OR CommandLine LIKE '% tmlisten""%' ESCAPE '\') OR (CommandLine LIKE '% trend %' ESCAPE '\' OR CommandLine LIKE '% trend""%' ESCAPE '\' OR CommandLine LIKE '% trellix %' ESCAPE '\' OR CommandLine LIKE '% trellix""%' ESCAPE '\' OR CommandLine LIKE '% vsserv %' ESCAPE '\' OR CommandLine LIKE '% vsserv""%' ESCAPE '\' OR CommandLine LIKE '% webroot %' ESCAPE '\' OR CommandLine LIKE '% webroot""%' ESCAPE '\' OR CommandLine LIKE '% wrsa %' ESCAPE '\' OR CommandLine LIKE '% wrsa""%' ESCAPE '\' OR CommandLine LIKE '% xagt %' ESCAPE '\' OR CommandLine LIKE '% xagt""%' ESCAPE '\' OR CommandLine LIKE '% zscaler %' ESCAPE '\' OR CommandLine LIKE '% zscaler""%' ESCAPE '\' OR CommandLine LIKE '% virus %' ESCAPE '\' OR CommandLine LIKE '% virus""%' ESCAPE '\' OR CommandLine LIKE '%""aswidsagent %' ESCAPE '\' OR CommandLine LIKE '%""avast %' ESCAPE '\' OR CommandLine LIKE '%""avastui %' ESCAPE '\' OR CommandLine LIKE '%""avg %' ESCAPE '\' OR CommandLine LIKE '%""avgui %' ESCAPE '\' OR CommandLine LIKE '%""avira %' ESCAPE '\' OR CommandLine LIKE '%""avp %' ESCAPE '\' OR CommandLine LIKE '%""bdagent %' ESCAPE '\' OR CommandLine LIKE '%""bdservicehost %' ESCAPE '\' OR CommandLine LIKE '%""bitdefender %' ESCAPE '\' OR CommandLine LIKE '%""cb %' ESCAPE '\' OR CommandLine LIKE '%""cbdefense %' ESCAPE '\' OR CommandLine LIKE '%""ccsvchst %' ESCAPE '\' OR CommandLine LIKE '%""carbonblack %' ESCAPE '\' OR CommandLine LIKE '%""checkpoint %' ESCAPE '\' OR CommandLine LIKE '%""cisco %' ESCAPE '\' OR CommandLine LIKE '%""coreframeworkhost %' ESCAPE '\' OR CommandLine LIKE '%""cortex %' ESCAPE '\' OR CommandLine LIKE '%""crow %' ESCAPE '\' OR CommandLine LIKE '%""csagent %' ESCAPE '\' OR CommandLine LIKE '%""csfalcon %' ESCAPE '\' OR CommandLine LIKE '%""cylance %' ESCAPE '\' OR CommandLine LIKE '%""cylancesvc %' ESCAPE '\' OR CommandLine LIKE '%""cylanceui %' ESCAPE '\' OR CommandLine LIKE '%""cyserver %' ESCAPE '\' OR CommandLine LIKE '%""cytray %' ESCAPE '\' OR CommandLine LIKE '%""cyvera %' ESCAPE '\' OR CommandLine LIKE '%""defender %' ESCAPE '\' OR CommandLine LIKE '%""elastic %' ESCAPE '\' OR CommandLine LIKE '%""egui %' ESCAPE '\' OR CommandLine LIKE '%""ekrn %' ESCAPE '\' OR CommandLine LIKE '%""endpoint %' ESCAPE '\' OR CommandLine LIKE '%""eset %' ESCAPE '\' OR CommandLine LIKE '%""falcon %' ESCAPE '\') OR (CommandLine LIKE '%""falconagent %' ESCAPE '\' OR CommandLine LIKE '%""fireeye %' ESCAPE '\' OR CommandLine LIKE '%""forticlient %' ESCAPE '\' OR CommandLine LIKE '%""fortinet %' ESCAPE '\' OR CommandLine LIKE '%""kaspersky %' ESCAPE '\' OR CommandLine LIKE '%""kes %' ESCAPE '\' OR CommandLine LIKE '%""ksde %' ESCAPE '\' OR CommandLine LIKE '%""malw %' ESCAPE '\' OR CommandLine LIKE '%""mbam %' ESCAPE '\' OR CommandLine LIKE '%""mbamservice %' ESCAPE '\' OR CommandLine LIKE '%""mbamtray %' ESCAPE '\' OR CommandLine LIKE '%""mcafee %' ESCAPE '\' OR CommandLine LIKE '%""mc %' ESCAPE '\' OR CommandLine LIKE '%""mcshield %' ESCAPE '\' OR CommandLine LIKE '%""mfeann %' ESCAPE '\' OR CommandLine LIKE '%""mfemms %' ESCAPE '\' OR CommandLine LIKE '%""mpdefender %' ESCAPE '\' OR CommandLine LIKE '%""mpcmdrun %' ESCAPE '\' OR CommandLine LIKE '%""mssense %' ESCAPE '\' OR CommandLine LIKE '%""msmpeng %' ESCAPE '\' OR CommandLine LIKE '%""norton %' ESCAPE '\' OR CommandLine LIKE '%""nortonsecurity %' ESCAPE '\' OR CommandLine LIKE '%""nswscsvc %' ESCAPE '\' OR CommandLine LIKE '%""opssvc %' ESCAPE '\' OR CommandLine LIKE '%""paloalto %' ESCAPE '\' OR CommandLine LIKE '%""qualys %' ESCAPE '\' OR CommandLine LIKE '%""rapid7 %' ESCAPE '\' OR CommandLine LIKE '%""savservice %' ESCAPE '\' OR CommandLine LIKE '%""sec %' ESCAPE '\' OR CommandLine LIKE '%""secagent %' ESCAPE '\' OR CommandLine LIKE '%""sentinel %' ESCAPE '\' OR CommandLine LIKE '%""sentinelagent %' ESCAPE '\' OR CommandLine LIKE '%""sentinelon %' ESCAPE '\' OR CommandLine LIKE '%""sophos %' ESCAPE '\' OR CommandLine LIKE '%""sophoshealth %' ESCAPE '\' OR CommandLine LIKE '%""sophosui %' ESCAPE '\' OR CommandLine LIKE '%""symantec %' ESCAPE '\' OR CommandLine LIKE '%""tanium %' ESCAPE '\' OR CommandLine LIKE '%""tmccsf %' ESCAPE '\' OR CommandLine LIKE '%""tmntsrv %' ESCAPE '\' OR CommandLine LIKE '%""tmlisten %' ESCAPE '\' OR CommandLine LIKE '%""trend %' ESCAPE '\' OR CommandLine LIKE '%""trellix %' ESCAPE '\' OR CommandLine LIKE '%""vsserv %' ESCAPE '\' OR CommandLine LIKE '%""webroot %' ESCAPE '\' OR CommandLine LIKE '%""wrsa %' ESCAPE '\' OR CommandLine LIKE '%""xagt %' ESCAPE '\' OR CommandLine LIKE '%""zscaler %' ESCAPE '\' OR CommandLine LIKE '%""virus %' ESCAPE '\')) OR (CommandLine LIKE '% aswidsagent' ESCAPE '\' OR CommandLine LIKE '% avast' ESCAPE '\' OR CommandLine LIKE '% avastui' ESCAPE '\' OR CommandLine LIKE '% avg' ESCAPE '\' OR CommandLine LIKE '% avgui' ESCAPE '\' OR CommandLine LIKE '% avira' ESCAPE '\' OR CommandLine LIKE '% avp' ESCAPE '\' OR CommandLine LIKE '% bdagent' ESCAPE '\' OR CommandLine LIKE '% bdservicehost' ESCAPE '\' OR CommandLine LIKE '% bitdefender' ESCAPE '\' OR CommandLine LIKE '% cb' ESCAPE '\' OR CommandLine LIKE '% cbdefense' ESCAPE '\' OR CommandLine LIKE '% ccsvchst' ESCAPE '\' OR CommandLine LIKE '% carbonblack' ESCAPE '\' OR CommandLine LIKE '% checkpoint' ESCAPE '\' OR CommandLine LIKE '% cisco' ESCAPE '\' OR CommandLine LIKE '% coreframeworkhost' ESCAPE '\' OR CommandLine LIKE '% cortex' ESCAPE '\' OR CommandLine LIKE '% crow' ESCAPE '\' OR CommandLine LIKE '% csagent' ESCAPE '\' OR CommandLine LIKE '% csfalcon' ESCAPE '\' OR CommandLine LIKE '% cylance' ESCAPE '\' OR CommandLine LIKE '% cylancesvc' ESCAPE '\' OR CommandLine LIKE '% cylanceui' ESCAPE '\' OR CommandLine LIKE '% cyserver' ESCAPE '\' OR CommandLine LIKE '% cytray' ESCAPE '\' OR CommandLine LIKE '% cyvera' ESCAPE '\' OR CommandLine LIKE '% defender' ESCAPE '\' OR CommandLine LIKE '% elastic' ESCAPE '\' OR CommandLine LIKE '% egui' ESCAPE '\' OR CommandLine LIKE '% ekrn' ESCAPE '\' OR CommandLine LIKE '% endpoint' ESCAPE '\' OR CommandLine LIKE '% eset' ESCAPE '\' OR CommandLine LIKE '% falcon' ESCAPE '\' OR CommandLine LIKE '% falconagent' ESCAPE '\' OR CommandLine LIKE '% fireeye' ESCAPE '\' OR CommandLine LIKE '% forticlient' ESCAPE '\' OR CommandLine LIKE '% fortinet' ESCAPE '\' OR CommandLine LIKE '% kaspersky' ESCAPE '\' OR CommandLine LIKE '% kes' ESCAPE '\' OR CommandLine LIKE '% ksde' ESCAPE '\' OR CommandLine LIKE '% malw' ESCAPE '\' OR CommandLine LIKE '% mbam' ESCAPE '\' OR CommandLine LIKE '% mbamservice' ESCAPE '\' OR CommandLine LIKE '% mbamtray' ESCAPE '\' OR CommandLine LIKE '% mcafee' ESCAPE '\' OR CommandLine LIKE '% mc' ESCAPE '\' OR CommandLine LIKE '% mcshield' ESCAPE '\' OR CommandLine LIKE '% mfeann' ESCAPE '\' OR CommandLine LIKE '% mfemms' ESCAPE '\' OR CommandLine LIKE '% mpdefender' ESCAPE '\' OR CommandLine LIKE '% mpcmdrun' ESCAPE '\' OR CommandLine LIKE '% mssense' ESCAPE '\' OR CommandLine LIKE '% msmpeng' ESCAPE '\' OR CommandLine LIKE '% norton' ESCAPE '\' OR CommandLine LIKE '% nortonsecurity' ESCAPE '\' OR CommandLine LIKE '% nswscsvc' ESCAPE '\' OR CommandLine LIKE '% opssvc' ESCAPE '\' OR CommandLine LIKE '% paloalto' ESCAPE '\' OR CommandLine LIKE '% qualys' ESCAPE '\' OR CommandLine LIKE '% rapid7' ESCAPE '\' OR CommandLine LIKE '% savservice' ESCAPE '\' OR CommandLine LIKE '% sec' ESCAPE '\' OR CommandLine LIKE '% secagent' ESCAPE '\' OR CommandLine LIKE '% sentinel' ESCAPE '\' OR CommandLine LIKE '% sentinelagent' ESCAPE '\' OR CommandLine LIKE '% sentinelon' ESCAPE '\' OR CommandLine LIKE '% sophos' ESCAPE '\' OR CommandLine LIKE '% sophoshealth' ESCAPE '\' OR CommandLine LIKE '% sophosui' ESCAPE '\' OR CommandLine LIKE '% symantec' ESCAPE '\' OR CommandLine LIKE '% tanium' ESCAPE '\' OR CommandLine LIKE '% tmccsf' ESCAPE '\' OR CommandLine LIKE '% tmntsrv' ESCAPE '\' OR CommandLine LIKE '% tmlisten' ESCAPE '\' OR CommandLine LIKE '% trend' ESCAPE '\' OR CommandLine LIKE '% trellix' ESCAPE '\' OR CommandLine LIKE '% vsserv' ESCAPE '\' OR CommandLine LIKE '% webroot' ESCAPE '\' OR CommandLine LIKE '% wrsa' ESCAPE '\' OR CommandLine LIKE '% xagt' ESCAPE '\' OR CommandLine LIKE '% zscaler' ESCAPE '\' OR CommandLine LIKE '% virus' ESCAPE '\') OR (CommandLine LIKE '%""aswidsagent""%' ESCAPE '\' OR CommandLine LIKE '%""avast""%' ESCAPE '\' OR CommandLine LIKE '%""avastui""%' ESCAPE '\' OR CommandLine LIKE '%""avg""%' ESCAPE '\' OR CommandLine LIKE '%""avgui""%' ESCAPE '\' OR CommandLine LIKE '%""avira""%' ESCAPE '\' OR CommandLine LIKE '%""avp""%' ESCAPE '\' OR CommandLine LIKE '%""bdagent""%' ESCAPE '\' OR CommandLine LIKE '%""bdservicehost""%' ESCAPE '\' OR CommandLine LIKE '%""bitdefender""%' ESCAPE '\' OR CommandLine LIKE '%""carbonblack""%' ESCAPE '\' OR CommandLine LIKE '%""cb""%' ESCAPE '\' OR CommandLine LIKE '%""cbdefense""%' ESCAPE '\' OR CommandLine LIKE '%""ccsvchst""%' ESCAPE '\' OR CommandLine LIKE '%""checkpoint""%' ESCAPE '\' OR CommandLine LIKE '%""cisco""%' ESCAPE '\' OR CommandLine LIKE '%""coreframeworkhost""%' ESCAPE '\' OR CommandLine LIKE '%""cortex""%' ESCAPE '\' OR CommandLine LIKE '%""crow""%' ESCAPE '\' OR CommandLine LIKE '%""csagent""%' ESCAPE '\' OR CommandLine LIKE '%""csfalcon""%' ESCAPE '\' OR CommandLine LIKE '%""cylance""%' ESCAPE '\' OR CommandLine LIKE '%""cylancesvc""%' ESCAPE '\' OR CommandLine LIKE '%""cylanceui""%' ESCAPE '\' OR CommandLine LIKE '%""cyserver""%' ESCAPE '\' OR CommandLine LIKE '%""cytray""%' ESCAPE '\' OR CommandLine LIKE '%""cyvera""%' ESCAPE '\' OR CommandLine LIKE '%""defender""%' ESCAPE '\' OR CommandLine LIKE '%""egui""%' ESCAPE '\' OR CommandLine LIKE '%""ekrn""%' ESCAPE '\' OR CommandLine LIKE '%""elastic""%' ESCAPE '\' OR CommandLine LIKE '%""endpoint""%' ESCAPE '\' OR CommandLine LIKE '%""eset""%' ESCAPE '\' OR CommandLine LIKE '%""falcon""%' ESCAPE '\' OR CommandLine LIKE '%""falconagent""%' ESCAPE '\' OR CommandLine LIKE '%""fireeye""%' ESCAPE '\' OR CommandLine LIKE '%""forticlient""%' ESCAPE '\' OR CommandLine LIKE '%""fortinet""%' ESCAPE '\' OR CommandLine LIKE '%""kaspersky""%' ESCAPE '\' OR CommandLine LIKE '%""kes""%' ESCAPE '\' OR CommandLine LIKE '%""ksde""%' ESCAPE '\' OR CommandLine LIKE '%""malw""%' ESCAPE '\' OR CommandLine LIKE '%""mbam""%' ESCAPE '\' OR CommandLine LIKE '%""mbamservice""%' ESCAPE '\' OR CommandLine LIKE '%""mbamtray""%' ESCAPE '\' OR CommandLine LIKE '%""mc""%' ESCAPE '\' OR CommandLine LIKE '%""mcafee""%' ESCAPE '\' OR CommandLine LIKE '%""mcshield""%' ESCAPE '\' OR CommandLine LIKE '%""mfeann""%' ESCAPE '\' OR CommandLine LIKE '%""mfemms""%' ESCAPE '\' OR CommandLine LIKE '%""mpcmdrun""%' ESCAPE '\' OR CommandLine LIKE '%""mpdefender""%' ESCAPE '\' OR CommandLine LIKE '%""msmpeng""%' ESCAPE '\' OR CommandLine LIKE '%""mssense""%' ESCAPE '\' OR CommandLine LIKE '%""norton""%' ESCAPE '\' OR CommandLine LIKE '%""nortonsecurity""%' ESCAPE '\' OR CommandLine LIKE '%""nswscsvc""%' ESCAPE '\' OR CommandLine LIKE '%""opssvc""%' ESCAPE '\' OR CommandLine LIKE '%""paloalto""%' ESCAPE '\' OR CommandLine LIKE '%""qualys""%' ESCAPE '\' OR CommandLine LIKE '%""rapid7""%' ESCAPE '\' OR CommandLine LIKE '%""savservice""%' ESCAPE '\' OR CommandLine LIKE '%""sec""%' ESCAPE '\' OR CommandLine LIKE '%""secagent""%' ESCAPE '\' OR CommandLine LIKE '%""sentinel""%' ESCAPE '\' OR CommandLine LIKE '%""sentinelagent""%' ESCAPE '\' OR CommandLine LIKE '%""sentinelon""%' ESCAPE '\' OR CommandLine LIKE '%""sophos""%' ESCAPE '\' OR CommandLine LIKE '%""sophoshealth""%' ESCAPE '\' OR CommandLine LIKE '%""sophosui""%' ESCAPE '\' OR CommandLine LIKE '%""symantec""%' ESCAPE '\' OR CommandLine LIKE '%""tanium""%' ESCAPE '\' OR CommandLine LIKE '%""tmccsf""%' ESCAPE '\' OR CommandLine LIKE '%""tmlisten""%' ESCAPE '\' OR CommandLine LIKE '%""tmntsrv""%' ESCAPE '\' OR CommandLine LIKE '%""trellix""%' ESCAPE '\' OR CommandLine LIKE '%""trend""%' ESCAPE '\' OR CommandLine LIKE '%""virus""%' ESCAPE '\' OR CommandLine LIKE '%""vsserv""%' ESCAPE '\' OR CommandLine LIKE '%""webroot""%' ESCAPE '\' OR CommandLine LIKE '%""wrsa""%' ESCAPE '\' OR CommandLine LIKE '%""xagt""%' ESCAPE '\' OR CommandLine LIKE '%""zscaler""%' ESCAPE '\'))",FN (1),"{""OriginalFileName"": ""findstr.exe"", ""CommandLine"": ""arg_ AVAST""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-040,sqlite,rules/windows/network_connection/net_connection_win_certutil_initiated_connection.yml,Uncommon Network Connection Initiated By Certutil.EXE,"detection:
+  selection:
+    Image|endswith: \certutil.exe
+    Initiated: 'true'
+    DestinationPort:
+    - 80
+    - 135
+    - 443
+    - 445
+  condition: selection",SELECT * FROM logs WHERE Image LIKE '%\\certutil.exe' ESCAPE '\' AND Initiated='true' AND (DestinationPort=80 OR DestinationPort=135 OR DestinationPort=443 OR DestinationPort=445),FN (4),"{""Initiated"": true, ""Image"": ""C:\\Windows\\System32\\\\certutil.exe"", ""DestinationPort"": 80}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-041,sqlite,rules/windows/process_creation/proc_creation_win_reg_system_language_discovery.yml,System Language Discovery via Reg.Exe,"detection:
+  selection_img:
+  - Image|endswith: \reg.exe
+  - OriginalFileName: reg.exe
+  selection_cli:
+    CommandLine|contains|all:
+    - query
+    - Control\Nls\Language
+  condition: all of selection_*",SELECT * FROM logs WHERE (Image LIKE '%\\reg.exe' ESCAPE '\' OR OriginalFileName='reg.exe') AND (CommandLine LIKE '%query%' ESCAPE '\' AND CommandLine LIKE '%Control\\Nls\\Language%' ESCAPE '\'),FN (1),"{""OriginalFileName"": ""REG.EXE"", ""CommandLine"": ""arg_QUERYarg_ cONTROL\\nLS\\lANGUAGE""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-042,sqlite,rules/windows/registry/registry_set/registry_set_winget_enable_local_manifest.yml,Enable Local Manifest Installation With Winget,"detection:
+  selection:
+    TargetObject|endswith: \AppInstaller\EnableLocalManifestFiles
+    Details: DWORD (0x00000001)
+  condition: selection",SELECT * FROM logs WHERE TargetObject LIKE '%\\AppInstaller\\EnableLocalManifestFiles' ESCAPE '\' AND Details='DWORD (0x00000001)',FN (1),"{""Details"": ""dword (0X00000001)"", ""TargetObject"": ""HKLM\\Software\\\\aPPiNSTALLER\\eNABLElOCALmANIFESTfILES""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-043,splunk,rules/network/cisco/aaa/cisco_cli_moving_data.yml,Cisco Stage Data,"detection:
+  keywords:
+  - tftp
+  - rcp
+  - puts
+  - copy
+  - configure replace
+  - archive tar
+  condition: keywords","search index=sigtrans sourcetype=""sigtrans:canonical"" (""tftp"" OR ""rcp"" OR ""puts"" OR ""copy"" OR ""configure replace"" OR ""archive tar"")  | table event_id",FN (24),"{""Image"": ""C:\\Windows\\System32\\\\colorcpl.exe""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-044,splunk,rules/windows/process_creation/proc_creation_win_powershell_decrypt_pattern.yml,PowerShell Execution With Potential Decryption Capabilities,"detection:
+  selection_img:
+    Image|endswith:
+    - \powershell.exe
+    - \pwsh.exe
+    OriginalFileName:
+    - PowerShell.EXE
+    - pwsh.dll
+  selection_cli_dir:
+    CommandLine|contains:
+    - 'Get-ChildItem '
+    - 'dir '
+    - 'gci '
+    - 'ls '
+  selection_cli_gc:
+    CommandLine|contains:
+    - 'Get-Content '
+    - 'gc '
+    - 'cat '
+    - 'type '
+    - ReadAllBytes
+  selection_cli_specific:
+  - CommandLine|contains|all:
+    - ' ^| '
+    - \*.lnk
+    - -Recurse
+    - '-Skip '
+  - CommandLine|contains|all:
+    - ' -ExpandProperty '
+    - \*.lnk
+    - WriteAllBytes
+    - ' .length '
+  condition: all of selection_*","search index=sigtrans sourcetype=""sigtrans:canonical"" (*) | rex field=CommandLine ""(?<CommandLineMatch>(?i)^.*\\*\\.lnk.*$)""
+| eval CommandLineCondition=if(isnotnull(CommandLineMatch), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch2>(?i)^.*\\*\\.lnk.*$)""
+| eval CommandLineCondition2=if(isnotnull(CommandLineMatch2), ""true"", ""false"")
+| search (Image IN (""*\\powershell.exe"", ""*\\pwsh.exe"")) (OriginalFileName IN (""PowerShell.EXE"", ""pwsh.dll"")) (CommandLine IN (""*Get-ChildItem *"", ""*dir *"", ""*gci *"", ""*ls *"")) (CommandLine IN (""*Get-Content *"", ""*gc *"", ""*cat *"", ""*type *"", ""*ReadAllBytes*"")) ((CommandLine=""* ^| *"" CommandLineCondition=""true"" CommandLine=""*-Recurse*"" CommandLine=""*-Skip *"") OR (CommandLine=""* -ExpandProperty *"" CommandLineCondition2=""true"" CommandLine=""*WriteAllBytes*"" CommandLine=""* .length *"")) | table event_id",FN (1),"{""Image"": ""C:\\Windows\\System32\\\\powershell.exe"", ""OriginalFileName"": ""PowerShell.EXE"", ""CommandLine"": ""line1\nline2_gci line1\nline2_ cat   ^|  *.lnk -Recurse -Skip ""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-045,sqlite,rules/windows/process_creation/proc_creation_win_bash_file_execution.yml,Indirect Command Execution From Script File Via Bash.EXE,"detection:
+  selection:
+  - Image|endswith:
+    - :\Windows\System32\bash.exe
+    - :\Windows\SysWOW64\bash.exe
+  - OriginalFileName: Bash.exe
+  filter_main_cli_flag:
+    CommandLine|contains:
+    - bash.exe -
+    - bash -
+  filter_main_no_cli:
+    CommandLine: null
+  filter_main_empty:
+    CommandLine: ''
+  filter_main_no_flag:
+    CommandLine:
+    - bash.exe
+    - bash
+  condition: selection and not 1 of filter_main_*","SELECT * FROM logs WHERE ((Image LIKE '%:\\Windows\\System32\\bash.exe' ESCAPE '\' OR Image LIKE '%:\\Windows\\SysWOW64\\bash.exe' ESCAPE '\') OR OriginalFileName='Bash.exe') AND (NOT COALESCE(((CommandLine LIKE '%bash.exe -%' ESCAPE '\' OR CommandLine LIKE '%bash -%' ESCAPE '\') OR CommandLine IS NULL OR CommandLine='' OR (CommandLine='bash.exe' OR CommandLine='bash')), 0))",FN (1),"{""CommandLine"": ""arg_ -C arg_"", ""OriginalFileName"": ""bASH.EXE""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-046,sqlite,rules/windows/process_creation/proc_creation_win_renamed_office_processes.yml,Renamed Office Binary Execution,"detection:
+  selection:
+  - OriginalFileName:
+    - Excel.exe
+    - MSACCESS.EXE
+    - MSPUB.EXE
+    - OneNote.exe
+    - OneNoteM.exe
+    - OUTLOOK.EXE
+    - POWERPNT.EXE
+    - WinWord.exe
+    - Olk.exe
+  - Description:
+    - Microsoft Access
+    - Microsoft Excel
+    - Microsoft OneNote
+    - Microsoft Outlook
+    - Microsoft PowerPoint
+    - Microsoft Publisher
+    - Microsoft Word
+    - Sent to OneNote Tool
+  filter_main_legit_names:
+    Image|endswith:
+    - \EXCEL.exe
+    - \excelcnv.exe
+    - \MSACCESS.exe
+    - \MSPUB.EXE
+    - \ONENOTE.EXE
+    - \ONENOTEM.EXE
+    - \OUTLOOK.EXE
+    - \POWERPNT.EXE
+    - \WINWORD.exe
+    - \OLK.EXE
+  condition: selection and not 1 of filter_main_*","SELECT * FROM logs WHERE ((OriginalFileName='Excel.exe' OR OriginalFileName='MSACCESS.EXE' OR OriginalFileName='MSPUB.EXE' OR OriginalFileName='OneNote.exe' OR OriginalFileName='OneNoteM.exe' OR OriginalFileName='OUTLOOK.EXE' OR OriginalFileName='POWERPNT.EXE' OR OriginalFileName='WinWord.exe' OR OriginalFileName='Olk.exe') OR (Description='Microsoft Access' OR Description='Microsoft Excel' OR Description='Microsoft OneNote' OR Description='Microsoft Outlook' OR Description='Microsoft PowerPoint' OR Description='Microsoft Publisher' OR Description='Microsoft Word' OR Description='Sent to OneNote Tool')) AND (NOT COALESCE((Image LIKE '%\\EXCEL.exe' ESCAPE '\' OR Image LIKE '%\\excelcnv.exe' ESCAPE '\' OR Image LIKE '%\\MSACCESS.exe' ESCAPE '\' OR Image LIKE '%\\MSPUB.EXE' ESCAPE '\' OR Image LIKE '%\\ONENOTE.EXE' ESCAPE '\' OR Image LIKE '%\\ONENOTEM.EXE' ESCAPE '\' OR Image LIKE '%\\OUTLOOK.EXE' ESCAPE '\' OR Image LIKE '%\\POWERPNT.EXE' ESCAPE '\' OR Image LIKE '%\\WINWORD.exe' ESCAPE '\' OR Image LIKE '%\\OLK.EXE' ESCAPE '\'), 0))",FN (4),"{""OriginalFileName"": ""mspub.EXE""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-047,splunk,rules/windows/process_creation/proc_creation_win_powershell_user_discovery_get_aduser.yml,User Discovery And Export Via Get-ADUser Cmdlet,"detection:
+  selection_img:
+  - Image|endswith:
+    - \powershell.exe
+    - \pwsh.exe
+  - OriginalFileName:
+    - PowerShell.EXE
+    - pwsh.dll
+  selection_cli:
+    CommandLine|contains|all:
+    - 'Get-ADUser '
+    - ' -Filter \*'
+    CommandLine|contains:
+    - ' > '
+    - ' | Select '
+    - Out-File
+    - Set-Content
+    - Add-Content
+  condition: all of selection_*","search index=sigtrans sourcetype=""sigtrans:canonical"" ((Image IN (""*\\powershell.exe"", ""*\\pwsh.exe"") OR OriginalFileName IN (""PowerShell.EXE"", ""pwsh.dll"")) CommandLine=""*Get-ADUser *"" (CommandLine IN (""* > *"", ""* | Select *"", ""*Out-File*"", ""*Set-Content*"", ""*Add-Content*""))) | regex CommandLine=""(?i)^.* -Filter \\*.*$"" | table event_id",FN (1),"{""Image"": ""C:\\Windows\\System32\\\\powershell.exe"", ""CommandLine"": ""line1\nline2_Get-ADUser line1\nline2_  -Filter * Out-File""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-048,sqlite,rules/windows/registry/registry_set/registry_set_disable_security_center_notifications.yml,Disable Windows Security Center Notifications,"detection:
+  selection:
+    TargetObject|endswith: Windows\CurrentVersion\ImmersiveShell\UseActionCenterExperience
+    Details: DWORD (0x00000000)
+  condition: selection",SELECT * FROM logs WHERE TargetObject LIKE '%Windows\\CurrentVersion\\ImmersiveShell\\UseActionCenterExperience' ESCAPE '\' AND Details='DWORD (0x00000000)',FN (1),"{""Details"": ""dword (0X00000000)"", ""TargetObject"": ""HKLM\\Software\\wINDOWS\\cURRENTvERSION\\iMMERSIVEsHELL\\uSEaCTIONcENTEReXPERIENCE""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-049,splunk,rules/windows/process_creation/proc_creation_win_whoami_parent_anomaly.yml,Whoami.EXE Execution Anomaly,"detection:
+  selection:
+  - Image|endswith: \whoami.exe
+  - OriginalFileName: whoami.exe
+  filter_main_known_parents:
+    ParentImage|endswith:
+    - \cmd.exe
+    - \powershell_ise.exe
+    - \powershell.exe
+    - \pwsh.exe
+  filter_optional_ms_monitoring_agent:
+    ParentImage|endswith: :\Program Files\Microsoft Monitoring Agent\Agent\MonitoringHost.exe
+  filter_main_parent_null:
+    ParentImage: null
+  filter_main_parent_empty:
+    ParentImage:
+    - ''
+    - '-'
+  condition: selection and not 1 of filter_main_* and not 1 of filter_optional_*","search index=sigtrans sourcetype=""sigtrans:canonical"" ((Image=""*\\whoami.exe"" OR OriginalFileName=""whoami.exe"") NOT (ParentImage IN (""*\\cmd.exe"", ""*\\powershell_ise.exe"", ""*\\powershell.exe"", ""*\\pwsh.exe"") OR NOT ParentImage=* OR ParentImage IN ("""", ""-"")) NOT ParentImage=""*:\\Program Files\\Microsoft Monitoring Agent\\Agent\\MonitoringHost.exe"")  | table event_id",FP (1),"{""Image"": ""C:\\Windows\\System32\\whoami.exe"", ""ParentImage"": null}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-050,splunk,rules/windows/powershell/powershell_script/posh_ps_potential_unconstrained_delegation_discovery.yml,Potential Unconstrained Delegation Discovery Via Get-ADComputer - ScriptBlock,"detection:
+  selection:
+    ScriptBlockText|contains:
+    - -Properties*TrustedForDelegation
+    - -Properties*TrustedToAuthForDelegation
+    - -Properties*msDS-AllowedToDelegateTo
+    - -Properties*PrincipalsAllowedToDelegateToAccount
+    - -LDAPFilter*(userAccountControl:1.2.840.113556.1.4.803:=524288)
+  condition: selection","search index=sigtrans sourcetype=""sigtrans:canonical"" (ScriptBlockText IN (""*-Properties*TrustedForDelegation*"", ""*-Properties*TrustedToAuthForDelegation*"", ""*-Properties*msDS-AllowedToDelegateTo*"", ""*-Properties*PrincipalsAllowedToDelegateToAccount*"", ""*-LDAPFilter*(userAccountControl:1.2.840.113556.1.4.803:=524288)*""))  | table event_id",FN (4),"{""ScriptBlockText"": ""arg_-Propertiesarg_TrustedForDelegationarg_""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-051,splunk,rules/windows/process_creation/proc_creation_win_rar_susp_greedy_compression.yml,Suspicious Greedy Compression Using Rar.EXE,"detection:
+  selection_opt_1:
+  - Image|endswith: \rar.exe
+  - Description: Command line RAR
+  selection_opt_2:
+    CommandLine|contains:
+    - '.exe a '
+    - ' a -m'
+  selection_cli_flags:
+    CommandLine|contains|all:
+    - ' -hp'
+    - ' -r '
+  selection_cli_folders:
+    CommandLine|contains:
+    - ' ?:\\\*.'
+    - ' ?:\\\\\*.'
+    - ' ?:\$Recycle.bin\'
+    - ' ?:\PerfLogs\'
+    - ' ?:\Temp'
+    - ' ?:\Users\Public\'
+    - ' ?:\Windows\'
+    - ' %public%'
+  condition: 1 of selection_opt_* and all of selection_cli_*","search index=sigtrans sourcetype=""sigtrans:canonical"" (*) | rex field=CommandLine ""(?<CommandLineMatch>(?i)^.* .:\\\\\\*\\..*$)""
+| eval CommandLineCondition=if(isnotnull(CommandLineMatch), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch2>(?i)^.* .:\\\\\\\\\\*\\..*$)""
+| eval CommandLineCondition2=if(isnotnull(CommandLineMatch2), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch3>(?i)^.* .:\\\\\\$Recycle\\.bin\\\\.*$)""
+| eval CommandLineCondition3=if(isnotnull(CommandLineMatch3), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch4>(?i)^.* .:\\\\PerfLogs\\\\.*$)""
+| eval CommandLineCondition4=if(isnotnull(CommandLineMatch4), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch5>(?i)^.* .:\\\\Temp.*$)""
+| eval CommandLineCondition5=if(isnotnull(CommandLineMatch5), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch6>(?i)^.* .:\\\\Users\\\\Public\\\\.*$)""
+| eval CommandLineCondition6=if(isnotnull(CommandLineMatch6), ""true"", ""false"")
+| rex field=CommandLine ""(?<CommandLineMatch7>(?i)^.* .:\\\\Windows\\\\.*$)""
+| eval CommandLineCondition7=if(isnotnull(CommandLineMatch7), ""true"", ""false"")
+| search (Image=""*\\rar.exe"" OR Description=""Command line RAR"" OR CommandLine IN (""*.exe a *"", ""* a -m*"")) CommandLine=""* -hp*"" CommandLine=""* -r *"" (CommandLineCondition=""true"" OR CommandLineCondition2=""true"" OR CommandLineCondition3=""true"" OR CommandLineCondition4=""true"" OR CommandLineCondition5=""true"" OR CommandLineCondition6=""true"" OR CommandLineCondition7=""true"" OR CommandLine=""* %public%*"") | table event_id",FN (1),"{""Image"": ""C:\\Windows\\System32\\\\rar.exe"", ""CommandLine"": ""line1\nline2_ -hpline1\nline2_  -r   x:\\$Recycle.bin\\""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-052,splunk,rules/linux/builtin/lnx_shell_clear_cmd_history.yml,Linux Command History Tampering,"detection:
+  keywords:
+  - cat /dev/null >*sh_history
+  - cat /dev/zero >*sh_history
+  - chattr +i*sh_history
+  - echo """" >*sh_history
+  - empty_bash_history
+  - export HISTFILESIZE=0
+  - history -c
+  - history -w
+  - ln -sf /dev/null *sh_history
+  - ln -sf /dev/zero *sh_history
+  - rm *sh_history
+  - shopt -ou history
+  - shopt -uo history
+  - shred *sh_history
+  - truncate -s0 *sh_history
+  condition: keywords","search index=sigtrans sourcetype=""sigtrans:canonical"" (""cat /dev/null >*sh_history"" OR ""cat /dev/zero >*sh_history"" OR ""chattr +i*sh_history"" OR ""echo \""\"" >*sh_history"" OR ""empty_bash_history"" OR ""export HISTFILESIZE=0"" OR ""history -c"" OR ""history -w"" OR ""ln -sf /dev/null *sh_history"" OR ""ln -sf /dev/zero *sh_history"" OR ""rm *sh_history"" OR ""shopt -ou history"" OR ""shopt -uo history"" OR ""shred *sh_history"" OR ""truncate -s0 *sh_history"")  | table event_id",FN (1),"{""CommandLine"": ""echo \""\"" >arg_sh_history""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-053,sqlite,rules/windows/process_creation/proc_creation_win_powershell_aadinternals_cmdlets_execution.yml,AADInternals PowerShell Cmdlets Execution - ProccessCreation,"detection:
+  selection_img:
+  - Image|endswith:
+    - \powershell.exe
+    - \powershell_ise.exe
+    - \pwsh.exe
+  - OriginalFileName:
+    - PowerShell.Exe
+    - pwsh.dll
+  selection_cli:
+    CommandLine|contains:
+    - Add-AADInt
+    - ConvertTo-AADInt
+    - Disable-AADInt
+    - Enable-AADInt
+    - Export-AADInt
+    - Find-AADInt
+    - Get-AADInt
+    - Grant-AADInt
+    - Initialize-AADInt
+    - Install-AADInt
+    - Invoke-AADInt
+    - Join-AADInt
+    - New-AADInt
+    - Open-AADInt
+    - Read-AADInt
+    - Register-AADInt
+    - Remove-AADInt
+    - Reset-AADInt
+    - Resolve-AADInt
+    - Restore-AADInt
+    - Save-AADInt
+    - Search-AADInt
+    - Send-AADInt
+    - Set-AADInt
+    - Start-AADInt
+    - Unprotect-AADInt
+    - Update-AADInt
+  condition: all of selection_*",SELECT * FROM logs WHERE ((Image LIKE '%\\powershell.exe' ESCAPE '\' OR Image LIKE '%\\powershell\_ise.exe' ESCAPE '\' OR Image LIKE '%\\pwsh.exe' ESCAPE '\') OR (OriginalFileName='PowerShell.Exe' OR OriginalFileName='pwsh.dll')) AND (CommandLine LIKE '%Add-AADInt%' ESCAPE '\' OR CommandLine LIKE '%ConvertTo-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Disable-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Enable-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Export-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Find-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Get-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Grant-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Initialize-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Install-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Invoke-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Join-AADInt%' ESCAPE '\' OR CommandLine LIKE '%New-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Open-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Read-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Register-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Remove-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Reset-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Resolve-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Restore-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Save-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Search-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Send-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Set-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Start-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Unprotect-AADInt%' ESCAPE '\' OR CommandLine LIKE '%Update-AADInt%' ESCAPE '\'),FN (1),"{""OriginalFileName"": ""PWSH.DLL"", ""CommandLine"": ""arg_cONVERTtO-aadiNTarg_""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-054,sqlite,rules/windows/process_creation/proc_creation_win_odbcconf_driver_install_susp.yml,Suspicious Driver/DLL Installation Via Odbcconf.EXE,"detection:
+  selection_img:
+  - Image|endswith: \odbcconf.exe
+  - OriginalFileName: odbcconf.exe
+  selection_cli:
+    CommandLine|contains: 'INSTALLDRIVER '
+  filter_main_dll_ext:
+    CommandLine|contains: .dll
+  condition: all of selection_* and not 1 of filter_main_*","SELECT * FROM logs WHERE ((Image LIKE '%\\odbcconf.exe' ESCAPE '\' OR OriginalFileName='odbcconf.exe') AND CommandLine LIKE '%INSTALLDRIVER %' ESCAPE '\') AND (NOT COALESCE((CommandLine LIKE '%.dll%' ESCAPE '\'), 0))",FN (1),"{""CommandLine"": ""arg_installdriver arg_"", ""OriginalFileName"": ""ODBCCONF.EXE""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-055,splunk,rules/windows/powershell/powershell_script/posh_ps_user_discovery_get_aduser.yml,User Discovery And Export Via Get-ADUser Cmdlet - PowerShell,"detection:
+  selection:
+    ScriptBlockText|contains|all:
+    - 'Get-ADUser '
+    - ' -Filter \*'
+    ScriptBlockText|contains:
+    - ' > '
+    - ' | Select '
+    - Out-File
+    - Set-Content
+    - Add-Content
+  condition: selection","search index=sigtrans sourcetype=""sigtrans:canonical"" (ScriptBlockText=""*Get-ADUser *"" (ScriptBlockText IN (""* > *"", ""* | Select *"", ""*Out-File*"", ""*Set-Content*"", ""*Add-Content*""))) | regex ScriptBlockText=""(?i)^.* -Filter \\*.*$"" | table event_id",FN (1),"{""ScriptBlockText"": ""line1\nline2_Get-ADUser line1\nline2_  -Filter * Out-File""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-056,sqlite,rules/windows/builtin/system/microsoft_windows_certification_authority/win_system_adcs_enrollment_request_denied.yml,Active Directory Certificate Services Denied Certificate Enrollment Request,"detection:
+  selection:
+    Provider_Name: Microsoft-Windows-CertificationAuthority
+    EventID: 53
+  condition: selection",SELECT * FROM logs WHERE Provider_Name='Microsoft-Windows-CertificationAuthority' AND EventID=53,FN (1),"{""Provider_Name"": ""mICROSOFT-wINDOWS-cERTIFICATIONaUTHORITY"", ""EventID"": 53}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-057,splunk,rules/windows/builtin/msexchange/win_exchange_transportagent.yml,MSExchange Transport Agent Installation - Builtin,"detection:
+  selection:
+  - Install-TransportAgent
+  condition: selection","search index=sigtrans sourcetype=""sigtrans:canonical"" (""Install-TransportAgent"")  | table event_id",FN (3),"{""CommandLine"": ""arg_Install-TransportAgentarg_""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-058,sqlite,rules/windows/process_creation/proc_creation_win_setspn_spn_enumeration.yml,Potential SPN Enumeration Via Setspn.EXE,"detection:
+  selection_pe:
+  - Image|endswith: \setspn.exe
+  - OriginalFileName: setspn.exe
+  - Description|contains|all:
+    - Query or reset the computer
+    - SPN attribute
+  selection_cli:
+    CommandLine|contains:
+    - ' -q '
+    - ' /q '
+  condition: all of selection_*",SELECT * FROM logs WHERE (Image LIKE '%\\setspn.exe' ESCAPE '\' OR OriginalFileName='setspn.exe' OR (Description LIKE '%Query or reset the computer%' ESCAPE '\' AND Description LIKE '%SPN attribute%' ESCAPE '\')) AND (CommandLine LIKE '% -q %' ESCAPE '\' OR CommandLine LIKE '% /q %' ESCAPE '\'),FN (1),"{""OriginalFileName"": ""SETSPN.EXE"", ""CommandLine"": ""arg_ /Q arg_""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-059,opensearch_ci,rules/windows/process_creation/proc_creation_win_hktl_wsass.yml,HackTool - WSASS Execution,"detection:
+  selection_img:
+    Image|endswith: \wsass.exe
+  selection_hash:
+    Hashes|contains: IMPHASH=32F5095C9BBDCACF28FD4060EB4DFC42
+  selection_cli:
+    CommandLine|re: (?i)\.exe[\""\']?\s+[^\""]{0,64}werfaultsecure\.exe[\""\']?\s+\d{2,10}
+  condition: 1 of selection_*","{""query"": {""bool"": {""must"": [{""query_string"": {""query"": ""Image:*\\\\wsass.exe OR Hashes:*IMPHASH\\=32F5095C9BBDCACF28FD4060EB4DFC42* OR CommandLine:/.*(\\.[eE][xX][eE][\\\""']?\\s+[^\\\""]{0,64}[wW][eE][rR][fF][aA][uU][lL][tT][sS][eE][cC][uU][rR][eE]\\.[eE][xX][eE][\\\""']?\\s+\\d{2,10}).*/"", ""analyze_wildcard"": true}}]}}}",FN (1),"{""CommandLine"": "".exe\"" awerfaultsecure.exe\"" 55\nline2""}",OpenSearch 2.18.0 (Lucene 9.12.0) keyword + lowercase_norm; DestinationIp/SourceIp mapped as type: ip.,,
+IRR-060,splunk,rules/category/database/db_anomalous_query.yml,Suspicious SQL Query,"detection:
+  keywords:
+  - drop
+  - truncate
+  - dump
+  - select \*
+  condition: keywords","search index=sigtrans sourcetype=""sigtrans:canonical"" (*) | rex field=_raw ""(?<_rawMatch>(?i)select \\*)""
+| eval _rawCondition=if(isnotnull(_rawMatch), ""true"", ""false"")
+| search ""drop"" OR ""truncate"" OR ""dump"" OR _rawCondition=""true"" | table event_id",FN (83),"{""SourceImage"": ""C:\\Temp\\dumper.exe""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-061,sqlite,rules/windows/process_creation/proc_creation_win_adplus_memory_dump.yml,Potential Adplus.EXE Abuse,"detection:
+  selection_img:
+  - Image|endswith: \adplus.exe
+  - OriginalFileName: Adplus.exe
+  selection_cli:
+    CommandLine|contains:
+    - ' -hang '
+    - ' -pn '
+    - ' -pmn '
+    - ' -p '
+    - ' -po '
+    - ' -c '
+    - ' -sc '
+  condition: all of selection_*",SELECT * FROM logs WHERE (Image LIKE '%\\adplus.exe' ESCAPE '\' OR OriginalFileName='Adplus.exe') AND (CommandLine LIKE '% -hang %' ESCAPE '\' OR CommandLine LIKE '% -pn %' ESCAPE '\' OR CommandLine LIKE '% -pmn %' ESCAPE '\' OR CommandLine LIKE '% -p %' ESCAPE '\' OR CommandLine LIKE '% -po %' ESCAPE '\' OR CommandLine LIKE '% -c %' ESCAPE '\' OR CommandLine LIKE '% -sc %' ESCAPE '\'),FN (1),"{""OriginalFileName"": ""aDPLUS.EXE"", ""CommandLine"": ""arg_ -PN arg_""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-062,splunk,rules/network/cisco/aaa/cisco_cli_local_accounts.yml,Cisco Local Accounts,"detection:
+  keywords:
+  - username
+  - aaa
+  condition: keywords","search index=sigtrans sourcetype=""sigtrans:canonical"" (""username"" OR ""aaa"")  | table event_id",FN (28),"{""CommandLine"": ""AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-063,sqlite,rules/windows/network_connection/net_connection_win_cmstp_initiated_connection.yml,Outbound Network Connection Initiated By Cmstp.EXE,"detection:
+  selection:
+    Image|endswith: \cmstp.exe
+    Initiated: 'true'
+  filter_main_local_ranges:
+    DestinationIp|cidr:
+    - 127.0.0.0/8
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 169.254.0.0/16
+    - ::1/128
+    - fe80::/10
+    - fc00::/7
+  condition: selection and not 1 of filter_main_*","SELECT * FROM logs WHERE (Image LIKE '%\\cmstp.exe' ESCAPE '\' AND Initiated='true') AND (NOT COALESCE((DestinationIp LIKE '127.%' ESCAPE '\' OR DestinationIp LIKE '10.%' ESCAPE '\' OR DestinationIp LIKE '172.16.%' ESCAPE '\' OR DestinationIp LIKE '172.17.%' ESCAPE '\' OR DestinationIp LIKE '172.18.%' ESCAPE '\' OR DestinationIp LIKE '172.19.%' ESCAPE '\' OR DestinationIp LIKE '172.20.%' ESCAPE '\' OR DestinationIp LIKE '172.21.%' ESCAPE '\' OR DestinationIp LIKE '172.22.%' ESCAPE '\' OR DestinationIp LIKE '172.23.%' ESCAPE '\' OR DestinationIp LIKE '172.24.%' ESCAPE '\' OR DestinationIp LIKE '172.25.%' ESCAPE '\' OR DestinationIp LIKE '172.26.%' ESCAPE '\' OR DestinationIp LIKE '172.27.%' ESCAPE '\' OR DestinationIp LIKE '172.28.%' ESCAPE '\' OR DestinationIp LIKE '172.29.%' ESCAPE '\' OR DestinationIp LIKE '172.30.%' ESCAPE '\' OR DestinationIp LIKE '172.31.%' ESCAPE '\' OR DestinationIp LIKE '192.168.%' ESCAPE '\' OR DestinationIp LIKE '169.254.%' ESCAPE '\' OR DestinationIp='::1' OR DestinationIp='0:0:0:0:0:0:0:1' OR DestinationIp LIKE 'fe8_:%' ESCAPE '\' OR DestinationIp LIKE 'fe9_:%' ESCAPE '\' OR DestinationIp LIKE 'fea_:%' ESCAPE '\' OR DestinationIp LIKE 'feb_:%' ESCAPE '\' OR DestinationIp LIKE 'fc__:%' ESCAPE '\' OR DestinationIp LIKE 'fd__:%' ESCAPE '\'), 0))",FN (2),"{""Initiated"": true, ""Image"": ""C:\\Windows\\System32\\\\cmstp.exe""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-064,sqlite,rules/windows/process_creation/proc_creation_win_mode_codepage_russian.yml,CodePage Modification Via MODE.COM To Russian Language,"detection:
+  selection_img:
+  - Image|endswith: \mode.com
+  - OriginalFileName: MODE.COM
+  selection_cli:
+    CommandLine|contains|all:
+    - ' con '
+    - ' cp '
+    - ' select='
+    CommandLine|endswith:
+    - =1251
+    - =866
+  condition: all of selection_*",SELECT * FROM logs WHERE (Image LIKE '%\\mode.com' ESCAPE '\' OR OriginalFileName='MODE.COM') AND ((CommandLine LIKE '% con %' ESCAPE '\' AND CommandLine LIKE '% cp %' ESCAPE '\' AND CommandLine LIKE '% select=%' ESCAPE '\') AND (CommandLine LIKE '%=1251' ESCAPE '\' OR CommandLine LIKE '%=866' ESCAPE '\')),FN (1),"{""OriginalFileName"": ""mode.com"", ""CommandLine"": ""arg_ CON arg_  CP   SELECT= =866""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-065,sqlite,rules/windows/network_connection/net_connection_win_remote_access_tools_anydesk_incoming_connection.yml,Remote Access Tool - AnyDesk Incoming Connection,"detection:
+  selection:
+    Image|endswith:
+    - \AnyDesk.exe
+    - \AnyDeskMSI.exe
+    Initiated: 'false'
+  condition: selection",SELECT * FROM logs WHERE (Image LIKE '%\\AnyDesk.exe' ESCAPE '\' OR Image LIKE '%\\AnyDeskMSI.exe' ESCAPE '\') AND Initiated='false',FN (3),"{""Initiated"": false, ""Image"": ""C:\\Windows\\System32\\\\AnyDesk.exe""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-066,splunk,rules/network/cisco/aaa/cisco_cli_dos.yml,Cisco Denial of Service,"detection:
+  keywords:
+  - shutdown
+  - config-register 0x2100
+  - config-register 0x2142
+  condition: keywords","search index=sigtrans sourcetype=""sigtrans:canonical"" (""shutdown"" OR ""config-register 0x2100"" OR ""config-register 0x2142"")  | table event_id",FN (1),"{""TargetObject"": ""cies\\System\\shutdownwithoutlogon""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-067,sqlite,rules/windows/process_creation/proc_creation_win_wmic_process_creation.yml,Process Creation Attempt via Wmic.EXE,"detection:
+  selection_img:
+  - Image|endswith: \wmic.exe
+  - OriginalFileName: wmic.exe
+  selection_cli:
+    CommandLine|contains|all:
+    - process
+    - call
+    - create
+  condition: all of selection_*",SELECT * FROM logs WHERE (Image LIKE '%\\wmic.exe' ESCAPE '\' OR OriginalFileName='wmic.exe') AND (CommandLine LIKE '%process%' ESCAPE '\' AND CommandLine LIKE '%call%' ESCAPE '\' AND CommandLine LIKE '%create%' ESCAPE '\'),FN (2),"{""OriginalFileName"": ""WMIC.EXE"", ""CommandLine"": ""arg_PROCESSarg_ CALL CREATE""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-068,splunk,rules/windows/powershell/powershell_script/posh_ps_computer_discovery_get_adcomputer.yml,Computer Discovery And Export Via Get-ADComputer Cmdlet - PowerShell,"detection:
+  selection:
+    ScriptBlockText|contains|all:
+    - 'Get-ADComputer '
+    - ' -Filter \*'
+    ScriptBlockText|contains:
+    - ' | Select '
+    - Out-File
+    - Set-Content
+    - Add-Content
+  condition: selection","search index=sigtrans sourcetype=""sigtrans:canonical"" (ScriptBlockText=""*Get-ADComputer *"" (ScriptBlockText IN (""* | Select *"", ""*Out-File*"", ""*Set-Content*"", ""*Add-Content*""))) | regex ScriptBlockText=""(?i)^.* -Filter \\*.*$"" | table event_id",FN (1),"{""ScriptBlockText"": ""line1\nline2_Get-ADComputer line1\nline2_  -Filter * Set-Content""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,
+IRR-069,sqlite,rules/windows/process_creation/proc_creation_win_forfiles_proxy_execution_.yml,Forfiles Command Execution,"detection:
+  selection_img:
+  - Image|endswith: \forfiles.exe
+  - OriginalFileName: forfiles.exe
+  selection_cli:
+    CommandLine|contains|windash: ' -c '
+  condition: all of selection_*",SELECT * FROM logs WHERE (Image LIKE '%\\forfiles.exe' ESCAPE '\' OR OriginalFileName='forfiles.exe') AND (CommandLine LIKE '% -c %' ESCAPE '\' OR CommandLine LIKE '% /c %' ESCAPE '\' OR CommandLine LIKE '% –c %' ESCAPE '\' OR CommandLine LIKE '% —c %' ESCAPE '\' OR CommandLine LIKE '% ―c %' ESCAPE '\'),FN (1),"{""OriginalFileName"": ""FORFILES.EXE"", ""CommandLine"": ""arg_ -C arg_""}",SQLite 3.54.1 typed DDL (TEXT without COLLATE NOCASE; INTEGER Initiated 1/0; LIKE ASCII-only; REGEXP UDF).,,
+IRR-070,splunk,rules/linux/builtin/lnx_file_copy.yml,Remote File Copy,"detection:
+  tools:
+  - 'scp '
+  - 'rsync '
+  - 'sftp '
+  filter:
+  - '@'
+  - ':'
+  condition: tools and filter","search index=sigtrans sourcetype=""sigtrans:canonical"" ((""scp "" OR ""rsync "" OR ""sftp "") (""@"" OR "":""))  | table event_id",FP (2),"{""Description"": ""rSYNC FOR CLOUD STORAGE""}",Splunk Enterprise 9.4.1 with INDEXED_EXTRACTIONS=json and KV_MODE=json.,,

@@ -24,5 +24,8 @@ paper/build/
 *.toc
 *.synctex.gz
 
+# Blind inter-rater answer key (keep private until second-rater scoring finishes)
+results/interrater_answer_key_private.json
+
 # OS
 .DS_Store

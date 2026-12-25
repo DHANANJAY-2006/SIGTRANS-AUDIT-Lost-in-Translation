@@ -1,19 +1,19 @@
-\begin{table}[t]
-\centering\footnotesize\renewcommand{\arraystretch}{1.15}
-\caption{Cross-Backend Behavior (Elasticsearch Shared-Codebase Check \& SQLite-Compiled Queries on DuckDB), Zircolite-Style \texttt{TEXT} DDL Ablation, and Multi-Version Defect Persistence.}
+\begin{table}[!htbp]
+\centering\scriptsize\setlength{\tabcolsep}{2.8pt}\renewcommand{\arraystretch}{1.06}
+\caption{Cross-Backend Behavior (Elasticsearch Shared Codebase \& SQLite SQL on DuckDB), \texttt{TEXT} DDL Ablation, and Cross-Version Persistence.}
 \label{tab:cross_backend_version}
-\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.10cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
-Target Backend / Ablation & Version(s) & Verified Empirical Outcome \\
+Target / Ablation & Version(s) & Verified Empirical Outcome \\
 \midrule
-Elasticsearch (Shared Codebase) & 2.2.1 & 3,152/3,152 (100.0\%) byte-identical Lucene DSL (shared code generator with OpenSearch; regression check only, not an independent engine) \\
-Real Zircolite E2E (\texttt{b5e15df}) & 4.11.0 & EVTX envelope: mitigates 639/641 (99.7\%) SQLite divergences + catches 1/46 live host miss (only 2 Unicode misses remain); agrees 150/150 on clean controls; pre-flattened JSONL drops 49 \texttt{Provider\_Name} rules unless mapped \\
-SQLite \texttt{collate\_nocase=True} & 2.3.0 & Fixes 603/641 SQLite divergences over uncollated tables; 38 remain (36 bool + 2 Unicode) \\
-DuckDB (Non-Native SQLite SQL) & 2.0.1 & Migration check: 1,883/2,041 activated rules diverge (603 shared with SQLite, 1,280 newly broken by case-sensitive \texttt{LIKE}) plus 41 conversion crashes (39 \texttt{Initiated} bool-INT32 + 2 \texttt{a1}/\texttt{Details} casts; 38 overlapping SQLite's divergent set + 3 others) \\
-Zircolite-Style \texttt{TEXT}/\texttt{VARCHAR} DDL & 3.54.1 / 2.0.1 & Eliminates all 36 SQLite bool divergences and 38 of 39 bool DuckDB crashes (0 bool divergences remaining; 3 DuckDB integer-cast errors on \texttt{a1=777}, \texttt{Details=0}, and \texttt{Initiated=1}), leaving 605 SQLite divergences (604 \texttt{=} + 1 Unicode) and 1,914 DuckDB \texttt{LIKE}/case divergences (603 shared + 1,311 new beyond SQLite \texttt{TEXT}; 2 SQLite-failing rules hit DuckDB cast errors) \\
-SQLite Persistence & \texttt{1.2.4}, \texttt{2.3.0} & \texttt{DISC-01} (binary \texttt{=}) and \texttt{DISC-06} (bool-string) persist identically across legacy v1 and latest PyPI release \\
-OpenSearch Persistence & \texttt{1.0.4}, \texttt{2.1.0}, \texttt{2.2.0} & \texttt{DISC-02} (Lucene regex \texttt{.\{2,128\}}) and \texttt{DISC-03} (\texttt{|cidr}) persist unchanged from legacy v1 through latest PyPI \texttt{2.2.0} \\
-Splunk Persistence & \texttt{2.1.0}, \texttt{3.2.0}, \texttt{3.3.0} & \texttt{DISC-04} (\texttt{NOT NOT *}) and \texttt{DISC-05} (v3 \texttt{| regex \_raw}) persist into latest PyPI \texttt{3.3.0} \\
+Elasticsearch (Shared) & 2.2.1 & 3,152/3,152 (100.0\%) byte-identical Lucene DSL (shared codegen; regression check, not independent engine) \\
+Real Zircolite (\texttt{b5e15df}) & 4.11.0 & EVTX mitigates 639/641 (99.7\%) SQLite divergences + 1/46 live miss (2 Unicode remain); 150/150 controls; flattened JSONL loses 49 \texttt{Provider\_Name} rules \\
+SQLite \texttt{collate\_nocase} & 2.3.0 & Fixes 603/641 uncollated SQLite divergences; 38 remain (36 bool + 2 Unicode) \\
+DuckDB (SQLite SQL) & 2.0.1 & Migration: 1,883/2,041 activated diverge (603 shared, 1,280 CS \texttt{LIKE}) + 41 crashes (39 \texttt{Initiated} INT32 + 2 \texttt{a1}/\texttt{Details}) \\
+\texttt{TEXT}/\texttt{VARCHAR} DDL & 3.54.1 / 2.0.1 & Drops all 36 SQLite bool gaps \& 38/39 DuckDB crashes (3 casts on \texttt{a1}, \texttt{Details}, \texttt{Initiated}), leaving 605 SQLite \& 1,914 DuckDB \texttt{LIKE} gaps \\
+SQLite Persistence & \texttt{1.2.4, 2.3.0} & \texttt{DISC-01} (binary \texttt{=}) and \texttt{DISC-06} (bool-string) persist from legacy v1 through latest PyPI \\
+OpenSearch Persistence & \texttt{1.0.4--2.2.0} & \texttt{DISC-02} (wrapped \texttt{.\{2,128\}}) persists v1 through \texttt{2.2.0}; retracted \texttt{DISC-03} passes natively on \texttt{type: ip} \\
+Splunk Persistence & \texttt{2.1.0--3.3.0} & \texttt{DISC-04} (\texttt{NOT NOT *}) and \texttt{DISC-05} (v3 \texttt{| regex \_raw}) persist into PyPI \texttt{3.3.0} \\
 \bottomrule
 \end{tabularx}
 \end{table}

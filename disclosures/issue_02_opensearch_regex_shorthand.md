@@ -1,22 +1,22 @@
-# Issue Draft DISC-02: `pySigma-backend-opensearch` silently passes `\s`, `\d`, `\w` into Lucene regexes
+# Issue DISC-02: `pySigma-backend-opensearch` `/.*(...).*/` wrapping + Lucene determinization limit & normalizer conflict
 
 - **Target:** `SigmaHQ/pySigma-backend-opensearch` (verified across `v1.0.4`, `v2.1.0`, and latest `v2.2.0`) / `SigmaHQ/pySigma-backend-elasticsearch` (`v2.2.1` — 100% identical Lucene DSL across all 3,152 compiled SigmaHQ rules)
-- **Severity:** High (Silent False Negatives on PowerShell/obfuscation detection rules)
-- **Root Cause:** Class A / B (Compiler fails to reject or translate unsupported PCRE shorthand classes)
+- **Severity:** High (Silent False Negatives via `MatchNoDocsQuery` and False Positives via `lowercase` normalizer)
+- **Root Cause:** Class A / B (`pySigma` `/.*(...).*/` wrapping amplifies Lucene's configurable determinization work limit past `1,000,000` effort; `lowercase` normalizers break case-sensitive `|re` literals; note that `\s`, `\d`, `\w` work cleanly on `keyword` fields in Lucene `9.12.0`)
 
-## Minimal Reproducer
-Real SigmaHQ rule: `proc_creation_win_hktl_wsass.yml` / `proc_creation_win_hktl_invoke_obfuscation_obfuscated_iex_commandline.yml`
+## Minimal Reproducers
+Real SigmaHQ rules: `posh_ps_copy_item_system_directory.yml`, `proc_creation_win_hktl_wsass.yml`, and `proc_creation_win_hktl_invoke_obfuscation_obfuscated_iex_commandline.yml`.
 ```yaml
 detection:
   sel:
-    CommandLine|re: '\$ShellId\[\s*\d{1,3}\s*\]'
+    ScriptBlockText|re: '(Copy-Item|cpi) .{2,128} -Destination .{1,32}\\Windows\\(System32|SysWOW64)'
   condition: sel
 ```
 Compiled OpenSearch Lucene query:
 ```
-CommandLine:/.*(\$ShellId\[\s*\d{1,3}\s*\]).*/
+ScriptBlockText:/.*((Copy-Item|cpi) .{2,128} -Destination .{1,32}\\Windows\\(System32|SysWOW64)).*/
 ```
-- **Observed behavior:** While `\b` raises `SigmaFeatureNotSupportedByBackendError`, `\s`, `\d`, and `\w` compile without error. OpenSearch/Lucene `RegExp` does **not** recognize PCRE character-class shorthands and instead interprets `\s` as literal `'s'` and `\d` as literal `'d'`, causing `$ShellId[1]` to silently fail (`False Negative`).
-
-## Proposed Fix
-Either translate `\d` -> `[0-9]`, `\s` -> `[ \t\r\n\f]`, `\w` -> `[A-Za-z0-9_]` during regex lowering, or raise `SigmaFeatureNotSupportedByBackendError` alongside `\b` instead of silently emitting broken Lucene regexes.
+- **Observed behavior (OpenSearch `2.18.0` / `Lucene 9.12.0`):**
+  1. **Shorthand check:** `\s`, `\d`, and `\w` work on `keyword` mappings (`rack[\s*\d{1,3}\s*]` matches `rack[7]` and `rack[ 12 ]`), failing only on `standard`-analyzed `text` fields where delimiters are tokenized away.
+  2. **Determinization work limit (`max_determinized_states`, default `10,000` effort):** Unwrapped patterns for `Copy-Item .{2,128}` and `wsass` fail at `10,000` and `50,000` effort and succeed at `max_determinized_states = 200,000`. However, `pySigma`'s `/.*(...).*/` wrapping amplifies determinization effort past `1,000,000`, so compiled `query_string` queries still degrade silently to `MatchNoDocsQuery` (`HTTP 200`, `0` hits) even at `max_determinized_states = 1,000,000`.
+  3. **Lowercase normalizer conflict:** On `keyword` + `lowercase` normalizer, `\$ShellId` is lowercased inside the regex, causing `invoke_obfuscation` to false-positive match `$sHELLiD[1]`.

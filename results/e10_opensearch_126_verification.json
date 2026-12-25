@@ -82,5 +82,103 @@
         "explain": "+MatchNoDocsQuery(\"failed [txt] query, caused by too_complex_to_determinize_exception:[Determinizing .*(\\.[ee][xx][ee][\\\"']?\\s+[^\\\"]{0,64}[ww][ee][rr][ff][aa][uu][ll][tt][ss][ee][cc][uu][rr][ee]\\.[ee][xx][ee][\\\"']?\\s+\\d{2,10}).* would require more than 10000 effort.]\")"
       }
     }
+  },
+  "max_determinized_states_sweep": {
+    "copy_item_128": {
+      "wrapped_pysigma": {
+        "10000": {
+          "hits": [],
+          "match_no_docs": true,
+          "explain": "MatchNoDocsQuery(\"failed [kw_plain] query, caused by too_complex_to_determinize_exception:[Determinizing .*((Copy-Item|cpi) .{2,128} -Destination .{1,32}\\\\Windows\\\\(System32|SysWOW64)).* would require more than 10000 effort.]\")"
+        },
+        "50000": {
+          "hits": [],
+          "match_no_docs": true,
+          "explain": "MatchNoDocsQuery(\"failed [kw_plain] query, caused by too_complex_to_determinize_exception:[Determinizing .*((Copy-Item|cpi) .{2,128} -Destination .{1,32}\\\\Windows\\\\(System32|SysWOW64)).* would require more than 50000 effort.]\")"
+        },
+        "200000": {
+          "hits": [],
+          "match_no_docs": true,
+          "explain": "MatchNoDocsQuery(\"failed [kw_plain] query, caused by too_complex_to_determinize_exception:[Determinizing .*((Copy-Item|cpi) .{2,128} -Destination .{1,32}\\\\Windows\\\\(System32|SysWOW64)).* would require more than 200000 effort.]\")"
+        },
+        "1000000": {
+          "hits": [],
+          "match_no_docs": true,
+          "explain": "MatchNoDocsQuery(\"failed [kw_plain] query, caused by too_complex_to_determinize_exception:[Determinizing .*((Copy-Item|cpi) .{2,128} -Destination .{1,32}\\\\Windows\\\\(System32|SysWOW64)).* would require more than 1000000 effort.]\")"
+        }
+      },
+      "unwrapped_exact": {
+        "10000": {
+          "hits": [],
+          "match_no_docs": true,
+          "explain": "MatchNoDocsQuery(\"failed [kw_plain] query, caused by too_complex_to_determinize_exception:[Determinizing ((Copy-Item|cpi) .{2,128} -Destination .{1,32}\\\\Windows\\\\(System32|SysWOW64)) would require more than 10000 effort.]\")"
+        },
+        "50000": {
+          "hits": [],
+          "match_no_docs": true,
+          "explain": "MatchNoDocsQuery(\"failed [kw_plain] query, caused by too_complex_to_determinize_exception:[Determinizing ((Copy-Item|cpi) .{2,128} -Destination .{1,32}\\\\Windows\\\\(System32|SysWOW64)) would require more than 50000 effort.]\")"
+        },
+        "200000": {
+          "hits": [
+            "Copy-Item xx -Destination x\\Windows\\System32"
+          ],
+          "match_no_docs": false,
+          "explain": "kw_plain:/((Copy-Item|cpi) .{2,128} -Destination .{1,32}\\\\Windows\\\\(System32|SysWOW64))/"
+        },
+        "1000000": {
+          "hits": [
+            "Copy-Item xx -Destination x\\Windows\\System32"
+          ],
+          "match_no_docs": false,
+          "explain": "kw_plain:/((Copy-Item|cpi) .{2,128} -Destination .{1,32}\\\\Windows\\\\(System32|SysWOW64))/"
+        }
+      }
+    },
+    "wsass_full": {
+      "wrapped_pysigma": {
+        "10000": {
+          "hits": [],
+          "match_no_docs": true,
+          "explain": "MatchNoDocsQuery(\"failed [kw_plain] query, caused by too_complex_to_determinize_exception:[Determinizing .*(\\.[eE][xX][eE][\\\"']?\\s+[^\\\"]{0,64}[wW][eE][rR][fF][aA][uU][lL][tT][sS][eE][cC][uU][rR][eE]\\.[eE][xX][eE][\\\"']?\\s+\\d{2,10}).* would require more than 10000 effort.]\")"
+        },
+        "50000": {
+          "hits": [],
+          "match_no_docs": true,
+          "explain": "MatchNoDocsQuery(\"failed [kw_plain] query, caused by too_complex_to_determinize_exception:[Determinizing .*(\\.[eE][xX][eE][\\\"']?\\s+[^\\\"]{0,64}[wW][eE][rR][fF][aA][uU][lL][tT][sS][eE][cC][uU][rR][eE]\\.[eE][xX][eE][\\\"']?\\s+\\d{2,10}).* would require more than 50000 effort.]\")"
+        },
+        "200000": {
+          "hits": [],
+          "match_no_docs": true,
+          "explain": "MatchNoDocsQuery(\"failed [kw_plain] query, caused by too_complex_to_determinize_exception:[Determinizing .*(\\.[eE][xX][eE][\\\"']?\\s+[^\\\"]{0,64}[wW][eE][rR][fF][aA][uU][lL][tT][sS][eE][cC][uU][rR][eE]\\.[eE][xX][eE][\\\"']?\\s+\\d{2,10}).* would require more than 200000 effort.]\")"
+        },
+        "1000000": {
+          "hits": [],
+          "match_no_docs": true,
+          "explain": "MatchNoDocsQuery(\"failed [kw_plain] query, caused by too_complex_to_determinize_exception:[Determinizing .*(\\.[eE][xX][eE][\\\"']?\\s+[^\\\"]{0,64}[wW][eE][rR][fF][aA][uU][lL][tT][sS][eE][cC][uU][rR][eE]\\.[eE][xX][eE][\\\"']?\\s+\\d{2,10}).* would require more than 1000000 effort.]\")"
+        }
+      },
+      "unwrapped_exact": {
+        "10000": {
+          "hits": [],
+          "match_no_docs": true,
+          "explain": "MatchNoDocsQuery(\"failed [kw_plain] query, caused by too_complex_to_determinize_exception:[Determinizing (\\.[eE][xX][eE][\\\"']?\\s+[^\\\"]{0,64}[wW][eE][rR][fF][aA][uU][lL][tT][sS][eE][cC][uU][rR][eE]\\.[eE][xX][eE][\\\"']?\\s+\\d{2,10}) would require more than 10000 effort.]\")"
+        },
+        "50000": {
+          "hits": [],
+          "match_no_docs": true,
+          "explain": "MatchNoDocsQuery(\"failed [kw_plain] query, caused by too_complex_to_determinize_exception:[Determinizing (\\.[eE][xX][eE][\\\"']?\\s+[^\\\"]{0,64}[wW][eE][rR][fF][aA][uU][lL][tT][sS][eE][cC][uU][rR][eE]\\.[eE][xX][eE][\\\"']?\\s+\\d{2,10}) would require more than 50000 effort.]\")"
+        },
+        "200000": {
+          "hits": [],
+          "match_no_docs": false,
+          "explain": "kw_plain:/(\\.[eE][xX][eE][\\\"']?\\s+[^\\\"]{0,64}[wW][eE][rR][fF][aA][uU][lL][tT][sS][eE][cC][uU][rR][eE]\\.[eE][xX][eE][\\\"']?\\s+\\d{2,10})/"
+        },
+        "1000000": {
+          "hits": [],
+          "match_no_docs": false,
+          "explain": "kw_plain:/(\\.[eE][xX][eE][\\\"']?\\s+[^\\\"]{0,64}[wW][eE][rR][fF][aA][uU][lL][tT][sS][eE][cC][uU][rR][eE]\\.[eE][xX][eE][\\\"']?\\s+\\d{2,10})/"
+        }
+      }
+    }
   }
 }

@@ -1,22 +1,22 @@
-\begin{table}[t]
-\centering\footnotesize\renewcommand{\arraystretch}{1.12}
+\begin{table}[!htbp]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.08}
 \caption{Testbed Microbenchmarking: Compilation Throughput, Index Storage (Single-Segment Force-Merged), Container Footprint, and Ingestion Visibility Lag (Apple M1 8\,GB, Medians with 95\% Bootstrap CIs).}
 \label{tab:e12_benchmarks}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}p{4.8cm}@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}p{5.5cm}@{}}
 \toprule
 Microbenchmark Metric & Measured Value \\
 \midrule
-Compilation latency OS / SPL / SQL (median) & 0.165 / 0.155 / 0.180 ms \\
-Full-corpus CI check across 2,393 rules: OS / SQL / SPL (med.) & 0.052 / 0.065 / 0.066 ms \\
-OpenSearch 6,957-doc index (CI / No-CI / Def.) & 665,344 / 673,293 / 969,219 B \\
-SQLite 5,000-event DB / warm query latency (95\% CI) & 1,634,304 B / 0.303 ms [0.299, 0.369] \\
-OpenSearch 6,957-doc warm query (N=30, IQR / 95\% CI) & 13.816 ms (IQR 385.5; [9.84, 15.61]) \\
+Compilation latency OS / SPL / SQL (median) & 0.161 / 0.152 / 0.180 ms \\
+Full-corpus CI check across 2,393 rules: OS / SQL / SPL (med.) & 0.051 / 0.067 / 0.065 ms \\
+OpenSearch 6,957-doc index (CI / No-CI / Def.) & 665,881 / 598,911 / 969,219 B \\
+SQLite 5,000-event DB / warm query latency (95\% CI) & 1,634,304 B / 0.300 ms [0.298, 0.370] \\
+OpenSearch 6,957-doc warm query (N=30, IQR / 95\% CI) & 10.438 ms (IQR 373.3; [8.56, 14.22]) \\
 Splunk 6,957-doc warm query (workload IQR / 95\% CI) & 97.06 ms (IQR 17.15; [94.92, 98.89]) \\
-OpenSearch \texttt{refresh=false} visibility delay & 1,046.22 ms (0 immed.) \\
+OpenSearch \texttt{refresh=false} visibility delay & 1,029.10 ms (0 immed.) \\
 Splunk HEC 6,957-event ingestion visibility lag & 1.737 s \\
-OpenSearch container RAM / CPU utilization & 1.573\,GiB / 2.5\,GiB (1.40\%) \\
+OpenSearch container RAM / CPU utilization & 1.432\,GiB / 2.5\,GiB (1.78\%) \\
 Splunk container RAM / CPU (Rosetta \texttt{amd64} emulation) & 1.678\,GiB / 3.5\,GiB (15.20\%) \\
-Python static-runner peak RSS & 172.41 MiB \\
+Python static-runner peak RSS & 176.84 MiB \\
 \bottomrule
 \end{tabularx}
 \end{table}

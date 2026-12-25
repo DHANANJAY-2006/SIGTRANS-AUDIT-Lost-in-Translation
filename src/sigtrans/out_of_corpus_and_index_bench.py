@@ -76,7 +76,7 @@ def _audit_flag_ground_truth(rule: SigmaRule, engine: str, compiled_query: str, 
         return ok, "pySigma SQLite lowers non-octet /cidr to LIKE prefix or literal ="
     if code == "W_CIDR_LITERAL_ON_KEYWORD":
         ok = bool(field and f"{field}:" in compiled_query)
-        return ok, "OpenSearch Lucene emits string/wildcard literal instead of IP range query"
+        return ok, "CIDR query targets field not mapped as type: ip (fails on dynamic/keyword fields)"
     if code == "W_LUCENE_REGEX_COMPLEXITY":
         ok = bool(re.search(r"/.+/", compiled_query) and re.search(r"\{[0-9]+,\s*(?:[2-9][0-9]|[1-9][0-9]{2,})\}|\\[bB]|\\[sdwSDW]", compiled_query))
         return ok, "Lucene /.../ regex exceeds maxDeterminizedStates or uses \\b / analyzed shorthands"

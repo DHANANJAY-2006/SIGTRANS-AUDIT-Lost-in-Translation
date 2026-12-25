@@ -12,9 +12,9 @@
     "construct": "field_equality_default_case",
     "intended_semantics": "Case-insensitive full-string equality (Unicode casefold)",
     "oracle": "Supported (casefold)",
-    "opensearch": "Requires lowercase_norm on keyword; otherwise case-sensitive (189 rules fail)",
+    "opensearch": "Requires lowercase_norm on keyword; otherwise case-sensitive (1,920 rules fail)",
     "splunk": "Case-insensitive in search base; case-sensitive in | where",
-    "sqlite": "DEFECT: '=' is case-sensitive when no backslash/wildcard (46 rules fail)",
+    "sqlite": "DEFECT: '=' is case-sensitive when no backslash/wildcard (604 rules fail)",
     "evidence": "results/differential_divergences.jsonl (DISC-01)"
   },
   {
@@ -48,7 +48,7 @@
     "construct": "regex_re_and_flags",
     "intended_semantics": "PCRE/Python regex search; case-sensitive default unless |i; '.' excludes \\n unless |s",
     "oracle": "Supported (Python re with timeout)",
-    "opensearch": "DEFECT/LIMITATION: \\b errors; \\s/\\d/\\w treated literally; '.' matches \\n; lowercase_norm breaks case",
+    "opensearch": "DEFECT/LIMITATION: \\b errors; \\s/\\d/\\w work on keyword; wrapped /.*(...).*/ hits determinization cap (MatchNoDocsQuery); '.' matches \\n; lowercase_norm breaks CS |re",
     "splunk": "| regex / | rex; backslash escaping differences on Windows paths & _raw",
     "sqlite": "REGEXP UDF (requires host registration like Zircolite)",
     "evidence": "DISC-02, DISC-05, E6 suite"
@@ -75,7 +75,7 @@
     "construct": "cidr_ip_matching",
     "intended_semantics": "IPv4/IPv6 CIDR subnet membership",
     "oracle": "Supported (ipaddress module)",
-    "opensearch": "DEFECT: compiles to literal string on keyword; requires ip mapping + range rewrite",
+    "opensearch": "Native CIDR query_string support when mapped as type: ip (with ignore_malformed: true); fails on dynamic text/keyword fields",
     "splunk": "Native CIDR string match in search",
     "sqlite": "Prefix LIKE expansion; vulnerable to non-octet & malformed IP strings",
     "evidence": "DISC-03, E7 suite"

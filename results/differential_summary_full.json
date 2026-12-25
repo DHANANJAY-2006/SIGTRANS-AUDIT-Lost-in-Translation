@@ -3,12 +3,11 @@
   "logsource_applicable_real_rules": 2393,
   "gate1_strict_mapping_only": {
     "affected_real_rules_unique": 664,
-    "affected_real_rule_backend_pairs": 674,
+    "affected_real_rule_backend_pairs": 671,
     "divergence_classes_real": [
       "bool_string_coercion",
       "case_sensitivity",
       "case_unicode",
-      "cidr_ip",
       "escaping_backslash",
       "null_missing_empty_negation",
       "regex_dialect",
@@ -20,14 +19,13 @@
       "bool_string_coercion",
       "case_sensitivity",
       "case_unicode",
-      "cidr_ip",
       "escaping_backslash",
       "null_missing_empty_negation",
       "other_semantic",
       "regex_dialect",
       "wildcard_token_boundary"
     ],
-    "probe_divergent_pairs": 22
+    "probe_divergent_pairs": 19
   },
   "per_engine": {
     "sqlite": {
@@ -40,19 +38,19 @@
     },
     "opensearch_ci": {
       "real_rules_activated_in_oracle": 2095,
-      "real_rules_divergent": 6,
-      "real_rules_with_fn": 4,
-      "real_rules_with_fp": 2,
+      "real_rules_divergent": 3,
+      "real_rules_with_fn": 2,
+      "real_rules_with_fp": 1,
       "real_exec_errors": 4,
-      "probe_divergent": 9
+      "probe_divergent": 6
     },
     "opensearch_strict": {
       "real_rules_activated_in_oracle": 2095,
       "real_rules_divergent": 1923,
       "real_rules_with_fn": 1921,
-      "real_rules_with_fp": 4,
+      "real_rules_with_fp": 3,
       "real_exec_errors": 4,
-      "probe_divergent": 11
+      "probe_divergent": 8
     },
     "opensearch_default": {
       "real_rules_activated_in_oracle": 2091,

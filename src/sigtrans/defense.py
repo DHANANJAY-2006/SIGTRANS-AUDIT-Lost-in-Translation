@@ -447,32 +447,31 @@ def verify_and_rewrite(
                     ce,
                 )
 
-        # 9. CIDR literal / prefix approximation
+        # 9. CIDR mapping precondition / SQLite prefix approximation
         if isinstance(val, SigmaCIDRExpression):
             net = ipaddress.ip_network(val.cidr, strict=False)
             sample_ip = str(net.network_address + 1 if net.num_addresses > 2 else net.network_address)
             ce = {"event_id": "ce_cidr", "event_ts": FIXED_TS, fld: sample_ip}
-            if engine == "opensearch":
+            schema_ip_fields = frozenset({"DestinationIp", "SourceIp"})
+            if engine == "opensearch" and (assumed_mapping == "default_dynamic" or fld not in schema_ip_fields):
                 add_finding(
                     "W_CIDR_LITERAL_ON_KEYWORD",
                     "HIGH",
                     fld,
-                    f"OpenSearch query_string compiles CIDR '{val.cidr}' on '{fld}' as literal string rather than IP range.",
+                    f"OpenSearch query_string CIDR '{val.cidr}' on non-ip '{fld}' ({assumed_mapping}) requires explicit 'type: ip' mapping (with ignore_malformed: true).",
                     ce,
                 )
-                if net.version == 4:
-                    lo, hi = str(net.network_address), str(net.broadcast_address)
-                    rewrites.append(
-                        BoundedRewrite(
-                            rule_id="R_REFUSE_OR_IP_TYPE_REQUIRED",
-                            engine=engine,
-                            preconditions="Requires OpenSearch field mapped as type 'ip' (range query invalid on 'keyword').",
-                            invariants_preserved="Prevents silent 0% recall on CIDR rules over keyword fields.",
-                            original_query=current_query,
-                            rewritten_query=f"{fld}:[{lo} TO {hi}]",
-                            action="REWRITTEN",
-                        )
+                rewrites.append(
+                    BoundedRewrite(
+                        rule_id="R_REQUIRE_IP_MAPPING",
+                        engine=engine,
+                        preconditions="Requires OpenSearch field mapped as type 'ip' with ignore_malformed: true; fails on text/keyword fields.",
+                        invariants_preserved="Native OpenSearch query_string CIDR semantics require an ip-typed index mapping.",
+                        original_query=current_query,
+                        rewritten_query=None,
+                        action="REFUSED_UNFAITHFUL",
                     )
+                )
             elif engine == "sqlite" and net.prefixlen not in (8, 16, 24, 32):
                 add_finding(
                     "W_CIDR_PREFIX_APPROX",

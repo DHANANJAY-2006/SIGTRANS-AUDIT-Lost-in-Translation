@@ -1,5 +1,5 @@
-\begin{table}[t]
-\centering\footnotesize\renewcommand{\arraystretch}{1.12}
+\begin{table}[!htbp]
+\centering\footnotesize\renewcommand{\arraystretch}{1.08}
 \caption{Root Causes for the 289 Schema-Covered Rules Remaining Dormant Under Heuristic (Non-SMT) Synthesis (All 289 Executed Without Error in ReferenceOracle).}
 \label{tab:dormant_rules}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
@@ -14,6 +14,7 @@ Complex/multi-clause regex inversion mismatch & 19 & 6.6\% & 0.8\% \\
 \midrule
 \textbf{Total Dormant Rules} (Construct Flags: 197 non-exclusive) & \textbf{289} & 100.0\% & 12.1\% \\
 \bottomrule
+\addlinespace[5pt]
 \multicolumn{4}{@{}p{\textwidth}@{}}{\scriptsize \textit{Note:} Across the 289 dormant rules, AST static inspection counts 138 rules using \texttt{|all}, 38 using \texttt{null}, and 21 using \texttt{|re} (197 construct flags total).} \\
 \end{tabularx}
 \end{table}

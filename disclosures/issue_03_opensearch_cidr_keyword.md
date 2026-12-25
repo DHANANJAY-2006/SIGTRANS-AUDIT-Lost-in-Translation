@@ -1,23 +1,5 @@
-# Issue Draft DISC-03: `pySigma-backend-opensearch` compiles `|cidr` to literal string instead of IP range
+# Issue DISC-03 (RETRACTED): `pySigma-backend-opensearch` `|cidr` works natively on `type: ip` mappings
 
-- **Target:** `SigmaHQ/pySigma-backend-opensearch` (verified across `v1.0.4`, `v2.1.0`, and latest `v2.2.0`) / `SigmaHQ/pySigma-backend-elasticsearch` (`v2.2.1`)
-- **Severity:** High (0% recall on positive CIDR rules and false positives on negated CIDR rules over `keyword` IP fields, including live OTRF `Linux-Sysmon` EventID 3 telemetry)
-- **Root Cause:** Class A / B (Compiler emits `Field:net\/mask` string literal)
-
-## Minimal Reproducer
-Real SigmaHQ rules: `net_connection_win_rdp_reverse_tunnel.yml`, `net_connection_win_wscript_cscript_local_connection.yml`, `net_connection_win_wscript_cscript_outbound_connection.yml`.
-```yaml
-detection:
-  sel:
-    DestinationIp|cidr: '172.16.0.0/12'
-  condition: sel
-```
-Compiled OpenSearch query_string:
-```
-DestinationIp:172.16.0.0\/12
-```
-Minimal witness event:
-```json
-{"event_id": "w_os_cidr", "DestinationIp": "172.16.0.5"}
-```
-- **Observed behavior:** Against `keyword`-mapped IP fields, `DestinationIp:172.16.0.0\/12` matches only the literal string `"172.16.0.0/12"`, yielding 0% recall on real IP addresses (and false positives when `|cidr` is inside a negated `not filter_local_ranges` block). Mapping `DestinationIp` as `type: ip` and rewriting to `DestinationIp:[172.16.0.0 TO 172.31.255.255]` fixes all 3 real CIDR rules to 100% agreement.
+- **Target:** `SigmaHQ/pySigma-backend-opensearch` (`#127`)
+- **Status:** **Closed / Retracted (`2026-12-24`)** — Test-setup error (`keyword` vs. `ip` mapping)
+- **Summary:** Our initial differential harness mapped `DestinationIp` and `SourceIp` as `keyword`, causing `DestinationIp:172.16.0.0\/12` to match only literal strings. Following review, re-running all 3 real SigmaHQ CIDR rules (`net_connection_win_rdp_reverse_tunnel.yml`, `net_connection_win_wscript_cscript_local_connection.yml`, `net_connection_win_wscript_cscript_outbound_connection.yml`) and 3 CIDR probes on OpenSearch `2.18.0` (`Lucene 9.12.0`) with `"type": "ip"` (plus `"index.mapping.ignore_malformed": true` for malformed/placeholder strings) achieved **100% agreement** with `ReferenceOracle` using the **unmodified** `pySigma-backend-opensearch` queries. Issue `#127` was closed with a transparent correction; `|cidr` remains tracked strictly as an index-mapping precondition (failing only under dynamic `text`/`keyword` defaults).

@@ -7,27 +7,27 @@
     "submitted_at_utc": "2026-12-19T08:54:28Z",
     "status": "OPEN",
     "maintainer_comments": 0,
-    "last_checked_utc": "2026-12-19T12:59:00Z"
+    "last_checked_utc": "2026-12-24T16:40:00Z"
   },
   {
     "id": "DISC-02",
     "repo": "SigmaHQ/pySigma-backend-opensearch",
-    "title": "Lucene regex backend silently passes PCRE shorthands (\\s, \\d, \\w) into OpenSearch RegExp",
+    "title": "|re wrapping (/.*(...).*/) + Lucene determinization work limit triggers silent MatchNoDocsQuery (and lowercase normalizer breaks case-sensitive regexes)",
     "url": "https://github.com/SigmaHQ/pySigma-backend-opensearch/issues/126",
     "submitted_at_utc": "2026-12-19T08:54:29Z",
     "status": "OPEN",
-    "maintainer_comments": 0,
-    "last_checked_utc": "2026-12-19T12:59:00Z"
+    "maintainer_comments": 1,
+    "last_checked_utc": "2026-12-24T16:40:00Z"
   },
   {
     "id": "DISC-03",
     "repo": "SigmaHQ/pySigma-backend-opensearch",
-    "title": "|cidr lowers to escaped literal string in query_string on keyword-mapped IP fields",
+    "title": "|cidr lowers to escaped literal string in query_string on keyword-mapped IP fields [RETRACTED: passes natively on type: ip]",
     "url": "https://github.com/SigmaHQ/pySigma-backend-opensearch/issues/127",
     "submitted_at_utc": "2026-12-19T08:54:30Z",
-    "status": "OPEN",
+    "status": "CLOSED_RETRACTED",
     "maintainer_comments": 0,
-    "last_checked_utc": "2026-12-19T12:59:00Z"
+    "last_checked_utc": "2026-12-24T16:40:00Z"
   },
   {
     "id": "DISC-04",
@@ -37,7 +37,7 @@
     "submitted_at_utc": "2026-12-19T08:54:32Z",
     "status": "OPEN",
     "maintainer_comments": 0,
-    "last_checked_utc": "2026-12-19T12:59:00Z"
+    "last_checked_utc": "2026-12-24T16:40:00Z"
   },
   {
     "id": "DISC-05",
@@ -47,7 +47,7 @@
     "submitted_at_utc": "2026-12-19T08:54:33Z",
     "status": "OPEN",
     "maintainer_comments": 0,
-    "last_checked_utc": "2026-12-19T12:59:00Z"
+    "last_checked_utc": "2026-12-24T16:40:00Z"
   },
   {
     "id": "DISC-06",
@@ -56,7 +56,7 @@
     "url": "https://github.com/SigmaHQ/sigma-specification/issues/233",
     "submitted_at_utc": "2026-12-19T08:54:35Z",
     "status": "OPEN",
-    "maintainer_comments": 0,
-    "last_checked_utc": "2026-12-19T12:59:00Z"
+    "maintainer_comments": 1,
+    "last_checked_utc": "2026-12-24T16:40:00Z"
   }
 ]

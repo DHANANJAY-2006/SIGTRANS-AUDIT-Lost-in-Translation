@@ -132,24 +132,24 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
         for k in keys
     ]
 
-    fig, ax = plt.subplots(figsize=(6.8, 3.0))
+    fig, ax = plt.subplots(figsize=(7.2, 3.2))
     x = list(range(len(labels)))
     w = 0.36
     b1 = ax.bar([i - w / 2 for i in x], compile_pcts, width=w, label="Compile Success (% of 3,163 YAML rules)", color="#4C78A8")
     b2 = ax.bar([i + w / 2 for i in x], div_rates, width=w, label="Dynamic Divergence (% of oracle-activated rules)", color="#E45756")
     ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=7.6)
-    ax.set_ylim(0, 112)
+    ax.set_xticklabels(labels, fontsize=7.8)
+    ax.set_ylim(0, 114)
     ax.set_yticks([0, 20, 40, 60, 80, 100])
     ax.set_ylabel("Rate (% ; distinct denominators)")
-    ax.set_title("Syntactic Compile Rate vs. Dynamic Divergence (Dual Denominators)", pad=24)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.15), ncol=2, frameon=False, fontsize=7.6)
+    ax.set_title("Syntactic Compile Rate vs. Dynamic Divergence (Dual Denominators)", pad=26)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.15), ncol=2, frameon=False, fontsize=7.8)
     for bar in b1:
-        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 1.3, f"{bar.get_height():.1f}%", ha="center", va="bottom", fontsize=7.4)
+        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 1.4, f"{bar.get_height():.1f}%", ha="center", va="bottom", fontsize=7.5)
     for bar in b2:
-        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 1.3, f"{bar.get_height():.1f}%", ha="center", va="bottom", fontsize=7.4)
-    fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.94])
-    fig.savefig(fig_dir / "fig_compile_vs_divergent.pdf", bbox_inches="tight", pad_inches=0.14)
+        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 1.4, f"{bar.get_height():.1f}%", ha="center", va="bottom", fontsize=7.5)
+    fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.94], pad=1.2)
+    fig.savefig(fig_dir / "fig_compile_vs_divergent.pdf", bbox_inches="tight", pad_inches=0.18)
     plt.close(fig)
 
     # ------------------------------------------------------------------
@@ -160,7 +160,7 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     rc_counts = collections.Counter(d["primary_root_cause"] for d in strict_divs)
 
     eng_order = ["sqlite", "opensearch_ci", "splunk", "opensearch_strict", "opensearch_default"]
-    eng_names = ["SQLite\nStrict", "OpenSearch\nCI", "Splunk\nJSON", "OpenSearch\nNo-CI", "OpenSearch\nDefault"]
+    eng_names = ["SQLite\nStrict", "OS\nCI", "Splunk\nJSON", "OS\nNo-CI", "OS\nDefault"]
     sec_order = [
         "case_sensitivity",
         "analyzer_tokenization",
@@ -190,7 +190,7 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
             row.append(sum(1 for d in real_divs if d["engine"] == e and d["secondary_class"] == s))
         mat.append(row)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 3.0), gridspec_kw={"width_ratios": [1.55, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.4, 3.1), gridspec_kw={"width_ratios": [1.55, 1.0]})
     import math
     color_mat = [[math.log1p(v) for v in r] for r in mat]
     ax1.imshow(color_mat, cmap="YlOrRd", aspect="auto")
@@ -213,8 +213,8 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     ax2.set_ylim(0, max(rc_vals) * 1.18)
     for b in bars:
         ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 6.0, str(int(b.get_height())), ha="center", va="bottom", fontsize=8)
-    fig.tight_layout()
-    fig.savefig(fig_dir / "fig_taxonomy_and_root_cause.pdf", bbox_inches="tight", pad_inches=0.12)
+    fig.tight_layout(pad=1.2, w_pad=2.4)
+    fig.savefig(fig_dir / "fig_taxonomy_and_root_cause.pdf", bbox_inches="tight", pad_inches=0.16)
     plt.close(fig)
 
     # ------------------------------------------------------------------
@@ -246,7 +246,7 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     for b in bars1:
         ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.5, f"{b.get_height():.1f}%", ha="center", va="bottom", fontsize=6.8)
 
-    lat_labels = ["CI\nCheck", "SQLite\nOrig", "SQLite\nRew", "OS CIDR\nOrig", "OS CIDR\nRew"]
+    lat_labels = ["CI\nCheck", "SQLite\nOrig", "SQLite\nRew", "OS CIDR\nDef.", "OS CIDR\nip Map"]
     lat_vals = [
         e11["latency_benchmarks_ms"]["ci_verify_median_ms"],
         e11["latency_benchmarks_ms"]["sqlite_orig_median_ms"],
@@ -272,14 +272,14 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     for idx, b in enumerate(bars2):
         offset = yerr_hi[idx] + 0.06
         ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + offset, f"{b.get_height():.2f}", ha="center", va="bottom", fontsize=7.0)
-    fig.tight_layout()
-    fig.savefig(fig_dir / "fig_defense_and_latency.pdf", bbox_inches="tight", pad_inches=0.12)
+    fig.tight_layout(pad=1.2, w_pad=2.4)
+    fig.savefig(fig_dir / "fig_defense_and_latency.pdf", bbox_inches="tight", pad_inches=0.16)
     plt.close(fig)
 
     # ------------------------------------------------------------------
     # Figure 4: E12 Event-Volume Scaling & Cache Behavior
     # ------------------------------------------------------------------
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 3.05))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.6, 3.2))
     sq_scale = e12["sqlite_volume_scaling_and_cache"]
     ax1.plot([r["event_count"] for r in sq_scale], [r["cold_orig_median_ms"] for r in sq_scale], "o--", label="SQLite Cold (Orig)", color="#4C78A8")
     ax1.plot([r["event_count"] for r in sq_scale], [r["warm_orig_median_ms"] for r in sq_scale], "s-", label="SQLite Warm (Orig)", color="#54A24B")
@@ -300,15 +300,15 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     ax2.set_ylabel("Median Query Latency (ms)")
     ax2.set_title("OpenSearch & Splunk Volume Scaling", pad=10)
     ax2.set_ylim(0, 178)
-    ax2.legend(frameon=False, fontsize=6.4, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.01))
-    fig.tight_layout()
-    fig.savefig(fig_dir / "fig_scaling_and_lag.pdf", bbox_inches="tight", pad_inches=0.14)
+    ax2.legend(frameon=False, fontsize=6.8, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.01))
+    fig.tight_layout(pad=1.2, w_pad=2.8)
+    fig.savefig(fig_dir / "fig_scaling_and_lag.pdf", bbox_inches="tight", pad_inches=0.18)
     plt.close(fig)
 
     # ------------------------------------------------------------------
     # Figure 5: Seven-Layer Architecture & Reproducibility Pipeline Diagram
     # ------------------------------------------------------------------
-    fig, ax = plt.subplots(figsize=(7.2, 3.0))
+    fig, ax = plt.subplots(figsize=(7.8, 3.3))
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis("off")
@@ -333,18 +333,18 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     _draw_arrow(ax, 0.77, 0.72, 0.81, 0.72)
 
     # Bottom row: L7 Verifier (left), Corpus/Telemetry (center), Upstream Disclosures (right) -> ZERO crossing edges
-    _draw_box(ax, 0.02, 0.13, 0.29, 0.27, f"L7: SIGTRANS-AUDIT Gate\nStatic CI Check ({ci_med:.3f} ms med.)\n+ Bounded Rewrites & Refusals", "#E8F8F5", bold=True, fontsize=7.0)
-    _draw_box(ax, 0.35, 0.13, 0.29, 0.27, f"Corpus & Live Telemetry\n{full_batch_count:,} Synthetic Events +\n{e9_total_events:,} Host Events (Win/Lnx)", "#F5EEF8", fontsize=7.0)
-    _draw_box(ax, 0.68, 0.13, 0.30, 0.27, "Upstream Disclosures\n6 Live SigmaHQ Issues\n+ Verified SHA-256 Manifest", "#FDEBD0", fontsize=7.0)
+    _draw_box(ax, 0.02, 0.13, 0.29, 0.28, f"L7: SIGTRANS-AUDIT Gate\nStatic CI Check ({ci_med:.3f} ms med.)\n+ Bounded Rewrites & Refusals", "#E8F8F5", bold=True, fontsize=7.0)
+    _draw_box(ax, 0.35, 0.13, 0.29, 0.28, f"Corpus & Live Telemetry\n{full_batch_count:,} Synthetic Events +\n{e9_total_events:,} Host Events (Win/Lnx)", "#F5EEF8", fontsize=7.0)
+    _draw_box(ax, 0.68, 0.13, 0.30, 0.28, "Upstream Disclosures\n5 Open SigmaHQ Issues\n(1 Retracted: #127)\n+ Verified SHA-256 Manifest", "#FDEBD0", fontsize=7.0)
 
-    _draw_arrow(ax, 0.26, 0.58, 0.20, 0.40)   # L2 -> L7 (vertical-left, no crossing)
-    _draw_arrow(ax, 0.41, 0.58, 0.28, 0.40)   # L3+L4 schema contracts -> L7
-    _draw_arrow(ax, 0.49, 0.40, 0.49, 0.58)   # Telemetry -> L3+L4 ingest
-    _draw_arrow(ax, 0.58, 0.40, 0.66, 0.58)   # Telemetry -> L5 ReferenceOracle
-    _draw_arrow(ax, 0.89, 0.58, 0.86, 0.40)   # L6 witnesses -> Upstream Disclosures
-    ax.set_title("Seven-Layer Auditing Architecture and Reproducible Flow", fontsize=9.2, fontweight="bold", pad=6)
-    fig.tight_layout()
-    fig.savefig(fig_dir / "fig_architecture_and_pipeline.pdf", bbox_inches="tight", pad_inches=0.12)
+    _draw_arrow(ax, 0.26, 0.58, 0.20, 0.41)   # L2 -> L7 (vertical-left, no crossing)
+    _draw_arrow(ax, 0.41, 0.58, 0.28, 0.41)   # L3+L4 schema contracts -> L7
+    _draw_arrow(ax, 0.49, 0.41, 0.49, 0.58)   # Telemetry -> L3+L4 ingest
+    _draw_arrow(ax, 0.58, 0.41, 0.66, 0.58)   # Telemetry -> L5 ReferenceOracle
+    _draw_arrow(ax, 0.89, 0.58, 0.86, 0.41)   # L6 witnesses -> Upstream Disclosures
+    ax.set_title("Seven-Layer Auditing Architecture and Reproducible Flow", fontsize=9.4, fontweight="bold", pad=8)
+    fig.tight_layout(pad=1.0)
+    fig.savefig(fig_dir / "fig_architecture_and_pipeline.pdf", bbox_inches="tight", pad_inches=0.18)
     plt.close(fig)
 
     # ------------------------------------------------------------------
@@ -353,7 +353,7 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     witness_cards = []
     for fname, sec, label in [
         ("minimized_witnesses_sqlite_full.jsonl", "case_sensitivity", "Case 1: SQLite Binary '=' Defect (DISC-01 / Class A)"),
-        ("minimized_witnesses_opensearch_full.jsonl", "cidr_ip", "Case 2: OpenSearch CIDR Literal Bug (DISC-03 / Class A)"),
+        ("minimized_witnesses_opensearch_full.jsonl", "regex_dialect", "Case 2: Lucene Work Limit MatchNoDocsQuery (DISC-02 / Class A)"),
         ("minimized_witnesses_splunk_full.jsonl", "null_missing_empty_negation", "Case 3: Splunk JSON Null Inversion (DISC-04 / Class A)"),
     ]:
         # Prefer realistic Windows / DNS collector payloads (case-insensitivity native to Windows/DNS)
@@ -367,17 +367,22 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
                 and "arg_" not in json.dumps(d.get("minimal_canonical_event", {}))
             ]
             chosen = dns_win[0] if dns_win else cand_rows[0]
+        elif sec == "regex_dialect":
+            fn_rows = [d for d in cand_rows if d.get("direction") == "FALSE_NEGATIVE"]
+            chosen = fn_rows[0] if fn_rows else cand_rows[0]
         else:
             no_arg = [d for d in cand_rows if "arg_" not in json.dumps(d.get("minimal_canonical_event", {}))]
             chosen = no_arg[0] if no_arg else cand_rows[0]
         q_raw = str(chosen["compiled_query"])
         core_ev = {k: v for k, v in chosen["minimal_canonical_event"].items() if k not in ("event_id", "event_ts")}
-        if sec == "cidr_ip":
-            ev_disp = json.dumps({"DestinationIp": core_ev.get("DestinationIp"), "SourcePort": core_ev.get("SourcePort"), "Initiated": core_ev.get("Initiated")})
+        if sec == "regex_dialect":
+            ev_disp = json.dumps(core_ev, ensure_ascii=False)
             import re as _re
             m_qs = _re.search(r'"query":\s*"([^"]+)"', q_raw)
             qs_inner = m_qs.group(1) if m_qs else q_raw
-            q_disp = "... AND (DestinationIp:127.0.0.0\\/8 OR DestinationIp:\\:\\:1\\/128)" if "127.0.0.0" in qs_inner else qs_inner[:92]
+            q_disp = qs_inner.replace("\\\\\\\\", "\\\\")
+            if len(q_disp) > 96:
+                q_disp = q_disp[:93] + "..."
         elif sec == "null_missing_empty_negation":
             ev_disp = json.dumps(core_ev, ensure_ascii=False)
             q_disp = q_raw if len(q_raw) <= 84 else "search ... NOT (ParentImage IN (...) OR NOT ParentImage=*)"
@@ -406,8 +411,8 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
         ax.text(0.03, y0 + 0.078, f"Trigger Clause: {q_s}", fontsize=6.6, family="monospace", color="#2C3E50")
         ax.text(0.03, y0 + 0.020, f"Verdict Gap: ReferenceOracle = {o_v}   vs.   Engine = {e_v}   ({gap_s})", fontsize=7.0, fontweight="bold", color="#922B21")
     ax.set_title("Minimized Collector-Feasible Witnesses Across All Three Production Engines", fontsize=9.4, fontweight="bold", pad=4)
-    fig.tight_layout()
-    fig.savefig(fig_dir / "fig_witness_case_study.pdf", bbox_inches="tight", pad_inches=0.12)
+    fig.tight_layout(pad=1.0)
+    fig.savefig(fig_dir / "fig_witness_case_study.pdf", bbox_inches="tight", pad_inches=0.16)
     plt.close(fig)
 
     # ------------------------------------------------------------------
@@ -462,14 +467,14 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     ax2.set_title("Top Affected Channels (Sorted by Rate)", fontsize=8.8)
     for b, cnt in zip(b_cat, cat_cnts):
         ax2.text(b.get_width() + 1.5, b.get_y() + b.get_height() / 2, f"{b.get_width() + 1e-9:.1f}% ({cnt})", va="center", fontsize=6.5)
-    fig.tight_layout()
-    fig.savefig(fig_dir / "fig_severity_and_category.pdf", bbox_inches="tight", pad_inches=0.12)
+    fig.tight_layout(pad=1.2, w_pad=2.4)
+    fig.savefig(fig_dir / "fig_severity_and_category.pdf", bbox_inches="tight", pad_inches=0.16)
     plt.close(fig)
 
     # ------------------------------------------------------------------
     # Figure 8: E11 Per-Rule Ablation & Full OpenSearch .keyword Sweep
     # ------------------------------------------------------------------
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.4, 3.0))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.6, 3.2))
     ab_rows = sorted(ablation["per_rule_ablation"], key=lambda r: r["unsafe_divergent_hits"], reverse=True)[:6]
     ab_short = {
         "W_SQLITE_EXACT_CASE_SENSITIVE": "D01 SQLite =",
@@ -499,24 +504,25 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     partial_cnt = os_sweep.get("partial_error_reduced_rules", os_sweep["total_error_reduced_rules"] - os_sweep["exact_zero_error_rules"])
     unchanged_cnt = os_sweep.get("unchanged_error_rules", n_rew - os_sweep["total_error_reduced_rules"])
     worsened_cnt = os_sweep.get("worsened_error_rules", 0)
-    sw_lbls = ["Exact Zero\nError", "Partial Err.\nReduced", "Unchanged\nError", "Worsened\nError"]
+    sw_lbls = ["Exact\nZero", "Partial\nReduced", "Unchanged\nError", "Worsened\nError"]
     sw_cnts = [os_sweep["exact_zero_error_rules"], partial_cnt, unchanged_cnt, worsened_cnt]
     sw_vals = [100.0 * c / n_rew for c in sw_cnts]
     b_sw = ax2.bar(sw_lbls, sw_vals, color=["#4C78A8", "#54A24B", "#F58518", "#922B21"])
     ax2.set_ylim(0, 114)
     ax2.set_ylabel(f"Share of {n_rew:,} Rewritable Rules (%)")
-    ax2.set_title(f"Default .keyword Sweep ({os_kw_pct:.1f}% Improved)", fontsize=8.5)
+    ax2.set_title(f"Default .keyword Sweep ({os_kw_pct:.1f}% Improved)", fontsize=8.8)
+    ax2.tick_params(axis="x", labelsize=7.2)
     for b, cnt in zip(b_sw, sw_cnts):
-        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.5, f"{b.get_height():.1f}%\n({cnt})", ha="center", va="bottom", fontsize=6.6)
-    fig.tight_layout()
-    fig.savefig(fig_dir / "fig_ablation_and_sweep.pdf", bbox_inches="tight", pad_inches=0.12)
+        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.5, f"{b.get_height():.1f}%\n({cnt})", ha="center", va="bottom", fontsize=7.0)
+    fig.tight_layout(pad=1.2, w_pad=2.8)
+    fig.savefig(fig_dir / "fig_ablation_and_sweep.pdf", bbox_inches="tight", pad_inches=0.18)
     plt.close(fig)
 
     # ------------------------------------------------------------------
     # LaTeX Tables (Springer Nature clean full-\textwidth typography)
     # ------------------------------------------------------------------
     tab_e1 = (
-        "\\begin{table}[t]\n\\centering\\small\\renewcommand{\\arraystretch}{1.15}\n"
+        "\\begin{table}[!htbp]\n\\centering\\small\\renewcommand{\\arraystretch}{1.10}\n"
         "\\caption{Backend Compilation Matrix Across All 3,163 Single-Event SigmaHQ Rules (Pinned Commit \\texttt{f4a212d3}).}\n"
         "\\label{tab:e1_compile}\n"
         "\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}}llrrr@{}}\n\\toprule\n"
@@ -541,17 +547,17 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
             f"{lbl} & {p['real_rules_activated_in_oracle']:,} & {p['real_rules_divergent']:,} & {p['real_rules_with_fn']:,} & {p['real_rules_with_fp']} & {p.get('real_exec_errors', 0)} & {p['probe_divergent']} \\\\"
         )
     tab_g1 = (
-        "\\begin{table}[t]\n\\centering\\footnotesize\\setlength{\\tabcolsep}{3pt}\\renewcommand{\\arraystretch}{1.12}\n"
+        "\\begin{table}[!htbp]\n\\centering\\footnotesize\\setlength{\\tabcolsep}{6pt}\\renewcommand{\\arraystretch}{1.08}\n"
         f"\\caption{{Exhaustive Differential Execution Across 2,393 Schema-Covered Real Rules and 38 Semantic Probes ({full_batch_count:,} Canonical Events, 100\\% Ingest Parity).}}\n"
         "\\label{tab:gate1_summary}\n"
-        "\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}}lrrrrrr@{}}\n\\toprule\n"
+        "\\begin{tabularx}{\\textwidth}{@{}>{\\raggedright\\arraybackslash}Xrrrrrr@{}}\n\\toprule\n"
         "Engine Configuration & Act. & Div. & FN & FP & Err & Probes \\\\\n\\midrule\n"
         + "\n".join(rows[:3])
-        + "\n\\midrule\n\\multicolumn{7}{l}{\\textit{Mapping/Normalizer Controls (Separate from Strict Baselines)}} \\\\\n"
+        + "\n\\midrule\n\\multicolumn{7}{@{}l}{\\textit{Mapping/Normalizer Controls (Separate from Strict Baselines)}} \\\\\n"
         + "\n".join(rows[3:])
-        + "\n\\bottomrule\n"
+        + "\n\\bottomrule\n\\addlinespace[5pt]\n"
         "\\multicolumn{7}{@{}p{\\textwidth}@{}}{\\scriptsize \\textit{Note:} In Splunk, 26 of 27 divergent rules are oracle-activated (26/2,104 = 1.24\\%); 1 rule (\\texttt{proc\\_creation\\_win\\_whoami\\_parent\\_anomaly.yml}) is an unactivated false positive (27/2,105 = 1.28\\%). ``FN + FP $>$ Div.'' on mapping controls because a rule can miss on one event while false-matching on another. \\textit{Err} counts runtime query-execution failures excluded from matching counts.} \\\\\n"
-        "\\end{tabular*}\n\\end{table}\n"
+        "\\end{tabularx}\n\\end{table}\n"
     )
     (tab_dir / "table_gate1_summary.tex").write_text(tab_g1, encoding="utf-8")
 
@@ -579,14 +585,14 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     ho_s43_uf = ho_s43.get("heldout_unflagged_safe_dynamic", {})
     ho_ev = ho_dyn.get("heldout_unseen_events_rewrites", {})
     tab_e11 = (
-        "\\begin{table}[t]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{3.5pt}\\renewcommand{\\arraystretch}{1.13}\n"
+        "\\begin{table}[!htbp]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{3.5pt}\\renewcommand{\\arraystretch}{1.08}\n"
         "\\caption{Static Gate Auditing Coverage, Non-Circular Held-Out Dynamic Validation, Bounded Rewrites, \\texttt{.keyword} Sweep, and Query Latency (Medians with 95\\% Bootstrap CIs).}\n"
         "\\label{tab:e11_defense}\n"
-        "\\begin{tabularx}{\\textwidth}{@{}>{\\raggedright\\arraybackslash}X>{\\raggedleft\\arraybackslash}p{5.0cm}@{}}\n\\toprule\n"
+        "\\begin{tabularx}{\\textwidth}{@{}>{\\raggedright\\arraybackslash}X>{\\raggedleft\\arraybackslash}p{6.3cm}@{}}\n\\toprule\n"
         "Evaluation Metric & Measured Value \\\\\n\\midrule\n"
         f"Audit-set unsafe strict pairs flagged (in-sample) & {e11['verifier_detection']['unsafe_flagged']}/{e11['verifier_detection']['unsafe_real_pairs_checked']} ({e11['verifier_detection']['unsafe_recall_pct']:.2f}\\%) \\\\\n"
         f"In-sample category check (non-\\texttt{{process\\_creation}}) & {fam_cv.get('non_process_creation_flagged', 0)}/{fam_cv.get('non_process_creation_pairs', 0)} (100.00\\%) \\\\\n"
-        f"Out-of-corpus structural precision (770 excluded rules, 2,279 pairs) & {ooc_tp}/{ooc_tot} ({ooc_pct:.2f}\\%) \\\\\n"
+        f"Out-of-corpus structural precision (770 excluded rules, {ooc.get('compiled_pairs_total', 2279):,} pairs) & {ooc_tp}/{ooc_tot} ({ooc_pct:.2f}\\%) \\\\\n"
         f"OOC discovery (\\texttt{{seed=42}}) / unseen disjoint (\\texttt{{seed=43}}, 144/200 act.) & {ho_pre.get('unflagged_diverged', 10)}/{ho_pre.get('unflagged_activated', 41)} (24.39\\%) / {ho_s43_uf.get('diverged', 0)}/{ho_s43_uf.get('activated', 144)} (0.00\\%) \\\\\n"
         f"Unseen \\texttt{{seed=43}} flagged precision / SQLite rewrite exact zero & {ho_s43_fl.get('diverged', 41)}/{ho_s43_fl.get('activated', 42)} ({ho_s43.get('empirical_ooc_precision_pct', 97.62):.2f}\\%) / {ho_s43_fl.get('fixed_to_zero_error', 41)}/{ho_s43_fl.get('rewritable_diverged', 41)} (100.00\\%) \\\\\n"
         f"600 unseen synthetic events (oracle stability): SQLite / OS CIDR & {ho_ev.get('sqlite_rew_zero_residual_on_heldout', 640)}/{ho_ev.get('sqlite_rewritable_tested', 640)} queries / {ho_ev.get('opensearch_cidr_heldout_zero_residual', 3)}/{ho_ev.get('opensearch_cidr_heldout_tested', 3)} (exact 0) \\\\\n"
@@ -595,10 +601,10 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
         f"All non-divergent activated pairs preventive blocks (\\texttt{{block}}) & {nondiv_blk}/{nondiv_tot:,} ({nondiv_blk_pct:.2f}\\%) \\\\\n"
         f"SQLite divergent rules eliminated (0 residual via \\texttt{{REWRITTEN}}) & {e11['sqlite_bounded_rewrite']['fully_eliminated_fn_rules']}/{e11['sqlite_bounded_rewrite']['rewritable_rules']} ({e11['sqlite_bounded_rewrite']['fn_elimination_pct_of_rewritable']:.2f}\\%) \\\\\n"
         f"OpenSearch \\texttt{{.keyword}} error reduced / exact zero ({os_sweep['rewritable_tested']:,} rules) & {os_sweep['total_error_reduced_rules']:,} ({os_sweep['total_error_reduced_pct']:.2f}\\%) / {os_sweep['exact_zero_error_rules']} ({os_sweep['exact_zero_error_pct']:.2f}\\%) \\\\\n"
-        f"OpenSearch \\texttt{{ip}}-mapped CIDR / Splunk null bounded rewrites & {os_cidr.get('cidr_ip_rewrite_exact_fixed', 0)}/{os_cidr.get('cidr_ip_rewrite_tested', 0)} (100\\%) / {spl_live.get('splunk_rewrites_exact_zero', 0)}/{spl_live.get('splunk_rewritable_real_rules', 0)} (75.0\\%) \\\\\n"
+        f"OpenSearch \\texttt{{ip}}-mapped CIDR (unmodified) / Splunk null rewrites & {os_cidr.get('cidr_ip_mapping_native_exact_fixed', 0)}/{os_cidr.get('cidr_ip_mapping_tested', 0)} (100\\%) / {spl_live.get('splunk_rewrites_exact_zero', 0)}/{spl_live.get('splunk_rewritable_real_rules', 0)} (75.0\\%) \\\\\n"
         f"Static check runtime overhead: audit-set / 2,393-rule sweep (med.) & {lat_m['ci_verify_median_ms']:.3f} [{ci_ci_s[0]:.3f}, {ci_ci_s[1]:.3f}] / {e12['compile_and_verify_benchmarks']['splunk']['verify_median_ms']:.3f} ms \\\\\n"
         f"SQLite query latency orig / rew (med., 95\\% CI) & {lat_m['sqlite_orig_median_ms']:.3f} [{sq_o_ci_s[0]:.3f}, {sq_o_ci_s[1]:.3f}] / {lat_m['sqlite_rew_median_ms']:.3f} [{sq_r_ci_s[0]:.3f}, {sq_r_ci_s[1]:.3f}] ms \\\\\n"
-        f"OpenSearch CIDR latency orig / rew (med., 95\\% CI) & {os_cidr.get('orig_median_ms', 0):.3f} [{os_c_o_ci[0]:.3f}, {os_c_o_ci[1]:.3f}] / {os_cidr.get('rew_median_ms', 0):.3f} [{os_c_r_ci[0]:.3f}, {os_c_r_ci[1]:.3f}] ms \\\\\n"
+        f"OpenSearch CIDR latency (def.\\ vs.\\ \\texttt{{ip}}-mapped, med., 95\\% CI) & {os_cidr.get('orig_median_ms', 0):.3f} [{os_c_o_ci[0]:.3f}, {os_c_o_ci[1]:.3f}] / {os_cidr.get('rew_median_ms', 0):.3f} [{os_c_r_ci[0]:.3f}, {os_c_r_ci[1]:.3f}] ms \\\\\n"
         f"OpenSearch \\texttt{{.keyword}} sweep orig / rew (med., 95\\% CI) & {os_sweep['orig_median_ms']:.3f} [{os_sw_o_ci[0]:.3f}, {os_sw_o_ci[1]:.3f}] / {os_sweep['rew_median_ms']:.3f} [{os_sw_r_ci[0]:.3f}, {os_sw_r_ci[1]:.3f}] ms \\\\\n"
         f"Splunk live latency orig / rew (med., 95\\% CI) & {spl_live.get('orig_median_ms', 0):.2f} [{spl_o_ci[0]:.2f}, {spl_o_ci[1]:.2f}] / {spl_live.get('rew_median_ms', 0):.2f} [{spl_r_ci[0]:.2f}, {spl_r_ci[1]:.2f}] ms \\\\\n"
         "\\bottomrule\n\\end{tabularx}\n\\end{table}\n"
@@ -620,17 +626,17 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
             )
         app_ls = e9_diff.get("logsource_applicable_real_rules", 0)
         tab_e9 = (
-            "\\begin{table}[t]\n\\centering\\footnotesize\\setlength{\\tabcolsep}{3pt}\\renewcommand{\\arraystretch}{1.12}\n"
+            "\\begin{table}[!htbp]\n\\centering\\footnotesize\\setlength{\\tabcolsep}{7pt}\\renewcommand{\\arraystretch}{1.06}\n"
             f"\\caption{{Logsource-Filtered Live Host Telemetry Replay Across {e9_total_events:,} Real Windows Sysmon \\& Linux \\texttt{{auditd}}/Sysmon Events ({app_ls:,} Applicable Rules, 100\\% Ingest Parity).}}\n"
             "\\label{tab:e9_telemetry}\n"
-            "\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}}lrrrrr@{}}\n\\toprule\n"
+            "\\begin{tabularx}{\\textwidth}{@{}>{\\raggedright\\arraybackslash}Xrrrrr@{}}\n\\toprule\n"
             "Engine Configuration & Act. & Div. & FN & FP & Err \\\\\n\\midrule\n"
             + "\n".join(e9_rows[:3])
             + "\n\\midrule\n"
             + "\n".join(e9_rows[3:])
-            + "\n\\bottomrule\n"
+            + "\n\\bottomrule\n\\addlinespace[5pt]\n"
             "\\multicolumn{6}{@{}p{\\textwidth}@{}}{\\scriptsize \\textit{Note:} Sigma \\texttt{logsource} routing filters out non-host rules (e.g., Cisco, macOS, unrelated Windows channels) prior to differential comparison. On mapping controls, \\textit{Div.} can exceed oracle \\textit{Act.} because non-activated rules fire spurious false positives.} \\\\\n"
-            "\\end{tabular*}\n\\end{table}\n"
+            "\\end{tabularx}\n\\end{table}\n"
         )
         (tab_dir / "table_e9_telemetry.tex").write_text(tab_e9, encoding="utf-8")
 
@@ -651,10 +657,10 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     spl_end = spl_extra.get("splunk_volume_scaling_and_lag", [{}])[-1]
     spl_end_ci = spl_end.get("warm_median_ci95_ms", [0, 0])
     tab_e12 = (
-        "\\begin{table}[t]\n\\centering\\footnotesize\\renewcommand{\\arraystretch}{1.12}\n"
+        "\\begin{table}[!htbp]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{3pt}\\renewcommand{\\arraystretch}{1.08}\n"
         "\\caption{Testbed Microbenchmarking: Compilation Throughput, Index Storage (Single-Segment Force-Merged), Container Footprint, and Ingestion Visibility Lag (Apple M1 8\\,GB, Medians with 95\\% Bootstrap CIs).}\n"
         "\\label{tab:e12_benchmarks}\n"
-        "\\begin{tabularx}{\\textwidth}{@{}>{\\raggedright\\arraybackslash}X>{\\raggedleft\\arraybackslash}p{4.8cm}@{}}\n\\toprule\n"
+        "\\begin{tabularx}{\\textwidth}{@{}>{\\raggedright\\arraybackslash}X>{\\raggedleft\\arraybackslash}p{5.5cm}@{}}\n\\toprule\n"
         "Microbenchmark Metric & Measured Value \\\\\n\\midrule\n"
         f"Compilation latency OS / SPL / SQL (median) & {cb['opensearch']['compile_median_ms']:.3f} / {cb['splunk']['compile_median_ms']:.3f} / {cb['sqlite']['compile_median_ms']:.3f} ms \\\\\n"
         f"Full-corpus CI check across 2,393 rules: OS / SQL / SPL (med.) & {cb['opensearch']['verify_median_ms']:.3f} / {cb['sqlite']['verify_median_ms']:.3f} / {cb['splunk']['verify_median_ms']:.3f} ms \\\\\n"
@@ -687,7 +693,7 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
                 f"{sr['expr_index_build_ms']:.2f} \\\\"
             )
         tab_sq_idx = (
-            "\\begin{table}[!htbp]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{2.6pt}\\renewcommand{\\arraystretch}{1.18}\n"
+            "\\begin{table}[!htbp]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{2.4pt}\\renewcommand{\\arraystretch}{1.05}\n"
             "\\caption{SQLite 5k--250k Row Index Scaling Under Symmetric Warm-Cache Parity ($N{=}30$ Repetitions, 5 Warmup Passes, Medians in ms with 95\\% Bootstrap CIs Below).}\n"
             "\\label{tab:e12_sqlite_scaling}\n"
             "\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}}rrrrrrr@{}}\n\\toprule\n"
@@ -711,21 +717,21 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     assert n_disc01 + n_disc02 + n_disc03 + n_disc04 + n_disc05 + n_disc06 + n_kw_tok + n_spl_re + n_unic == len(strict_real)
 
     tab_disc = (
-        "\\begin{table}[t]\n\\centering\\footnotesize\\renewcommand{\\arraystretch}{1.15}\n"
+        "\\begin{table}[!htbp]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{2.6pt}\\renewcommand{\\arraystretch}{1.05}\n"
         f"\\caption{{Responsible Disclosure Tickets Submitted on GitHub (Account \\texttt{{DHANANJAY-2006}}) and Complete Reconciliation of All {len(strict_real)} Strict Divergent Rule--Backend Pairs.}}\n"
         "\\label{tab:disclosures}\n"
-        "\\begin{tabularx}{\\textwidth}{@{}ll>{\\raggedright\\arraybackslash}Xrl@{}}\n\\toprule\n"
+        "\\begin{tabularx}{\\textwidth}{@{}l>{\\raggedright\\arraybackslash}p{2.75cm}>{\\raggedright\\arraybackslash}Xrr@{}}\n\\toprule\n"
         "ID & Target Component & Defect or Specification Gap Summary & Pairs & Reference \\\\\n\\midrule\n"
-        f"\\texttt{{DISC-01}} & \\texttt{{pySigma-backend-sqlite}} & Binary case-sensitive \\texttt{{=}} emitted for backslash-free exact strings vs.\\ \\texttt{{LIKE}} (Class~A) & {n_disc01} & \\texttt{{\\#24}} \\\\\n"
-        f"\\texttt{{DISC-02}} & \\texttt{{pySigma-backend-opensearch}} & Lucene regex determinization limit (\\texttt{{MatchNoDocsQuery}}) and lowercase normalizer interaction (Class~A/B) & {n_disc02} & \\texttt{{\\#126}} \\\\\n"
-        f"\\texttt{{DISC-03}} & \\texttt{{pySigma-backend-opensearch}} & \\texttt{{|cidr}} compiles to escaped literal string on \\texttt{{keyword}}-mapped IP fields (Class~A) & {n_disc03} & \\texttt{{\\#127}} \\\\\n"
-        f"\\texttt{{DISC-04}} & \\texttt{{pySigma-backend-splunk}} & JSON \\texttt{{null}} satisfies \\texttt{{Field=*}}, inverting \\texttt{{NOT}} and \\texttt{{NOT NOT}} filters (Class~A) & {n_disc04} & \\texttt{{\\#126}} \\\\\n"
-        f"\\texttt{{DISC-05}} & \\texttt{{pySigma-backend-splunk}} & Unfielded or wildcard escaped literals lower to \\texttt{{\\_raw}}/\\texttt{{| regex}} with backslash mismatch (Class~A) & {n_disc05} & \\texttt{{\\#127}} \\\\\n"
-        f"\\texttt{{DISC-06}} & \\texttt{{SigmaHQ/sigma-specification}} & Underspecified \\texttt{{null}}/missing/empty contracts and \\texttt{{Initiated:'true'/'false'}} typed SQL coercion (Class~C) & {n_disc06} & \\texttt{{\\#233}} \\\\\n"
+        f"\\texttt{{DISC-01}} & \\texttt{{pySigma-backend-\\allowbreak sqlite}} & Binary case-sensitive \\texttt{{=}} emitted for backslash-free exact strings vs.\\ \\texttt{{LIKE}} (Class~A) & {n_disc01} & \\texttt{{sqlite\\#24}} \\\\\n"
+        f"\\texttt{{DISC-02}} & \\texttt{{pySigma-backend-\\allowbreak opensearch}} & \\texttt{{/.*(...).*/}} wrapper + Lucene effort limit (\\texttt{{MatchNoDocsQuery}}: 2 Class~A); CI normalizer (1 Class~B) & {n_disc02} & \\texttt{{opensearch\\#126}} \\\\\n"
+        f"\\texttt{{DISC-03}} & \\texttt{{pySigma-backend-\\allowbreak opensearch}} & \\textit{{Retracted (test-setup error)}}: \\texttt{{|cidr}} passes 3/3 natively on \\texttt{{type: ip}} & {n_disc03} & \\texttt{{opensearch\\#127}}$^{{\\dagger}}$ \\\\\n"
+        f"\\texttt{{DISC-04}} & \\texttt{{pySigma-backend-\\allowbreak splunk}} & JSON \\texttt{{null}} satisfies \\texttt{{Field=*}}, inverting \\texttt{{NOT}} and \\texttt{{NOT NOT}} filters (Class~A) & {n_disc04} & \\texttt{{splunk\\#126}} \\\\\n"
+        f"\\texttt{{DISC-05}} & \\texttt{{pySigma-backend-\\allowbreak splunk}} & Unfielded or wildcard escaped literals lower to \\texttt{{\\_raw}}/\\texttt{{| regex}} with backslash mismatch (Class~A) & {n_disc05} & \\texttt{{splunk\\#127}} \\\\\n"
+        f"\\texttt{{DISC-06}} & \\texttt{{SigmaHQ/sigma-\\allowbreak specification}} & Underspecified \\texttt{{null}}/missing/empty contracts and \\texttt{{Initiated:'true'/'false'}} typed SQL coercion (Class~C) & {n_disc06} & \\texttt{{sigma-spec\\#233}} \\\\\n"
         f"Unfielded/IN & Engine Tokenization & Bare keywords and \\texttt{{IN (*-...)}} wildcards crossing Splunk tokenizer boundaries (Class~B) & {n_kw_tok} & Engine docs \\\\\n"
-        f"Newline/Unicode & Engine Regex \\& Folding & Splunk \\texttt{{| rex}}/\\texttt{{| regex}} newline \\texttt{{.*}} ({n_spl_re}) and non-ASCII casefolding without ICU ({n_unic}) (Class~B) & {n_spl_re + n_unic} & Engine docs \\\\\n"
+        f"Newline/Unic. & Engine Regex \\& Fold & Splunk \\texttt{{| rex}}/\\texttt{{| regex}} newline \\texttt{{.*}} ({n_spl_re}) and non-ASCII casefolding without ICU ({n_unic}) (Class~B) & {n_spl_re + n_unic} & Engine docs \\\\\n"
         "\\midrule\n"
-        f"\\multicolumn{{3}}{{l}}{{\\textbf{{Total Strict Divergent Pairs Reconciled}}}} & \\textbf{{{len(strict_real)}}} & 6 Issues \\\\\n"
+        f"\\multicolumn{{3}}{{@{{}}l}}{{\\textbf{{Total Strict Divergent Pairs Reconciled}} ($\\dagger$retracted/closed)}} & \\textbf{{{len(strict_real)}}} & 5 Open, 1$^{{\\dagger}}$ \\\\\n"
         "\\bottomrule\n\\end{tabularx}\n\\end{table}\n"
     )
     (tab_dir / "table_disclosures.tex").write_text(tab_disc, encoding="utf-8")
@@ -751,7 +757,7 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     tot_spl_div = sum(e2_meta["by_severity"][s].get("splunk_divergent", 0) for s in ["critical", "high", "medium", "low", "informational"])
     tot_spl_act = sum(e2_meta["by_severity"][s].get("splunk_activated", 0) for s in ["critical", "high", "medium", "low", "informational"])
     tab_sev = (
-        "\\begin{table}[t]\n\\centering\\fontsize{7.2pt}{8.6pt}\\selectfont\\setlength{\\tabcolsep}{2.2pt}\\renewcommand{\\arraystretch}{1.15}\n"
+        "\\begin{table}[!htbp]\n\\centering\\fontsize{7.2pt}{8.4pt}\\selectfont\\setlength{\\tabcolsep}{2.2pt}\\renewcommand{\\arraystretch}{1.08}\n"
         "\\caption{Operational Impact by SigmaHQ Alert Severity Across All Strict Baselines (Per-Engine Div./Act.\\ and Rate \\%).}\n"
         "\\label{tab:e2_severity}\n"
         "\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}}lrrrrrrr@{}}\n\\toprule\n"
@@ -763,7 +769,7 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
         f"{tot_os_div}/{tot_os_act:,} ({100.0*tot_os_div/max(1,tot_os_act):.2f}) & "
         f"{tot_spl_div - 1}/{tot_spl_act:,} ({100.0*(tot_spl_div - 1)/max(1,tot_spl_act):.2f})* & "
         f"{e2_meta['totals']['strict_divergent_unique_rules'] - 1} ({100.0 * (e2_meta['totals']['strict_divergent_unique_rules'] - 1) / max(1, e2_meta['totals']['activated_real_rules']):.2f})* \\\\\n"
-        "\\bottomrule\n"
+        "\\bottomrule\n\\addlinespace[5pt]\n"
         "\\multicolumn{8}{@{}p{\\textwidth}@{}}{\\scriptsize \\textit{Note:} *Activated-only counts exclude 1 unactivated medium-severity Splunk false positive (\\texttt{proc\\_creation\\_win\\_whoami\\_parent\\_anomaly.yml}); including it gives 15/890 (1.69\\%) Med.\\ [27/2,105, 1.28\\% total] for Splunk and 304/890 (34.16\\%) Med.\\ [664/2,105, 31.54\\% total] combined.} \\\\\n"
         "\\end{tabular*}\n\\end{table}\n"
     )
@@ -782,7 +788,7 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
             )
         drm_cnt = dormant_meta.get("dormant_rules", 289)
         tab_drm = (
-            "\\begin{table}[t]\n\\centering\\footnotesize\\renewcommand{\\arraystretch}{1.12}\n"
+            "\\begin{table}[!htbp]\n\\centering\\footnotesize\\renewcommand{\\arraystretch}{1.08}\n"
             f"\\caption{{Root Causes for the {drm_cnt:,} Schema-Covered Rules Remaining Dormant Under Heuristic (Non-SMT) Synthesis (All {drm_cnt:,} Executed Without Error in ReferenceOracle).}}\n"
             "\\label{tab:dormant_rules}\n"
             "\\begin{tabularx}{\\textwidth}{@{}>{\\raggedright\\arraybackslash}Xrrr@{}}\n\\toprule\n"
@@ -790,7 +796,7 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
             + "\n".join(drm_rows)
             + "\n\\midrule\n"
             f"\\textbf{{Total Dormant Rules}} (Construct Flags: {sum(cf.values())} non-exclusive) & \\textbf{{{drm_cnt:,}}} & 100.0\\% & {100.0*drm_cnt/max(1,dormant_meta.get('total_covered_rules',2393)):.1f}\\% \\\\\n"
-            "\\bottomrule\n"
+            "\\bottomrule\n\\addlinespace[5pt]\n"
             f"\\multicolumn{{4}}{{@{{}}p{{\\textwidth}}@{{}}}}{{\\scriptsize \\textit{{Note:}} Across the {drm_cnt:,} dormant rules, AST static inspection counts {cf.get('has_all_modifier', 138)} rules using \\texttt{{|all}}, {cf.get('has_null', 38)} using \\texttt{{null}}, and {cf.get('has_regex', 21)} using \\texttt{{|re}} ({sum(cf.values())} construct flags total).}} \\\\\n"
             "\\end{tabularx}\n\\end{table}\n"
         )
@@ -801,7 +807,7 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     det_meta = {
         "W_SQLITE_EXACT_CASE_SENSITIVE": ("D01", "SQLite binary \\texttt{=} without \\texttt{LOWER()} (/ non-ASCII)"),
         "W_SQLITE_NEGATION_THREE_VALUED": ("D02", "SQLite unguarded \\texttt{NOT} over \\texttt{NULL}"),
-        "W_CIDR_LITERAL_ON_KEYWORD": ("D03", "OpenSearch \\texttt{|cidr} on \\texttt{keyword} field"),
+        "W_CIDR_LITERAL_ON_KEYWORD": ("D03", "OpenSearch \\texttt{|cidr} missing \\texttt{type: ip}"),
         "W_CIDR_PREFIX_APPROX": ("D04", "SQLite non-octet \\texttt{|cidr} prefix \\texttt{LIKE}"),
         "W_LUCENE_REGEX_COMPLEXITY": ("D05", "Lucene regex \\texttt{\\textbackslash b} / determinization limit"),
         "W_OPENSEARCH_CASE_REGEX_VS_NORMALIZER": ("D06", "OpenSearch CS \\texttt{|re} vs.\\ lowercase norm."),
@@ -835,7 +841,7 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     cl_tot = pm["block"].get("activated_clean_total", 5356)
     drm_tot = pm["block"].get("dormant_total", 864)
     tab_ab = (
-        "\\begin{table}[t]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{3.5pt}\\renewcommand{\\arraystretch}{1.14}\n"
+        "\\begin{table}[!htbp]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{3.0pt}\\renewcommand{\\arraystretch}{1.05}\n"
         f"\\caption{{Per-Detector Ablation Across All 16 Detectors Over {pm['block']['unsafe_total']} Unsafe Pairs, {cl_tot:,} Construct-Clean Activated Pairs, and {drm_tot:,} Dormant Pairs ({nondiv_risky_tot} Non-Divergent Risky Activated Pairs Tracked Separately: {nondiv_risky_blk} Preventive Blocks).}}\n"
         "\\label{tab:e11_ablation}\n"
         "\\begin{tabularx}{\\textwidth}{@{}l>{\\raggedright\\arraybackslash}Xrrrrr@{}}\n\\toprule\n"
@@ -843,7 +849,7 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
         + "\n".join(ab_tex_rows)
         + "\n\\midrule\n"
         f"\\multicolumn{{2}}{{@{{}}l}}{{Combined (\\texttt{{block}} / \\texttt{{warn}})}} & {pm['block']['unsafe_flagged']}/{pm['block']['unsafe_total']} & 0/0 & {pm['block'].get('activated_clean_rewritten', 0)}/0 & {pm['block']['activated_clean_warned']}/{pm['warn']['activated_clean_warned']} & {pm['block']['dormant_latent_blocked']}/{pm['warn']['dormant_latent_blocked']} \\\\\n"
-        "\\bottomrule\n"
+        "\\bottomrule\n\\addlinespace[5pt]\n"
         f"\\multicolumn{{7}}{{@{{}}p{{\\textwidth}}@{{}}}}{{\\scriptsize \\textit{{Note:}} IDs \\texttt{{D01}}--\\texttt{{D16}} map 1-to-1 to Appendix Table~\\ref{{tab:app_detectors}}. \\textit{{Unsafe}} counts sum above {pm['block']['unsafe_total']} due to multi-detector co-occurrence on the same failing rule. In \\texttt{{block}} mode, all {pm['block'].get('activated_clean_rewritten', 0)} construct-clean \\texttt{{D01}} triggers, all 131 dormant \\texttt{{D01}} triggers ($\\dagger$), and all 37 dormant \\texttt{{D10}} triggers ($\\ddagger$) transition to \\texttt{{REWRITTEN}} (0 blocked), leaving {pm['block']['dormant_latent_blocked']} unique blocked dormant pairs across unmitigated/refused HIGH detectors (\\texttt{{D05}}, \\texttt{{D06}}, \\texttt{{D12}}).}} \\\\\n"
         "\\end{tabularx}\n\\end{table}\n"
     )
@@ -853,19 +859,19 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     duck_txt = text_ab.get("duckdb_varchar_ddl", {})
     sq_txt = text_ab.get("sqlite_text_ddl", {})
     tab_xv = (
-        "\\begin{table}[t]\n\\centering\\footnotesize\\renewcommand{\\arraystretch}{1.15}\n"
-        "\\caption{Cross-Backend Behavior (Elasticsearch Shared-Codebase Check \\& SQLite-Compiled Queries on DuckDB), Zircolite-Style \\texttt{TEXT} DDL Ablation, and Multi-Version Defect Persistence.}\n"
+        "\\begin{table}[!htbp]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{2.8pt}\\renewcommand{\\arraystretch}{1.06}\n"
+        "\\caption{Cross-Backend Behavior (Elasticsearch Shared Codebase \\& SQLite SQL on DuckDB), \\texttt{TEXT} DDL Ablation, and Cross-Version Persistence.}\n"
         "\\label{tab:cross_backend_version}\n"
-        "\\begin{tabularx}{\\textwidth}{@{}ll>{\\raggedright\\arraybackslash}X@{}}\n\\toprule\n"
-        "Target Backend / Ablation & Version(s) & Verified Empirical Outcome \\\\\n\\midrule\n"
-        f"Elasticsearch (Shared Codebase) & {es_vs_os['versions']['pysigma-backend-elasticsearch']} & {es_vs_os['byte_identical_dsl_count']:,}/{es_vs_os['both_compiled_ok']:,} ({es_vs_os['byte_identical_dsl_pct']:.1f}\\%) byte-identical Lucene DSL (shared code generator with OpenSearch; regression check only, not an independent engine) \\\\\n"
-        f"Real Zircolite E2E (\\texttt{{b5e15df}}) & {zirc_e2e.get('zircolite_version', '4.11.0')} & EVTX envelope: mitigates {zirc_e2e.get('sqlite_divergent_mitigated_evtx_envelope', 639)}/{zirc_e2e.get('sqlite_divergent_tested', 641)} (99.7\\%) SQLite divergences + catches 1/46 live host miss (only 2 Unicode misses remain); agrees {zirc_e2e.get('clean_controls_exact_agreement_with_oracle', 150)}/{zirc_e2e.get('clean_controls_tested', 150)} on clean controls; pre-flattened JSONL drops 49 \\texttt{{Provider\\_Name}} rules unless mapped \\\\\n"
-        f"SQLite \\texttt{{collate\\_nocase=True}} & 2.3.0 & Fixes 603/641 SQLite divergences over uncollated tables; {sq_nocase.get('divergent_rules_with_collate_nocase', 38)} remain (36 bool + 2 Unicode) \\\\\n"
-        f"DuckDB (Non-Native SQLite SQL) & {duck_vs_sq['duckdb_version']} & Migration check: {duck_vs_sq['divergent_vs_oracle']:,}/{duck_vs_sq['real_rules_activated_in_oracle']:,} activated rules diverge (603 shared with SQLite, 1,280 newly broken by case-sensitive \\texttt{{LIKE}}) plus {duck_vs_sq['exec_errors_count']} conversion crashes (39 \\texttt{{Initiated}} bool-INT32 + 2 \\texttt{{a1}}/\\texttt{{Details}} casts; 38 overlapping SQLite's divergent set + 3 others) \\\\\n"
-        f"Zircolite-Style \\texttt{{TEXT}}/\\texttt{{VARCHAR}} DDL & 3.54.1 / {duck_vs_sq['duckdb_version']} & Eliminates all {n_disc06} SQLite bool divergences and 38 of 39 bool DuckDB crashes (0 bool divergences remaining; {duck_txt.get('exec_errors', 3)} DuckDB integer-cast errors on \\texttt{{a1=777}}, \\texttt{{Details=0}}, and \\texttt{{Initiated=1}}), leaving 605 SQLite divergences (604 \\texttt{{=}} + 1 Unicode) and {duck_txt.get('divergent_real_rules', 1914):,} DuckDB \\texttt{{LIKE}}/case divergences (603 shared + {duck_txt.get('extra_like_case_divergences_beyond_sqlite_text', 1311):,} new beyond SQLite \\texttt{{TEXT}}; 2 SQLite-failing rules hit DuckDB cast errors) \\\\\n"
-        "SQLite Persistence & \\texttt{1.2.4}, \\texttt{2.3.0} & \\texttt{DISC-01} (binary \\texttt{=}) and \\texttt{DISC-06} (bool-string) persist identically across legacy v1 and latest PyPI release \\\\\n"
-        "OpenSearch Persistence & \\texttt{1.0.4}, \\texttt{2.1.0}, \\texttt{2.2.0} & \\texttt{DISC-02} (Lucene regex \\texttt{.\\{2,128\\}}) and \\texttt{DISC-03} (\\texttt{|cidr}) persist unchanged from legacy v1 through latest PyPI \\texttt{2.2.0} \\\\\n"
-        "Splunk Persistence & \\texttt{2.1.0}, \\texttt{3.2.0}, \\texttt{3.3.0} & \\texttt{DISC-04} (\\texttt{NOT NOT *}) and \\texttt{DISC-05} (v3 \\texttt{| regex \\_raw}) persist into latest PyPI \\texttt{3.3.0} \\\\\n"
+        "\\begin{tabularx}{\\textwidth}{@{}>{\\raggedright\\arraybackslash}p{3.10cm}>{\\raggedright\\arraybackslash}p{1.75cm}>{\\raggedright\\arraybackslash}X@{}}\n\\toprule\n"
+        "Target / Ablation & Version(s) & Verified Empirical Outcome \\\\\n\\midrule\n"
+        f"Elasticsearch (Shared) & {es_vs_os['versions']['pysigma-backend-elasticsearch']} & {es_vs_os['byte_identical_dsl_count']:,}/{es_vs_os['both_compiled_ok']:,} ({es_vs_os['byte_identical_dsl_pct']:.1f}\\%) byte-identical Lucene DSL (shared codegen; regression check, not independent engine) \\\\\n"
+        f"Real Zircolite (\\texttt{{b5e15df}}) & {zirc_e2e.get('zircolite_version', '4.11.0')} & EVTX mitigates {zirc_e2e.get('sqlite_divergent_mitigated_evtx_envelope', 639)}/{zirc_e2e.get('sqlite_divergent_tested', 641)} (99.7\\%) SQLite divergences + 1/46 live miss (2 Unicode remain); {zirc_e2e.get('clean_controls_exact_agreement_with_oracle', 150)}/{zirc_e2e.get('clean_controls_tested', 150)} controls; flattened JSONL loses 49 \\texttt{{Provider\\_Name}} rules \\\\\n"
+        f"SQLite \\texttt{{collate\\_nocase}} & 2.3.0 & Fixes 603/641 uncollated SQLite divergences; {sq_nocase.get('divergent_rules_with_collate_nocase', 38)} remain (36 bool + 2 Unicode) \\\\\n"
+        f"DuckDB (SQLite SQL) & {duck_vs_sq['duckdb_version']} & Migration: {duck_vs_sq['divergent_vs_oracle']:,}/{duck_vs_sq['real_rules_activated_in_oracle']:,} activated diverge (603 shared, 1,280 CS \\texttt{{LIKE}}) + {duck_vs_sq['exec_errors_count']} crashes (39 \\texttt{{Initiated}} INT32 + 2 \\texttt{{a1}}/\\texttt{{Details}}) \\\\\n"
+        f"\\texttt{{TEXT}}/\\texttt{{VARCHAR}} DDL & 3.54.1 / {duck_vs_sq['duckdb_version']} & Drops all {n_disc06} SQLite bool gaps \\& 38/39 DuckDB crashes ({duck_txt.get('exec_errors', 3)} casts on \\texttt{{a1}}, \\texttt{{Details}}, \\texttt{{Initiated}}), leaving 605 SQLite \\& {duck_txt.get('divergent_real_rules', 1914):,} DuckDB \\texttt{{LIKE}} gaps \\\\\n"
+        "SQLite Persistence & \\texttt{1.2.4, 2.3.0} & \\texttt{DISC-01} (binary \\texttt{=}) and \\texttt{DISC-06} (bool-string) persist from legacy v1 through latest PyPI \\\\\n"
+        "OpenSearch Persistence & \\texttt{1.0.4--2.2.0} & \\texttt{DISC-02} (wrapped \\texttt{.\\{2,128\\}}) persists v1 through \\texttt{2.2.0}; retracted \\texttt{DISC-03} passes natively on \\texttt{type: ip} \\\\\n"
+        "Splunk Persistence & \\texttt{2.1.0--3.3.0} & \\texttt{DISC-04} (\\texttt{NOT NOT *}) and \\texttt{DISC-05} (v3 \\texttt{| regex \\_raw}) persist into PyPI \\texttt{3.3.0} \\\\\n"
         "\\bottomrule\n\\end{tabularx}\n\\end{table}\n"
     )
     (tab_dir / "table_cross_backend_version.tex").write_text(tab_xv, encoding="utf-8")

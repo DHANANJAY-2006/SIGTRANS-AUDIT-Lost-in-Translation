@@ -2,14 +2,14 @@
   "opensearch": {
     "docker_stats": {
       "container": "sigtrans_opensearch",
-      "cpu_pct": "1.40%",
-      "mem_usage": "1.573GiB / 2.5GiB",
-      "mem_pct": "62.93%"
+      "cpu_pct": "1.78%",
+      "mem_usage": "1.432GiB / 2.5GiB",
+      "mem_pct": "57.29%"
     },
-    "refresh_false_1000_bulk_ack_ms": 31.12,
+    "refresh_false_1000_bulk_ack_ms": 40.57,
     "refresh_false_immediate_visible_count": 0,
-    "refresh_false_until_visible_ms": 1046.22,
-    "refresh_wait_for_2925_events_ms": 14389.21,
+    "refresh_false_until_visible_ms": 1029.1,
+    "refresh_wait_for_2925_events_ms": 14448.1,
     "observed_full_count": 6957
   },
   "splunk": {

@@ -218,12 +218,15 @@ def classify_divergence(
         root_cause = "Class A" if ("\\*" in q or "\\\\" in q) else "Class B"
     elif "regex" in strata or has_regex_query:
         secondary = "regex_dialect"
-        if engine in ("opensearch_ci", "opensearch_strict", "opensearch_default") and bool(
-            _re.search(r"(?<!\\)\\\\?[sdwSDW](?![A-Za-z])", q)
-        ):
-            root_cause = "Class A"
-        elif engine in ("opensearch_ci", "opensearch_strict", "opensearch_default"):
-            root_cause = "Class B"
+        if engine in ("opensearch_ci", "opensearch_strict", "opensearch_default"):
+            if fp_ids and not fn_ids:
+                # Case-sensitive regex vs lowercase normalizer FP on single keyword field (Lemma 3)
+                root_cause = "Class B"
+            elif bool(_re.search(r"\{[0-9]+,\s*(?:[2-9][0-9]|[1-9][0-9]{2,})\}|\\d\{2,10\}", q)):
+                # pySigma /.*(...).*/ wrapping pushes bounded quantifiers past determinization cap -> MatchNoDocsQuery
+                root_cause = "Class A"
+            else:
+                root_cause = "Class B"
         elif engine == "splunk" and any("\n" in str(v) for v in ev.values() if isinstance(v, str)):
             root_cause = "Class B"
         else:

@@ -1,6 +1,6 @@
-\begin{table}[t]
-\centering\scriptsize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.14}
-\caption{Per-Detector Ablation Across All 16 Detectors Over 674 Unsafe Pairs, 5,356 Construct-Clean Activated Pairs, and 864 Dormant Pairs (215 Non-Divergent Risky Activated Pairs Tracked Separately: 57 Preventive Blocks).}
+\begin{table}[!htbp]
+\centering\scriptsize\setlength{\tabcolsep}{3.0pt}\renewcommand{\arraystretch}{1.05}
+\caption{Per-Detector Ablation Across All 16 Detectors Over 671 Unsafe Pairs, 5,356 Construct-Clean Activated Pairs, and 864 Dormant Pairs (218 Non-Divergent Risky Activated Pairs Tracked Separately: 48 Preventive Blocks).}
 \label{tab:e11_ablation}
 \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xrrrrr@{}}
 \toprule
@@ -10,7 +10,6 @@ ID & Detector Hazard & Unsafe & Cl.\ Blk & Cl.\ Rew & Cl.\ Warn & Dorm.\ Blk \\
 \texttt{D14} & Unfielded keyword tokenizer boundary & 14 & 0 & 0 & 121 & 0 \\
 \texttt{D08} & Unflagged \texttt{.*} newline dialect gap & 10 & 0 & 0 & 5 & 0 \\
 \texttt{D04} & SQLite non-octet \texttt{|cidr} prefix \texttt{LIKE} & 10 & 0 & 0 & 0 & 0 \\
-\texttt{D03} & OpenSearch \texttt{|cidr} on \texttt{keyword} field & 3 & 0 & 0 & 0 & 0 \\
 \texttt{D06} & OpenSearch CS \texttt{|re} vs.\ lowercase norm. & 2 & 0 & 0 & 0 & 10 \\
 \texttt{D05} & Lucene regex \texttt{\textbackslash b} / determinization limit & 2 & 0 & 0 & 0 & 1 \\
 \texttt{D09} & Splunk \texttt{NOT Field=*} on JSON \texttt{null} & 2 & 0 & 0 & 0 & 0 \\
@@ -19,12 +18,14 @@ ID & Detector Hazard & Unsafe & Cl.\ Blk & Cl.\ Rew & Cl.\ Warn & Dorm.\ Blk \\
 \texttt{D13} & Splunk \texttt{IN} major-breaker wildcard & 1 & 0 & 0 & 0 & 0 \\
 \texttt{D12} & Splunk \texttt{| rex}/\texttt{| regex} backslash escape & 0 & 0 & 0 & 0 & 8 \\
 \texttt{D02} & SQLite unguarded \texttt{NOT} over \texttt{NULL} & 0 & 0 & 0 & 0 & 0 \\
+\texttt{D03} & OpenSearch \texttt{|cidr} missing \texttt{type: ip} & 0 & 0 & 0 & 0 & 0 \\
 \texttt{D07} & OpenSearch default \texttt{text} without \texttt{.keyword} & 0 & 0 & 0 & 0 & 0 \\
 \texttt{D15} & Array \texttt{null} element state conflation & 0 & 0 & 0 & 0 & 0 \\
 \texttt{D16} & Cross-field \texttt{|fieldref} unsupported & 0 & 0 & 0 & 0 & 0 \\
 \midrule
-\multicolumn{2}{@{}l}{Combined (\texttt{block} / \texttt{warn})} & 674/674 & 0/0 & 127/0 & 131/258 & 19/0 \\
+\multicolumn{2}{@{}l}{Combined (\texttt{block} / \texttt{warn})} & 671/671 & 0/0 & 127/0 & 131/258 & 19/0 \\
 \bottomrule
-\multicolumn{7}{@{}p{\textwidth}@{}}{\scriptsize \textit{Note:} IDs \texttt{D01}--\texttt{D16} map 1-to-1 to Appendix Table~\ref{tab:app_detectors}. \textit{Unsafe} counts sum above 674 due to multi-detector co-occurrence on the same failing rule. In \texttt{block} mode, all 127 construct-clean \texttt{D01} triggers, all 131 dormant \texttt{D01} triggers ($\dagger$), and all 37 dormant \texttt{D10} triggers ($\ddagger$) transition to \texttt{REWRITTEN} (0 blocked), leaving 19 unique blocked dormant pairs across unmitigated/refused HIGH detectors (\texttt{D05}, \texttt{D06}, \texttt{D12}).} \\
+\addlinespace[5pt]
+\multicolumn{7}{@{}p{\textwidth}@{}}{\scriptsize \textit{Note:} IDs \texttt{D01}--\texttt{D16} map 1-to-1 to Appendix Table~\ref{tab:app_detectors}. \textit{Unsafe} counts sum above 671 due to multi-detector co-occurrence on the same failing rule. In \texttt{block} mode, all 127 construct-clean \texttt{D01} triggers, all 131 dormant \texttt{D01} triggers ($\dagger$), and all 37 dormant \texttt{D10} triggers ($\ddagger$) transition to \texttt{REWRITTEN} (0 blocked), leaving 19 unique blocked dormant pairs across unmitigated/refused HIGH detectors (\texttt{D05}, \texttt{D06}, \texttt{D12}).} \\
 \end{tabularx}
 \end{table}

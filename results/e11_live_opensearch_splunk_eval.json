@@ -1,14 +1,24 @@
 {
   "opensearch": {
-    "opensearch_witnesses_minimized": 6,
-    "default_dynamic_dot_keyword_sample_tested": 40,
-    "default_dynamic_dot_keyword_fn_reduced": 34,
-    "cidr_ip_rewrite_tested": 3,
-    "cidr_ip_rewrite_exact_fixed": 3,
-    "orig_median_ms": 6.203,
-    "orig_p95_ms": 30.87,
-    "rew_median_ms": 7.285,
-    "rew_p95_ms": 28.634
+    "opensearch_witnesses_minimized": 8,
+    "default_dynamic_dot_keyword_sample_tested": 60,
+    "default_dynamic_dot_keyword_fn_reduced": 53,
+    "cidr_ip_mapping_tested": 3,
+    "cidr_default_dynamic_failed": 3,
+    "cidr_ip_mapping_native_exact_fixed": 3,
+    "n_reps": 10,
+    "orig_median_ms": 4.955,
+    "orig_median_ci95_ms": [
+      4.4626,
+      5.8155
+    ],
+    "orig_p95_ms": 21.785,
+    "rew_median_ms": 5.301,
+    "rew_median_ci95_ms": [
+      4.9713,
+      6.0399
+    ],
+    "rew_p95_ms": 21.609
   },
   "splunk": {
     "splunk_witnesses_minimized": 9,

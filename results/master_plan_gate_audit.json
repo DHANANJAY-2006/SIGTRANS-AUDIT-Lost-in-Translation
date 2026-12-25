@@ -7,14 +7,14 @@
   },
   "gate_1_semantic_signal": {
     "affected_real_rules_unique": 101,
-    "affected_real_rule_backend_pairs": 109,
-    "divergence_classes_count": 11,
+    "affected_real_rule_backend_pairs": 106,
+    "divergence_classes_count": 10,
     "PASS": true
   },
   "gate_1_semantic_signal_full": {
     "affected_real_rules_unique": 664,
-    "affected_real_rule_backend_pairs": 674,
-    "divergence_classes_count": 11,
+    "affected_real_rule_backend_pairs": 671,
+    "divergence_classes_count": 10,
     "PASS": true
   },
   "experiment_witness_thresholds": {
@@ -27,7 +27,6 @@
     "E6_threshold_10_PASS": true,
     "E7_composition_classes": [
       "bool_string_coercion",
-      "cidr_ip",
       "other_semantic",
       "wildcard_token_boundary"
     ],

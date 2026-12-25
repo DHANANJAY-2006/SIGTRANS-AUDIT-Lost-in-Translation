@@ -30,10 +30,12 @@ def second_pass_label(rec: dict[str, Any]) -> tuple[str, str]:
         return ("Class B", "regex_dialect")
     if eng == "splunk" and (" IN (" in q and "*-" in q):
         return ("Class B", "wildcard_token_boundary")
-    if eng == "opensearch_ci" and bool(re.search(r"(?<!\\)\\\\?[sdwSDW](?![A-Za-z])", q)):
+    if eng == "opensearch_ci" and rec.get("fp_count", 0) > 0 and rec.get("fn_count", 0) == 0:
+        return ("Class B", "regex_dialect")
+    if eng == "opensearch_ci" and bool(re.search(r"\{[0-9]+,\s*(?:[2-9][0-9]|[1-9][0-9]{2,})\}|\\d\{2,10\}", q)):
         return ("Class A", "regex_dialect")
     if eng == "opensearch_ci" and "ScriptBlockText:/.*" in q:
-        return ("Class B", "regex_dialect")
+        return ("Class A", "regex_dialect")
     return (rec["primary_root_cause"], sec)
 
 
