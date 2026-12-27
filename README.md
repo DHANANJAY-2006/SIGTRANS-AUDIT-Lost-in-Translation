@@ -1,10 +1,10 @@
 # SIGTRANS-AUDIT
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25460660.svg)](https://doi.org/10.5281/zenodo.25460660)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25460659.svg)](https://doi.org/10.5281/zenodo.25460659)
 
 Reference Semantics, Silent Blind Spots, and Bounded Static Auditing of Detection-as-Code (`Sigma -> SIEM`) Transpilation.
 
-- **Permanent Zenodo Archive (Prior `v1.2.0` Release; `v1.3.0` Ready):** <https://doi.org/10.5281/zenodo.25460660>
+- **Permanent Zenodo Archive (Concept DOI / Latest Version):** <https://doi.org/10.5281/zenodo.25460659>
 - **GitHub Releases:** <https://github.com/DHANANJAY-2006/SIGTRANS-AUDIT-Lost-in-Translation/releases> (prior tag `v1.2.0`; `main` aligned with the revised manuscript)
 
 ## Key Verified Results (`main` / `v1.3.0`)
