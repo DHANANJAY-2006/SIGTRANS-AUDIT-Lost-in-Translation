@@ -657,10 +657,10 @@ def build_all(results_dir: Path, paper_dir: Path) -> None:
     spl_end = spl_extra.get("splunk_volume_scaling_and_lag", [{}])[-1]
     spl_end_ci = spl_end.get("warm_median_ci95_ms", [0, 0])
     tab_e12 = (
-        "\\begin{table}[!htbp]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{3pt}\\renewcommand{\\arraystretch}{1.08}\n"
+        "\\begin{table}[!htbp]\n\\centering\\scriptsize\\setlength{\\tabcolsep}{4pt}\\renewcommand{\\arraystretch}{1.14}\n"
         "\\caption{Testbed Microbenchmarking: Compilation Throughput, Index Storage (Single-Segment Force-Merged), Container Footprint, and Ingestion Visibility Lag (Apple M1 8\\,GB, Medians with 95\\% Bootstrap CIs).}\n"
         "\\label{tab:e12_benchmarks}\n"
-        "\\begin{tabularx}{\\textwidth}{@{}>{\\raggedright\\arraybackslash}X>{\\raggedleft\\arraybackslash}p{5.5cm}@{}}\n\\toprule\n"
+        "\\begin{tabularx}{\\textwidth}{@{}>{\\raggedright\\arraybackslash}X>{\\raggedleft\\arraybackslash}p{4.8cm}@{}}\n\\toprule\n"
         "Microbenchmark Metric & Measured Value \\\\\n\\midrule\n"
         f"Compilation latency OS / SPL / SQL (median) & {cb['opensearch']['compile_median_ms']:.3f} / {cb['splunk']['compile_median_ms']:.3f} / {cb['sqlite']['compile_median_ms']:.3f} ms \\\\\n"
         f"Full-corpus CI check across 2,393 rules: OS / SQL / SPL (med.) & {cb['opensearch']['verify_median_ms']:.3f} / {cb['sqlite']['verify_median_ms']:.3f} / {cb['splunk']['verify_median_ms']:.3f} ms \\\\\n"
