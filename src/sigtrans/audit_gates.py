@@ -130,7 +130,8 @@ def audit_all(results_dir: Path) -> dict[str, Any]:
 
     (results_dir / "master_plan_gate_audit.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
-    # Write SHA-256 manifest of core input/output tables
+    # Write SHA-256 manifest of core tracked input/output tables
+    # Exclude *_private.json files (e.g., gitignored blind inter-rater answer key)
     manifest_files = sorted(
         [
             p
@@ -141,7 +142,7 @@ def audit_all(results_dir: Path) -> dict[str, Any]:
                 *results_dir.glob("*.json"),
                 *results_dir.glob("*.jsonl"),
             ]
-            if p.is_file()
+            if p.is_file() and not p.name.endswith("_private.json")
         ]
     )
     lines = [f"{sha256_file(p)}  {p}" for p in manifest_files]
